@@ -1,8 +1,10 @@
 #Test for Senior Project
 #Jack Henry Team 2024-25
 #Created by: Ryan Medlin
-#Last Updated: 10/2/2024
+#Last Updated: 10/3/2024
 
+#Imports the tabulate library
+import tabulate
 
 #Sets all the arrays
 teams = {'Orion', 'Jupiter', 'Apollo'}
@@ -11,7 +13,13 @@ departments = {'123467', '789101', '112233'}
 managers = {'John', 'Jane', 'Jack'}
 employees = {'Jim', 'Jill', 'Jenny'}
 
-data = {}
+#Sets the table and its headers
+table = [['Managers', managers], 
+         ['Employees', employees], 
+         ['Teams', teams], 
+         ['Roles', roles], 
+         ['Departments', departments]]
+headers = ['Arrays', 'Values']
 
 #Creates a user
 def createUser():
@@ -75,6 +83,9 @@ def createDepartment():
     dID = input("Enter ID: ")
     departments.add(dID)
 
+#Prints the table before testing
+print(tabulate.tabulate(table, headers, tablefmt = "github"))
+
 #Tests the createUser function
 q1 = input("Would you like to create a user? (y/n) ").upper()
 if q1 == 'Y':
@@ -87,3 +98,6 @@ if q2 == 'Y':
 q3 = input("Would you like to create a department? (y/n) ").upper()
 if q3 == 'Y':
     createDepartment()
+
+#Prints the table after testing
+print(tabulate.tabulate(table, headers, tablefmt = "GitHub"))
