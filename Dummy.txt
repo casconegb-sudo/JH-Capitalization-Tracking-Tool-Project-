@@ -1,2 +1,8 @@
+<<<<<<< HEAD
+Testing to ensure that this document can be edited by anyone after being pushed.
+Please make sure to edit this document for the sake of my peace of mind.
+- Joshua
+=======
 Hello World! This is a test. :)
 Hi, Gio
+>>>>>>> f85c5d306c2844d3caaaf5a9e7133aa126362b19

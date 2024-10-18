@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: Django",
+            "type": "debugpy",   // Changed to 'python' instead of 'debugpy'
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",  // Updated slash to forward slash for cross-platform support
+            "args": [
+                "runserver",
+                "--noreload"  // Helps prevent connection issues during reloading
+            ],
+            "django": true,
+            "console": "integratedTerminal",  // Forces output to the terminal
+            "justMyCode": true  // Ensures you're debugging your own code
+        }
+    ]
+}
