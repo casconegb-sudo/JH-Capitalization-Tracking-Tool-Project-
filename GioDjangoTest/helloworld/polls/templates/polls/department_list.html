@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department List</title>
+</head>
+<body>
+    <h1>Department List</h1>
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Actions</th>  <!-- Add an Actions column -->
+        </tr>
+        {% for department in departments %}
+        <tr>
+            <td>{{ department.department_id }}</td>
+            <td>{{ department.name }}</td>
+            <td>
+                <a href="{% url 'edit_department' department.department_id %}">Edit</a>
+                <!-- Optional: Add a Delete button here if you want -->
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">No departments found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+    
+    <a href="{% url 'add_department' %}" style="margin-top: 10px; display: inline-block;">
+        <button type="button" >Add Department</button>
+    </a>
+</body>
+</html>
