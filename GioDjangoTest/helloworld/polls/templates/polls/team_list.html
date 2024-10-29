@@ -1,0 +1,40 @@
+<!-- polls/templates/polls/team_list.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Team List</title>
+</head>
+<body>
+    <h1>Team List</h1>
+    <table border="1">
+        <tr>
+            <th>Team ID</th>
+            <th>Team Name</th>
+            <th>Team Manager</th>
+            <th>Actions</th>
+        </tr>
+        {% for team in teams %}
+        <tr>
+            <td>{{ team.team_id }}</td>
+            <td>{{ team.team_name }}</td>
+            <td>{{ team.team_manager }}</td>
+            <td>
+                <a href="{% url 'edit_team' team.team_id %}">Edit</a>
+                <form method="post" action="{% url 'delete_team' team.team_id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Are you sure you want to delete this team?');">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No teams found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- Add Team Button -->
+    <a href="{% url 'add_team' %}" class="add-button">Add Team</a>
+</body>
+</html>

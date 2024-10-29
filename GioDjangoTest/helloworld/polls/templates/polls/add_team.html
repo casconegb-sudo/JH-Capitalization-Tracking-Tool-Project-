@@ -1,0 +1,28 @@
+<!-- polls/templates/polls/add_team.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Team</title>
+</head>
+<body>
+    <h1>Add Team</h1>
+    {% if error_message %}
+        <p style="color: red;">{{ error_message }}</p>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <label for="team_id">Team ID:</label>
+        <input type="text" id="team_id" name="team_id" required>
+
+        <label for="team_name">Team Name:</label>
+        <input type="text" id="team_name" name="team_name" required>
+
+        <label for="team_manager">Team Manager:</label>
+        <input type="text" id="team_manager" name="team_manager">
+
+        <button type="submit">Save</button>
+    </form>
+    <a href="{% url 'team_list' %}">Cancel</a>
+</body>
+</html>
