@@ -1,0 +1,8 @@
+<h1>{{ person.name }}</h1>
+<p>Role: {{ person.get_role_display }}</p>
+<a href = "{% url 'person_update' person.pk %}"" >Edit</a>
+<form action = "{% url 'person_delete' person.pk %}" method = "post">
+    {% csrf_token %}
+    <button type = "submit">Delete</button>
+</form>
+<a href = "{% url 'person_list' %}">Back to list</a>
