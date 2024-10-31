@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
 
+# Defines URL patterns for the testApp application
 urlpatterns = [
     path('testApp/', views.testApp, name = 'testApp'),
     path('health/', views.health_check, name = 'health_check'),
