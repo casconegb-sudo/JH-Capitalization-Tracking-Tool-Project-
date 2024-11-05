@@ -4,6 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Department</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin: 10px 0 5px;
+        }
+        input {
+            width: 300px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        a {
+            text-decoration: none;
+            color: #007BFF;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
     <h1>Edit Department</h1>
@@ -13,10 +51,10 @@
     <form method="post">
         {% csrf_token %}
         <label for="department_id">Department ID:</label>
-        <input type="text" id="department_id" name="department_id" value="{{ department.department_id }}" required>
+        <input type="text" id="department_id" name="department_id" value="{{ department.department_id }}" required placeholder="Enter Department ID">
         
         <label for="name">Department Name:</label>
-        <input type="text" id="name" name="name" value="{{ department.name }}" required>
+        <input type="text" id="name" name="name" value="{{ department.name }}" required placeholder="Enter Department Name">
         
         <button type="submit">Save</button>
     </form>

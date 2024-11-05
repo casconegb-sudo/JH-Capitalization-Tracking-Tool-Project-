@@ -1,43 +1,39 @@
 import csv
-from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
-from django.core.exceptions import ValidationError
-from django.db import IntegrityError  
+from pyexpat.errors import messages
+from django.contrib import messages # type: ignore
+from django.shortcuts import render, redirect, get_object_or_404 # type: ignore
+from django.contrib.auth import authenticate, login # type: ignore
+from django.contrib.auth.decorators import login_required # type: ignore
+from django.http import HttpResponse # type: ignore
+from django.core.exceptions import ValidationError # type: ignore
+from django.db import IntegrityError   # type: ignore
+from django.urls import reverse # type: ignore
+import pandas as pd # type: ignore
+import io
+from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
-from .forms import DepartmentForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
+from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
 
+def login_view(request):
+    if request.method == 'POST':
+        form = LoginForm(request.POST)
+        if form.is_valid():
+            username = form.cleaned_data['username']
+            password = form.cleaned_data['password']
+            user = authenticate(request, username=username, password=password)
+            if user is not None:
+                login(request, user)  # Log the user in
+                return redirect('landing_page')  # Redirect to the landing page
+            else:
+                form.add_error(None, 'Invalid username or password.')  # Add a non-field error
+    else:
+        form = LoginForm()
+
+    return render(request, 'polls/login.html', {'form': form})
 
 def landing_page(request):
+
     return render(request, 'polls/landing_page.html')
-
-def hello_world(request):
-    return HttpResponse("Hello World!")
-
-def upload_csv(request):
-    if request.method == 'POST':
-        form = UploadCSVForm(request.POST, request.FILES)
-        if form.is_valid():
-            # Process the uploaded CSV file
-            uploaded_file = request.FILES['file']
-            file_data = uploaded_file.read().decode('utf-8').splitlines()
-            reader = csv.reader(file_data)
-
-            # Collect data to pass to the template
-            csv_content = []
-            for row in reader:
-                csv_content.append(row)
-
-            return render(request, 'polls/upload_csv.html', {'form': form, 'csv_content': csv_content})
-
-    else:
-        form = UploadCSVForm()
-    return render(request, 'polls/upload_csv.html', {'form': form})
-
-
-# polls/views.py
-
-
-from .models import Employee, Department, Team, Project, WorkHours, PTO, Account
 
 def employee_list(request):
     employees = Employee.objects.all()
@@ -45,71 +41,36 @@ def employee_list(request):
 
 def add_employee(request):
     if request.method == 'POST':
-        employee_id = request.POST.get('employee_id')
-        name = request.POST.get('name')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        department_id = request.POST.get('department_id')
-        
-        # Check if the department exists
-        department = Department.objects.filter(department_id=department_id).first() if department_id else None
-
-        # Create the employee with the department or None if no valid department was provided
-        employee = Employee(
-            employee_id=employee_id,
-            name=name,
-            email=email,
-            password=password,
-            department_id=department
-        )
-        
-        try:
-            employee.save()
+        form = EmployeeForm(request.POST)
+        if form.is_valid():
+            form.save()
             return redirect('employee_list')
-        except IntegrityError:
-            return render(request, 'polls/add_employee.html', {
-                'error_message': "A valid department ID is required to add this employee. Please select a valid department."
-            })
-
-    departments = Department.objects.all()
-    return render(request, 'polls/add_employee.html', {'departments': departments})
+    else:
+        form = EmployeeForm()
+    return render(request, 'polls/add_employee.html', {'form': form})
 
 def edit_employee(request, employee_id):
-    employee = get_object_or_404(Employee, employee_id=employee_id)
+    employee = get_object_or_404(Employee, id=employee_id)
 
     if request.method == 'POST':
-        new_employee_id = request.POST.get('employee_id')
-        name = request.POST.get('name')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        department_id = request.POST.get('department_id')
-
-        # Check if the email is unique (ignoring the current employee)
-        if Employee.objects.filter(email=email).exclude(employee_id=employee_id).exists():
-            error_message = "The email is already in use by another employee."
-            return render(request, 'polls/edit_employee.html', {'employee': employee, 'error_message': error_message})
-        
-        # Update the employee's fields
-        employee.employee_id = new_employee_id
-        employee.name = name
-        employee.email = email
-        employee.password = password
-        employee.department_id = department_id  # Use department_id from the POST request
-
-        try:
-            employee.save()
+        form = EmployeeForm(request.POST, instance=employee)
+        if form.is_valid():
+            form.save()
             return redirect('employee_list')
-        except IntegrityError as e:
-            error_message = "An error occurred while saving. Please ensure the data is valid."
-            return render(request, 'polls/edit_employee.html', {'employee': employee, 'error_message': error_message})
+    else:
+        form = EmployeeForm(instance=employee)
 
-    departments = Department.objects.all()
-    return render(request, 'polls/edit_employee.html', {'employee': employee, 'departments': departments})
+    return render(request, 'polls/edit_employee.html', {'form': form})
 
 def delete_employee(request, employee_id):
     employee = get_object_or_404(Employee, employee_id=employee_id)
-    employee.delete()
-    return redirect('employee_list')
+
+    if request.method == 'POST':
+        employee.delete()
+        return redirect('employee_list')  # Redirect to employee list after deletion
+
+    return render(request, 'polls/confirm_delete_employee.html', {'employee': employee})  # Use the new template
+
 
 def team_list(request):
     teams = Team.objects.all()
@@ -117,67 +78,118 @@ def team_list(request):
 
 def add_team(request):
     if request.method == 'POST':
-        team_id = request.POST.get('team_id')
-        team_name = request.POST.get('team_name')
-        team_manager = request.POST.get('team_manager')
+        form = TeamForm(request.POST)
+        if form.is_valid():
+            team = form.save(commit=False)  # Do not save to the database yet
+            team_manager_id = request.POST.get('team_manager')  # Get the selected team manager ID from the form
 
-        # Check for unique team_id
-        if Team.objects.filter(team_id=team_id).exists():
-            error_message = "Team ID already exists. Please choose a different one."
-            return render(request, 'polls/add_team.html', {'error_message': error_message})
+            if team_manager_id:
+                team.team_manager = team_manager_id  # Assign the team manager's ID
+            else:
+                team.team_manager = None  # Handle if no manager is selected
 
-        # Create new team
-        team = Team(team_id=team_id, team_name=team_name, team_manager=team_manager)
-        team.save()
-        return redirect('team_list')
+            team.save()  # Now save the team instance
+            return redirect('team_list')  # Redirect to the team list page
+    else:
+        form = TeamForm()
 
-    return render(request, 'polls/add_team.html')
+    employees = Employee.objects.all()  # Get all employees for the dropdown
+    return render(request, 'polls/add_team.html', {'form': form, 'employees': employees})
 
 def edit_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
-
     if request.method == 'POST':
-        new_team_id = request.POST.get('team_id')
         team_name = request.POST.get('team_name')
-        team_manager = request.POST.get('team_manager')
-
-        # Check for unique team_id
-        if new_team_id != team_id and Team.objects.filter(team_id=new_team_id).exists():
-            error_message = "This Team ID already exists. Please choose a different one."
-            return render(request, 'polls/edit_team.html', {'team': team, 'error_message': error_message})
-
-        # Update team attributes
-        team.team_id = new_team_id
+        team_manager_id = request.POST.get('team_manager')  # Get updated Team Manager ID
+        team_manager = get_object_or_404(Employee, employee_id=team_manager_id) if team_manager_id else None
         team.team_name = team_name
         team.team_manager = team_manager
         team.save()
-
+        messages.success(request, 'Team updated successfully!')
         return redirect('team_list')
+    employees = Employee.objects.all()  # Fetch all employees for the dropdown
+    return render(request, 'polls/edit_team.html', {'team': team, 'employees': employees})
 
-    return render(request, 'polls/edit_team.html', {'team': team})
 
 def delete_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
     team.delete()
-    return redirect('team_list')
+    messages.success(request, 'Team deleted successfully!')
+    return redirect('polls/team_list')
+
+def generate_unique_id():
+    import uuid
+    return str(uuid.uuid4())
+
+
 
 def project_list(request):
     projects = Project.objects.all()
     return render(request, 'polls/project_list.html', {'projects': projects})
 
+def add_project(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        description = request.POST.get('description')
+        # Create a new project object and save it
+        Project.objects.create(name=name, description=description)
+        return redirect('project_list')  # Redirect to your project list page
+    return render(request, 'polls/add_project.html')  # Adjust the template path
+
+def edit_project(request, project_id):
+    project = get_object_or_404(Project, project_id=project_id)  # Use project_id instead of id
+
+    if request.method == 'POST':
+        project.project_name = request.POST.get('project_name')  # Use the correct field names here
+        # Add any other fields you want to edit
+        project.save()
+        return redirect('project_list')
+
+    return render(request, 'polls/edit_project.html', {'project': project})
+
+def delete_project(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+    if request.method == 'POST':
+        project.delete()
+        return redirect('project_list')  # Change this to your project's list view
+    return render(request, 'polls/delete_project.html', {'project': project})
+
+
+
 def workhours_list(request):
     workhours = WorkHours.objects.all()
     return render(request, 'polls/workhours_list.html', {'workhours': workhours})
 
-def pto_list(request):
-    pto = PTO.objects.all()
-    return render(request, 'polls/pto_list.html', {'pto': pto})
+# Add Work Hours
+def add_workhours(request):
+    if request.method == 'POST':
+        form = WorkHoursForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('workhours_list')  # Redirect to work hours list after saving
+    else:
+        form = WorkHoursForm()
+    return render(request, 'polls/add_workhours.html', {'form': form})
 
-def account_list(request):
-    accounts = Account.objects.all()
-    return render(request, 'polls/account_list.html', {'accounts': accounts})
+# Edit Work Hours
+def edit_workhours(request, entry_id):
+    workhour = get_object_or_404(WorkHours, entry_id=entry_id)
+    if request.method == 'POST':
+        form = WorkHoursForm(request.POST, instance=workhour)
+        if form.is_valid():
+            form.save()
+            return redirect('workhours_list')
+    else:
+        form = WorkHoursForm(instance=workhour)
+    return render(request, 'polls/edit_workhours.html', {'form': form, 'workhour': workhour})
 
-
+# Delete Work Hours
+def delete_workhours(request, entry_id):
+    workhour = get_object_or_404(WorkHours, entry_id=entry_id)
+    if request.method == 'POST':
+        workhour.delete()
+        return redirect('workhours_list')  # Redirect to work hours list after deletion
+    return render(request, 'polls/confirm_delete_workhours.html', {'workhour': workhour})
 
 
 # Department views
@@ -238,3 +250,138 @@ def delete_department(request, department_id):
         return redirect('department_list')  # Redirect to department list after deletion
 
     return render(request, 'polls/confirm_delete.html', {'department': department})  # Optional: show a confirmation page
+
+def export_departments_csv(request):
+    # Create the HttpResponse object with the appropriate CSV header.
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="departments.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['ID', 'Name'])  # Write header
+
+    # Fetch departments from the database
+    departments = Department.objects.all().values_list('department_id', 'name')
+
+    for department in departments:
+        writer.writerow(department)  # Write each department
+
+    return response
+
+
+def upload_departments_csv(request):
+    if request.method == 'POST':
+        form = UploadCSVForm(request.POST, request.FILES)
+        if form.is_valid():
+            file = request.FILES['file']
+            try:
+                # Read the CSV file into a DataFrame
+                df = pd.read_csv(file)
+
+                # Print the DataFrame's columns for debugging
+                print("Columns in the DataFrame:", df.columns.tolist())  # List out columns
+
+                # Check if the required columns exist
+                if 'DepartmentID' not in df.columns or 'Name' not in df.columns:
+                    messages.error(request, "CSV file must contain 'DepartmentID' and 'Name' columns.")
+                    return redirect('department_list')
+
+                # Remove rows with NaN values in 'DepartmentID' or 'Name'
+                df.dropna(subset=['DepartmentID', 'Name'], inplace=True)
+
+                # Loop through the DataFrame and save to the Department model
+                for index, row in df.iterrows():
+                    department_id = str(row['DepartmentID']).strip()  # Convert to string and strip whitespace
+                    name = str(row['Name']).strip()
+
+                    if department_id and name:  # Ensure both fields are not empty
+                        department, created = Department.objects.get_or_create(
+                            department_id=department_id,
+                            defaults={'name': name}
+                        )
+                        if created:
+                            print(f"Added department: {department_id} - {name}")
+                        else:
+                            print(f"Department already exists: {department_id} - {name}")
+                    else:
+                        messages.warning(request, f"Row {index} has missing required fields.")
+
+                messages.success(request, 'Departments uploaded successfully.')
+                return redirect('department_list')
+
+            except pd.errors.EmptyDataError:
+                messages.error(request, 'The uploaded CSV file is empty.')
+                return redirect('department_list')
+            except Exception as e:
+                messages.error(request, f'An unexpected error occurred: {str(e)}')
+                return redirect('department_list')
+    else:
+        form = UploadCSVForm()
+
+    return render(request, 'polls/upload_departments_csv.html', {'form': form})
+    
+
+def pto_list(request):
+    pto_records = PTO.objects.all()
+    return render(request, 'polls/pto_list.html', {'pto': pto_records})
+
+def add_pto(request):
+    if request.method == 'POST':
+        form = PTOForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('pto_list')
+    else:
+        form = PTOForm()
+    return render(request, 'polls/pto_form.html', {'form': form})
+
+def edit_pto(request, pto_id):
+    pto_record = get_object_or_404(PTO, pto_id=pto_id)
+    if request.method == 'POST':
+        form = PTOForm(request.POST, instance=pto_record)
+        if form.is_valid():
+            form.save()
+            return redirect('pto_list')
+    else:
+        form = PTOForm(instance=pto_record)
+    return render(request, 'polls/pto_form.html', {'form': form})
+
+def delete_pto(request, pto_id):
+    pto_record = get_object_or_404(PTO, pto_id=pto_id)
+    if request.method == 'POST':
+        pto_record.delete()
+        return redirect('pto_list')
+    return render(request, 'polls/pto_confirm_delete.html', {'pto_record': pto_record})
+
+
+
+def account_list(request):
+    accounts = Account.objects.all()
+    return render(request, 'polls/account_list.html', {'accounts': accounts})
+
+def add_account(request):
+    if request.method == 'POST':
+        form = AccountForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect(reverse('account_list'))
+    else:
+        form = AccountForm()
+    return render(request, 'polls/add_account.html', {'form': form})
+
+def edit_account(request, account_id):
+    account = get_object_or_404(Account, pk=account_id)
+    if request.method == 'POST':
+        form = AccountForm(request.POST, instance=account)
+        if form.is_valid():
+            form.save()
+            return redirect(reverse('account_list'))
+    else:
+        form = AccountForm(instance=account)
+    return render(request, 'polls/edit_account.html', {'form': form, 'account': account})
+
+def delete_account(request, account_id):
+    account = get_object_or_404(Account, pk=account_id)
+    if request.method == 'POST':
+        account.delete()
+        return redirect(reverse('account_list'))
+    return render(request, 'polls/delete_account.html', {'account': account})

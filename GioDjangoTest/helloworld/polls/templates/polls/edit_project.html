@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Project</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        form {
+            margin-top: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input[type="text"], textarea, input[type="date"], select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px; /* Rounded corners */
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px; /* Rounded corners */
+            transition: background-color 0.3s ease; /* Smooth transition */
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .error-message {
+            color: red;
+            margin-bottom: 10px;
+        }
+        .success-message {
+            color: green;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Edit Project</h1>
+
+    {% if messages %}
+        <div>
+            {% for message in messages %}
+                <div class="success-message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="error-message">{{ form.non_field_errors }}</div>
+        {% endif %}
+        
+        <label for="name">Project Name:</label>
+        {{ form.name.errors }}
+        <input type="text" id="name" name="name" value="{{ project.project_name }}" required>
+        
+        <label for="description">Description:</label>
+        {{ form.description.errors }}
+        <textarea id="description" name="description" required>{{ project.description }}</textarea>
+        
+        <label for="deadline">Deadline:</label>
+        {{ form.deadline.errors }}
+        <input type="date" id="deadline" name="deadline" value="{{ project.deadline|date:'Y-m-d' }}" required>
+
+        <button type="submit">Save Changes</button>
+    </form>
+</body>
+</html>

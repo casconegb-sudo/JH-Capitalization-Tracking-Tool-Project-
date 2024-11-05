@@ -4,33 +4,92 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Department List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
 </head>
 <body>
     <h1>Department List</h1>
+    
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    
     <table border="1">
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Actions</th>  <!-- Add an Actions column -->
-        </tr>
-        {% for department in departments %}
-        <tr>
-            <td>{{ department.department_id }}</td>
-            <td>{{ department.name }}</td>
-            <td>
-                <a href="{% url 'edit_department' department.department_id %}">Edit</a>
-                <!-- Optional: Add a Delete button here if you want -->
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="3">No departments found.</td>
-        </tr>
-        {% endfor %}
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Actions</th>  <!-- Add an Actions column -->
+            </tr>
+        </thead>
+        <tbody>
+            {% for department in departments %}
+            <tr>
+                <td>{{ department.department_id }}</td>
+                <td>{{ department.name }}</td>
+                <td>
+                    <a href="{% url 'edit_department' department.department_id %}">Edit</a>
+                    <form action="{% url 'delete_department' department.department_id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Are you sure you want to delete this department?');">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No departments found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
     
     <a href="{% url 'add_department' %}" style="margin-top: 10px; display: inline-block;">
-        <button type="button" >Add Department</button>
+        <button type="button">Add Department</button>
     </a>
+    
+    <a href="{% url 'export_departments_csv' %}" style="margin-top: 10px; display: inline-block;">
+        <button type="button">Export CSV</button>
+    </a>
+
+    <a href="{% url 'upload_departments_csv' %}" style="margin-top: 10px; display: inline-block;">
+        <button type="button">Upload CSV</button>
+    </a>
+    
+    <a href="{% url 'landing_page' %}" style="margin-top: 10px; display: inline-block;">
+        <button type="button">Back</button>
+    </a>
+
 </body>
 </html>

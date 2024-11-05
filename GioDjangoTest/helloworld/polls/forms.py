@@ -38,3 +38,7 @@ class PTOForm(forms.ModelForm):
     class Meta:
         model = PTO
         fields = ['pto_id', 'employee_id', 'year_month', 'pto_forecast', 'actual_pto']
+
+class LoginForm(forms.Form):
+    username = forms.CharField(label='Username', max_length=150)
+    password = forms.CharField(label='Password', widget=forms.PasswordInput) 

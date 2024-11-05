@@ -4,38 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Work Hours List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
 </head>
 <body>
     <h1>Work Hours List</h1>
+
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
     <table border="1">
-        <tr>
-            <th>Entry ID</th>
-            <th>Employee ID</th>
-            <th>Project ID</th>
-            <th>Year-Month</th>
-            <th>Days Worked</th>
-            <th>Hours Worked</th>
-            <th>Actual Hours</th>
-            <th>Estimated Hours</th>
-            <th>End of Month Approval</th>
-        </tr>
-        {% for workhour in workhours %}
-        <tr>
-            <td>{{ workhour.entry_id }}</td>
-            <td>{{ workhour.employee_id }}</td>
-            <td>{{ workhour.project_id }}</td>
-            <td>{{ workhour.year_month }}</td>
-            <td>{{ workhour.days_worked }}</td>
-            <td>{{ workhour.hours_worked }}</td>
-            <td>{{ workhour.actual_hours }}</td>
-            <td>{{ workhour.estimated_hours }}</td>
-            <td>{{ workhour.end_of_month_approval }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="9">No work hours found.</td>
-        </tr>
-        {% endfor %}
+        <thead>
+            <tr>
+                <th>Entry ID</th>
+                <th>Employee ID</th>
+                <th>Project ID</th>
+                <th>Year-Month</th>
+                <th>Days Worked</th>
+                <th>Hours Worked</th>
+                <th>Actual Hours</th>
+                <th>Estimated Hours</th>
+                <th>End of Month Approval</th>
+                <th>Actions</th> <!-- Added Actions column -->
+            </tr>
+        </thead>
+        <tbody>
+            {% for workhour in workhours %}
+            <tr>
+                <td>{{ workhour.entry_id }}</td>
+                <td>{{ workhour.employee_id }}</td>
+                <td>{{ workhour.project_id }}</td>
+                <td>{{ workhour.year_month }}</td>
+                <td>{{ workhour.days_worked }}</td>
+                <td>{{ workhour.hours_worked }}</td>
+                <td>{{ workhour.actual_hours }}</td>
+                <td>{{ workhour.estimated_hours }}</td>
+                <td>{{ workhour.end_of_month_approval }}</td>
+                <td>
+                    <a href="{% url 'edit_workhours' workhour.entry_id %}">Edit</a>
+                    <form action="{% url 'delete_workhours' workhour.entry_id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Are you sure you want to delete this work hour?');">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10">No work hours found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+
+    <a href="{% url 'add_workhours' %}" style="margin-top: 10px; display: inline-block;">
+        <button type="button">Add Work Hours</button>
+    </a>
+
+    <a href="{% url 'landing_page' %}" style="margin-top: 10px; display: inline-block;">
+        <button type="button">Back</button>
+    </a>
+        
 </body>
 </html>

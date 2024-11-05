@@ -4,24 +4,84 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
 </head>
 <body>
     <h1>Account List</h1>
+    
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    
     <table border="1">
-        <tr>
-            <th>Account ID</th>
-            <th>Account Name</th>
-        </tr>
-        {% for account in accounts %}
-        <tr>
-            <td>{{ account.account_id }}</td>
-            <td>{{ account.account_name }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="2">No accounts found.</td>
-        </tr>
-        {% endfor %}
+        <thead>
+            <tr>
+                <th>Account ID</th>
+                <th>Account Name</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in accounts %}
+            <tr>
+                <td>{{ account.account_id }}</td>
+                <td>{{ account.account_name }}</td>
+                <td>
+                    <a href="{% url 'edit_account' account.account_id %}">Edit</a>
+                    <form action="{% url 'delete_account' account.account_id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Are you sure you want to delete this account?');">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No Accounts found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+    
+    <a href="{% url 'add_account' %}" style="margin-top: 10px; display: inline-block;">
+        <button type="button">Add Account</button>
+    </a>
+    
+    <a href="{% url 'landing_page' %}" style="margin-top: 10px; display: inline-block;">
+        <button type="button">Back</button>
+    </a>
+
 </body>
 </html>
