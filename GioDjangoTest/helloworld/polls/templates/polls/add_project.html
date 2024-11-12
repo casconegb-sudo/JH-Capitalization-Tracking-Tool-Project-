@@ -4,53 +4,90 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Project</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        form {
-            margin-top: 20px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-        }
-        input[type="text"], textarea, input[type="date"], select {
-            width: 100%;
-            padding: 8px;
-            margin-bottom: 10px;
-            border: 1px solid #ccc;
-        }
-        button {
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-    </style>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/add_project.css' %}">
 </head>
 <body>
-    <h1>Add Project</h1>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+        </div>
+        <div class="welcome-message">Welcome, Admin</div>
+        <div class="menu-icon" onclick="toggleSidebar()" aria-label="Toggle Sidebar">&#9776;</div>
+    </div>
 
-    <form method="post">
-        {% csrf_token %}
-        <label for="name">Project Name:</label>
-        <input type="text" id="name" name="name" required>
+    <!-- Sidebar for Small Screens -->
+    <div id="sidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()" aria-label="Close Sidebar">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+    </div>
 
-        <label for="description">Description:</label>
-        <textarea id="description" name="description" required></textarea>
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Add Project</h1>
 
-        <label for="deadline">Deadline:</label>
-        <input type="date" id="deadline" name="deadline" required>
+        <!-- Display Messages -->
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <div class="success-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-        <button type="submit">Add Project</button>
-    </form>
+        <form method="post">
+            {% csrf_token %}
 
-    <a href="{% url 'project_list' %}" style="margin-top: 10px; display: inline-block;">Back to Project List</a>
+            <!-- Error Handling -->
+            {% if form.non_field_errors %}
+                <div class="error-message">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <!-- Project Name Field -->
+            <label for="name">Project Name:</label>
+            {{ form.name.errors }}
+            <input type="text" id="name" name="name" required>
+
+            <!-- Description Field -->
+            <label for="description">Description:</label>
+            {{ form.description.errors }}
+            <textarea id="description" name="description" required></textarea>
+
+            <!-- Deadline Field -->
+            <label for="deadline">Deadline:</label>
+            {{ form.deadline.errors }}
+            <input type="date" id="deadline" name="deadline" required>
+
+            <!-- Button Group -->
+            <div class="button-group">
+                <button type="submit" class="save-button">Add Project</button>
+                <a href="{% url 'project_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
 </body>
 </html>

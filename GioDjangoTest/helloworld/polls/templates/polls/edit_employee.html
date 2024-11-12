@@ -4,67 +4,83 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Employee</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        form {
-            display: flex;
-            flex-direction: column;
-            width: 300px;
-        }
-        label {
-            margin-bottom: 5px;
-        }
-        input, select {
-            margin-bottom: 15px;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-        button {
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            padding: 10px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-    </style>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/edit_employee.css' %}">
 </head>
 <body>
-    <h1>Edit Employee</h1>
-    
-    <form method="post">
-        {% csrf_token %}
-        <label for="name">Name:</label>
-        <input type="text" id="name" name="name" value="{{ employee.name }}" required>
-        
-        <label for="email">Email:</label>
-        <input type="email" id="email" name="email" value="{{ employee.email }}" required>
-        
-        <label for="department">Department:</label>
-        <select id="department" name="department_id" required>
-            {% for department in departments %}
-                <option value="{{ department.department_id }}" {% if department.department_id == employee.department_id %}selected{% endif %}>{{ department.name }}</option>
-            {% endfor %}
-        </select>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+        </div>
+        <div class="welcome-message">Welcome, Admin</div>
+        <div class="menu-icon" onclick="toggleSidebar()" aria-label="Toggle Sidebar">&#9776;</div>
+    </div>
 
-        <label for="team">Team:</label>
-        <select id="team" name="team_id" required>
-            {% for team in teams %}
-                <option value="{{ team.team_id }}" {% if team.team_id == employee.team_id %}selected{% endif %}>{{ team.team_name }}</option>
-            {% endfor %}
-        </select>
+    <!-- Sidebar for Smaller Screens -->
+    <div class="sidebar" id="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()" aria-label="Close Sidebar">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+    </div>
 
-        <button type="submit">Update Employee</button>
-    </form>
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Edit Employee</h1>
+        <form method="post">
+            {% csrf_token %}
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" value="{{ employee.name }}" required>
 
-    <a href="{% url 'employee_list' %}" style="margin-top: 10px; display: inline-block;">
-        <button type="button">Cancel</button>
-    </a>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="{{ employee.email }}" required>
+
+            <label for="department">Department:</label>
+            <select id="department" name="department_id" required>
+                {% for department in departments %}
+                    <option value="{{ department.department_id }}" {% if department.department_id == employee.department_id %}selected{% endif %}>
+                        {{ department.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="team">Team:</label>
+            <select id="team" name="team_id" required>
+                {% for team in teams %}
+                    <option value="{{ team.team_id }}" {% if team.team_id == employee.team_id %}selected{% endif %}>
+                        {{ team.team_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <div class="button-group">
+                <button type="submit" class="save-button">Update Employee</button>
+                <a href="{% url 'employee_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("active");
+        }
+    </script>
 </body>
 </html>

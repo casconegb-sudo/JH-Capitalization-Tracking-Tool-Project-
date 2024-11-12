@@ -1,0 +1,164 @@
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: Arial, sans-serif;
+    color: #ddd;
+    background-color: #12153D;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Top Navigation Bar */
+.top-bar {
+    width: 100%;
+    background-color: #1A2A57;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+.logo img {
+    height: 40px;
+    width: auto;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+.nav-links a:hover {
+    background-color: #2A3757;
+}
+
+.welcome-message {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* Menu Icon for Smaller Screens */
+.menu-icon {
+    display: none;
+    font-size: 24px;
+    color: white;
+    cursor: pointer;
+}
+
+/* Sidebar for Small Screens (Right-Side) */
+.sidebar {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    top: 0;
+    right: 0;
+    background-color: #1A2A57;
+    overflow-x: hidden;
+    transition: 0.3s;
+    padding-top: 60px;
+    z-index: 1100;
+}
+
+.sidebar a {
+    padding: 10px 15px;
+    text-decoration: none;
+    font-size: 18px;
+    color: #ddd;
+    display: block;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background-color: #2A3757;
+}
+
+.sidebar .closebtn {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    font-size: 36px;
+    color: white;
+    text-decoration: none;
+}
+
+/* Sidebar Active State (Expands from Right) */
+.sidebar.active {
+    width: 250px;
+}
+
+/* Form Container */
+.form-container {
+    max-width: 600px;
+    margin: 120px auto;
+    padding: 20px;
+    background-color: #1A2A57;
+    border-radius: 8px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    color: white;
+    text-align: center;
+}
+
+.form-container h1 {
+    margin-bottom: 20px;
+    color: #ffffff;
+}
+
+label {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+input[type="file"] {
+    display: block;
+    margin: 10px auto 20px;
+    padding: 8px;
+    background-color: #2A3757;
+    color: #ddd;
+    border: none;
+    border-radius: 4px;
+}
+
+.upload-button {
+    background-color: #4A90E2;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 16px;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.upload-button:hover {
+    background-color: #357ABD;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .nav-links, .welcome-message {
+        display: none;
+    }
+    
+    .menu-icon {
+        display: block;
+    }
+}

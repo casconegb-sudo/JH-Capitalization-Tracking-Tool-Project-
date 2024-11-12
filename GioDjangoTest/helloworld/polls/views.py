@@ -22,18 +22,23 @@ def login_view(request):
             password = form.cleaned_data['password']
             user = authenticate(request, username=username, password=password)
             if user is not None:
-                login(request, user)  # Log the user in
-                return redirect('landing_page')  # Redirect to the landing page
+                login(request, user)
+                return redirect('landing_page')  # Redirect to the landing page after login
             else:
-                form.add_error(None, 'Invalid username or password.')  # Add a non-field error
+                messages.error(request, "Invalid username or password.")
     else:
         form = LoginForm()
-
+    
     return render(request, 'polls/login.html', {'form': form})
 
 def landing_page(request):
+    employees = Employee.objects.all()
+    return render(request, 'polls/landing_page.html', {'employees': employees})
 
-    return render(request, 'polls/landing_page.html')
+def search_employee(request):
+    query = request.GET.get('query', '')
+    employees = Employee.objects.filter(name__icontains=query) | Employee.objects.filter(employee_id__icontains=query)
+    return render(request, 'your_template_name.html', {'employees': employees, 'query': query})
 
 def employee_list(request):
     employees = Employee.objects.all()
@@ -47,10 +52,13 @@ def add_employee(request):
             return redirect('employee_list')
     else:
         form = EmployeeForm()
-    return render(request, 'polls/add_employee.html', {'form': form})
+    
+    departments = Department.objects.all()  # Retrieve all departments
+    teams = Team.objects.all()              # Retrieve all teams
+    return render(request, 'polls/add_employee.html', {'form': form, 'departments': departments, 'teams': teams})
 
 def edit_employee(request, employee_id):
-    employee = get_object_or_404(Employee, id=employee_id)
+    employee = get_object_or_404(Employee, employee_id=employee_id)
 
     if request.method == 'POST':
         form = EmployeeForm(request.POST, instance=employee)
@@ -60,7 +68,9 @@ def edit_employee(request, employee_id):
     else:
         form = EmployeeForm(instance=employee)
 
-    return render(request, 'polls/edit_employee.html', {'form': form})
+    departments = Department.objects.all()  # Retrieve all departments
+    teams = Team.objects.all()              # Retrieve all teams
+    return render(request, 'polls/edit_employee.html', {'form': form, 'departments': departments, 'teams': teams, 'employee': employee})
 
 def delete_employee(request, employee_id):
     employee = get_object_or_404(Employee, employee_id=employee_id)
@@ -332,7 +342,7 @@ def add_pto(request):
             return redirect('pto_list')
     else:
         form = PTOForm()
-    return render(request, 'polls/pto_form.html', {'form': form})
+    return render(request, 'polls/add_pto.html', {'form': form})
 
 def edit_pto(request, pto_id):
     pto_record = get_object_or_404(PTO, pto_id=pto_id)
@@ -343,7 +353,7 @@ def edit_pto(request, pto_id):
             return redirect('pto_list')
     else:
         form = PTOForm(instance=pto_record)
-    return render(request, 'polls/pto_form.html', {'form': form})
+    return render(request, 'polls/edit_pto.html', {'form': form})
 
 def delete_pto(request, pto_id):
     pto_record = get_object_or_404(PTO, pto_id=pto_id)

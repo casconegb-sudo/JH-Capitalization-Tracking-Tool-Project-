@@ -136,3 +136,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Login URL
 LOGIN_URL = 'login'  # Specify the login URL for the authentication system
+
+
+STATIC_URL = '/static/'  # URL for serving static files
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",  # Add the static folder from the root of the project
+]

@@ -3,62 +3,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to My App</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            background-color: #f4f4f4;
-        }
-        .sidebar {
-            width: 200px;
-            background-color: #4CAF50;
-            color: white;
-            padding: 20px;
-            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
-        }
-        .sidebar h1 {
-            font-size: 1.5em;
-            margin-bottom: 20px;
-        }
-        .sidebar ul {
-            list-style-type: none;
-            padding: 0;
-        }
-        .sidebar ul li {
-            margin: 15px 0;
-        }
-        .sidebar ul li a {
-            color: white;
-            text-decoration: none;
-            padding: 10px;
-            display: block;
-            transition: background-color 0.3s;
-        }
-        .sidebar ul li a:hover {
-            background-color: #45a049;
-        }
-        .content {
-            padding: 20px;
-            flex-grow: 1;
-        }
-    </style>
+    <title>Employee Table</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles1.css' %}">
 </head>
 <body>
-    <div class="sidebar">
-        <h1>My Application</h1>
-        <ul>
-            <li><a href="{% url 'employee_list' %}">Employees</a></li>
-            <li><a href="{% url 'department_list' %}">Departments</a></li>
-            <li><a href="{% url 'team_list' %}">Teams</a></li>
-            <li><a href="{% url 'project_list' %}">Projects</a></li>
-            <li><a href="{% url 'workhours_list' %}">Work Hours</a></li>
-            <li><a href="{% url 'pto_list' %}">PTO</a></li>
-            <li><a href="{% url 'account_list' %}">Accounts</a></li>
-        </ul>
+    <!-- Top Horizontal Navigation Bar -->
+    <div class="top-bar">
+        <div class="logo">
+            <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+        </div>
+        <div class="nav-links" id="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+        </div>
+        <div class="welcome-message">
+            Welcome, Admin
+        </div>
+        <!-- Menu Icon for Smaller Screens -->
+        <div class="menu-icon" onclick="toggleSidebar()">
+            &#9776;
+        </div>
     </div>
-  
+
+    <!-- Search Bar (Positioned outside of top-bar) -->
+    <div class="search-bar-container">
+        <div class="search-bar">
+            <input type="text" placeholder="Search Employee">
+            <button>Search</button>
+        </div>
+    </div>
+
+    <!-- Collapsible Sidebar for Small Screens (appears on the right) -->
+    <div class="sidebar" id="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="content">
+        <div class="main-content">
+            <!-- Clickable Title -->
+            <h2>
+                <a href="{% url 'employee_list' %}" class="clickable-heading">Employee List</a>
+            </h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Team</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in employees %}
+                        <tr>
+                            <td>{{ employee.employee_id }}</td>
+                            <td>{{ employee.name }}</td>
+                            <td>{{ employee.email }}</td>
+                            <td>{{ employee.department_id.name }}</td>
+                            <td>{{ employee.team_id.team_name }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">No employees found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("active");
+        }
+    </script>
 </body>
 </html>

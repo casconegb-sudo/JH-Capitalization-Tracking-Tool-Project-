@@ -4,57 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Team</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        form {
-            margin-top: 20px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-        }
-        input[type="text"], select {
-            width: 100%;
-            padding: 8px;
-            margin-bottom: 10px;
-            border: 1px solid #ccc;
-        }
-        button {
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-    </style>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/edit_team.css' %}">
 </head>
 <body>
-    <h1>Edit Team</h1>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+        </div>
+        <div class="welcome-message">Welcome, Admin</div>
+        <div class="menu-icon" onclick="toggleSidebar()" aria-label="Toggle Sidebar">&#9776;</div>
+    </div>
 
-    <form method="post">
-        {% csrf_token %}
-        <label for="team_name">Team Name:</label>
-        <input type="text" id="team_name" name="team_name" value="{{ team.team_name }}" required>
+    <!-- Sidebar for Smaller Screens -->
+    <div id="sidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()" aria-label="Close Sidebar">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+    </div>
 
-        <label for="team_manager">Team Manager:</label>
-        <select id="team_manager" name="team_manager">
-            <option value="">Select a Manager</option>
-            {% for manager in managers %}
-                <option value="{{ manager.id }}" {% if manager.id == team.team_manager.id %}selected{% endif %}>
-                    {{ manager.name }}
-                </option>
-            {% endfor %}
-        </select>
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Edit Team</h1>
 
-        <button type="submit">Save Changes</button>
-    </form>
+        <form method="post">
+            {% csrf_token %}
+            <label for="team_name">Team Name:</label>
+            <input type="text" id="team_name" name="team_name" value="{{ team.team_name }}" required>
 
-    <a href="{% url 'team_list' %}" style="margin-top: 10px; display: inline-block;">Back to Team List</a>
+            <label for="team_manager">Team Manager:</label>
+            <select id="team_manager" name="team_manager">
+                <option value="">Select a Manager</option>
+                {% for manager in managers %}
+                    <option value="{{ manager.id }}" {% if manager.id == team.team_manager.id %}selected{% endif %}>
+                        {{ manager.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <div class="button-group">
+                <button type="submit" class="save-button">Update Team</button>
+                <a href="{% url 'team_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
 </body>
 </html>

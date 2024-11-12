@@ -3,8 +3,9 @@ from . import views
 from .views import export_departments_csv, landing_page, login_view
 
 urlpatterns = [
-    path('login/', login_view, name='login'),
-    path('', landing_page, name='landing_page'),
+    path('', login_view, name='login'),
+    path('landing/', landing_page, name='landing_page'),
+    path('search_employee/', views.search_employee, name='search_employee'),
 
     path('employees/', views.employee_list, name='employee_list'),
     path('add_employee/', views.add_employee, name='add_employee'),

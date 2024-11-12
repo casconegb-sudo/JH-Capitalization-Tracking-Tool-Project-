@@ -1,0 +1,224 @@
+/* General Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: Arial, sans-serif;
+    color: #ddd;
+    background-color: #12153D;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Center the content horizontally */
+}
+
+h1.page-title {
+    color: #ffffff;
+    text-align: center;
+    margin-top: 80px;
+}
+
+.clickable-heading {
+    color: #ffffff;
+    text-decoration: none;
+    transition: color 0.3s, text-shadow 0.3s;
+}
+
+.clickable-heading:hover {
+    color: #a3c1ff;
+    text-shadow: 0px 0px 5px #a3c1ff;
+}
+
+/* Top Navigation Bar */
+.top-bar {
+    width: 100%;
+    background-color: #1A2A57;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+.logo img {
+    height: 40px;
+    width: auto;
+}
+
+/* Navigation Links */
+.nav-links {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+.nav-links a:hover {
+    background-color: #2A3757;
+}
+
+/* Welcome Message */
+.welcome-message {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* Menu Icon for Smaller Screens */
+.menu-icon {
+    display: none;
+    font-size: 24px;
+    color: white;
+    cursor: pointer;
+}
+
+/* Sidebar for Small Screens (Right-Side) */
+.sidebar {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    top: 0;
+    right: 0;
+    background-color: #1A2A57;
+    overflow-x: hidden;
+    transition: 0.3s;
+    padding-top: 60px;
+    z-index: 1100;
+}
+
+.sidebar a {
+    padding: 10px 15px;
+    text-decoration: none;
+    font-size: 18px;
+    color: #ddd;
+    display: block;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background-color: #2A3757;
+}
+
+.sidebar .closebtn {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    font-size: 36px;
+    color: white;
+    text-decoration: none;
+}
+
+/* Sidebar Active State (Expands from Right) */
+.sidebar.active {
+    width: 250px;
+}
+
+/* Centered Table Styling */
+.table-container {
+    overflow-x: auto;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+table {
+    width: 100%;
+    max-width: 800px;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: #1A2A57;
+    border-radius: 8px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    color: #ffffff;
+}
+
+th {
+    background-color: #2A3757;
+    font-weight: bold;
+}
+
+tr {
+    background-color: #1A2A57; /* Remove alternating row colors */
+}
+
+tr:hover {
+    background-color: #2C3E60;
+}
+
+/* Action Buttons */
+button {
+    background-color: #4A90E2; /* Blue shade for buttons */
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 14px;
+    margin: 2px 0;
+    transition: background-color 0.3s;
+    display: inline-block;
+}
+
+button:hover {
+    background-color: #357ABD; /* Darker blue on hover */
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.actions a,
+.actions form {
+    display: inline;
+}
+
+/* Bottom Button Group Styling */
+.button-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px; /* Add spacing from the table */
+}
+
+.button-group button {
+    background-color: #4A90E2;
+    padding: 10px 20px; /* Larger padding for better visibility */
+    font-size: 16px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.button-group button:hover {
+    background-color: #357ABD;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .nav-links, .welcome-message {
+        display: none;
+    }
+    
+    .menu-icon {
+        display: block;
+    }
+}

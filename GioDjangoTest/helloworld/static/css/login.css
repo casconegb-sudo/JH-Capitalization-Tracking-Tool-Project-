@@ -1,0 +1,118 @@
+/* General reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    font-family: Arial, sans-serif;
+    background-color: #12153D;
+    color: #ddd;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Header styling */
+.header {
+    width: 100%;
+    background-color: #1A2A57;
+    padding: 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px; /* Space between header and login form */
+}
+
+.logo img {
+    height: 60px;
+    width: auto;
+}
+
+/* Login container styling */
+.login-container {
+    background-color: #1A2A57;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    width: 350px;
+    text-align: center;
+    margin-top: 0; /* Removes additional top margin */
+}
+
+.login-container h2 {
+    font-size: 26px;
+    color: #ffffff;
+    margin-bottom: 20px;
+}
+
+/* Form group styling */
+.form-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    color: #cccccc;
+}
+
+.form-group label {
+    color: #cccccc;
+    font-size: 15px;
+    flex: 1;
+    text-align: right;
+    margin-right: 10px;
+}
+
+.form-group input {
+    flex: 2;
+    padding: 10px;
+    background-color: #2A3757;
+    border: 1px solid #4A4A6A;
+    border-radius: 5px;
+    color: #ddd;
+    font-size: 14px;
+}
+
+.form-group input::placeholder {
+    color: #888;
+}
+
+/* Button styling */
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #2A5EBF, #456FC2);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #1D4EB5, #3B6DBF);
+}
+
+/* Message styling for error display */
+.messages {
+    background-color: #FF4D4D;
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 10px;
+    margin: 10px 0;
+    text-align: center;
+    font-weight: bold;
+}
+
+.messages p {
+    margin: 0;
+}
+
+/* Ensures minimal top spacing */
+body {
+    justify-content: flex-start;
+    padding-top: 20px; /* Adjusts distance from the top edge */
+}
