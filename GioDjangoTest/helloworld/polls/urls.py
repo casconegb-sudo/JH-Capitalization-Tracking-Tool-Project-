@@ -9,7 +9,7 @@ urlpatterns = [
 
     path('employees/', views.employee_list, name='employee_list'),
     path('add_employee/', views.add_employee, name='add_employee'),
-    path('edit_employee/<str:employee_id>/', views.edit_employee, name='edit_employee'),
+    path('edit_employee/<uuid:employee_id>/', views.edit_employee, name='edit_employee'),
     path('delete_employee/<str:employee_id>/', views.delete_employee, name='delete_employee'),
 
     path('departments/', views.department_list, name='department_list'),
@@ -32,9 +32,9 @@ urlpatterns = [
 
     path('workhours/', views.workhours_list, name='workhours_list'),
     path('workhours/add/', views.add_workhours, name='add_workhours'),
-    path('workhours/edit/<str:entry_id>/', views.edit_workhours, name='edit_workhours'),
-    path('workhours/delete/<str:entry_id>/', views.delete_workhours, name='delete_workhours'),
-
+    path('workhours/edit/<uuid:entry_id>/', views.edit_workhours, name='edit_workhours'),
+    path('workhours/delete/<uuid:entry_id>/', views.delete_workhours, name='delete_workhours'),
+   
     path('pto/', views.pto_list, name='pto_list'),
     path('pto/add/', views.add_pto, name='add_pto'),
     path('pto/edit/<str:pto_id>/', views.edit_pto, name='edit_pto'),

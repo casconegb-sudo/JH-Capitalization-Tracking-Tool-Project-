@@ -115,7 +115,7 @@ html, body {
     text-align: center;
 }
 
-/* Centered Table Styling */
+/* Table Styling */
 .table-container {
     overflow-x: auto;
     padding: 20px;
@@ -147,7 +147,13 @@ tr:hover {
 }
 
 /* Action Buttons */
-button {
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-direction: row;
+}
+
+button, .btn-link {
     background-color: #4A90E2;
     color: white;
     border: none;
@@ -156,35 +162,38 @@ button {
     border-radius: 5px;
     font-size: 14px;
     margin: 2px 0;
+    text-decoration: none;
     transition: background-color 0.3s;
 }
 
-button:hover {
+button:hover, .btn-link:hover {
     background-color: #357ABD;
 }
 
-.actions {
-    display: flex;
-    gap: 8px;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
-.button-group {
-    display: flex;
-    gap: 15px;
+/* Add and Back Buttons */
+.add-button, .back-button {
     margin-top: 20px;
-}
-
-.button-group button {
+    display: inline-block;
     background-color: #4A90E2;
+    color: white;
     padding: 10px 20px;
-    font-size: 16px;
     border-radius: 5px;
+    text-decoration: none;
+    text-align: center;
+    font-size: 16px;
+    transition: background-color 0.3s;
 }
 
-.button-group button:hover {
+.add-button:hover, .back-button:hover {
     background-color: #357ABD;
+}
+
+/* Message List */
+.message-list {
+    color: #ff4d4d;
+    margin-top: 20px;
+    list-style-type: none;
+    padding-left: 0;
 }
 
 /* Responsive Design */

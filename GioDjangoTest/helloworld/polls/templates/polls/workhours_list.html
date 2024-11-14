@@ -57,8 +57,8 @@
             <thead>
                 <tr>
                     <th>Entry ID</th>
-                    <th>Employee ID</th>
-                    <th>Project ID</th>
+                    <th>Employee Name</th>
+                    <th>Project Name</th>
                     <th>Year-Month</th>
                     <th>Days Worked</th>
                     <th>Hours Worked</th>
@@ -72,14 +72,20 @@
                 {% for workhour in workhours %}
                 <tr>
                     <td>{{ workhour.entry_id }}</td>
-                    <td>{{ workhour.employee_id }}</td>
-                    <td>{{ workhour.project_id }}</td>
+                    <td>{{ workhour.employee_id.name }}</td> <!-- Display employee name instead of ID -->
+                    <td>{{ workhour.project_id.project_name }}</td> <!-- Display project name instead of ID -->
                     <td>{{ workhour.year_month }}</td>
                     <td>{{ workhour.days_worked }}</td>
                     <td>{{ workhour.hours_worked }}</td>
                     <td>{{ workhour.actual_hours }}</td>
                     <td>{{ workhour.estimated_hours }}</td>
-                    <td>{{ workhour.end_of_month_approval }}</td>
+                    <td>
+                        {% if workhour.end_of_month_approval %}
+                            Approved
+                        {% else %}
+                            Not Approved
+                        {% endif %}
+                    </td>
                     <td class="actions">
                         <a href="{% url 'edit_workhours' workhour.entry_id %}"><button>Edit</button></a>
                         <form action="{% url 'delete_workhours' workhour.entry_id %}" method="post" style="display:inline;">

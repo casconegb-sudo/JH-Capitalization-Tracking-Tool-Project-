@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit PTO</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/add_edit_pto.css' %}">
+    <link rel="stylesheet" href="{% static 'css/add_edit_pto1.css' %}">
 </head>
 <body>
     <!-- Top Navigation Bar -->
@@ -45,7 +45,32 @@
         <h1>Edit PTO</h1>
         <form method="post">
             {% csrf_token %}
-            {{ form.as_p }}
+            
+            <!-- Employee Dropdown Field -->
+            <div>
+                <label for="id_employee">Employee:</label>
+                {{ form.employee }}
+            </div>
+
+            <!-- Year Month Field -->
+            <div>
+                <label for="id_year_month">Year month:</label>
+                {{ form.year_month }}
+            </div>
+
+            <!-- PTO Forecast Field -->
+            <div>
+                <label for="id_pto_forecast">PTO forecast:</label>
+                {{ form.pto_forecast }}
+            </div>
+
+            <!-- Actual PTO Field -->
+            <div>
+                <label for="id_actual_pto">Actual PTO:</label>
+                {{ form.actual_pto }}
+            </div>
+
+            <!-- Button Group -->
             <div class="button-group">
                 <button type="submit" class="save-button">Update PTO</button>
                 <a href="{% url 'pto_list' %}" class="cancel-link">Cancel</a>

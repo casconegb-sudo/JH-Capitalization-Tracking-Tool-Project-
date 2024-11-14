@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Table</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/styles1.css' %}">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body>
     <!-- Top Horizontal Navigation Bar -->
     <div class="top-bar">
-        <div class="logo">
-            <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
-        </div>
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
         <div class="nav-links" id="nav-links">
             <a href="{% url 'employee_list' %}">Employees</a>
             <a href="{% url 'department_list' %}">Departments</a>
@@ -33,10 +35,10 @@
 
     <!-- Search Bar (Positioned outside of top-bar) -->
     <div class="search-bar-container">
-        <div class="search-bar">
-            <input type="text" placeholder="Search Employee">
-            <button>Search</button>
-        </div>
+        <form method="get" action="{% url 'search_employee' %}" class="search-bar">
+            <input type="text" name="query" placeholder="Search Employee by Name">
+            <button type="submit">Search</button>
+        </form>
     </div>
 
     <!-- Collapsible Sidebar for Small Screens (appears on the right) -->
@@ -75,8 +77,8 @@
                             <td>{{ employee.employee_id }}</td>
                             <td>{{ employee.name }}</td>
                             <td>{{ employee.email }}</td>
-                            <td>{{ employee.department_id.name }}</td>
-                            <td>{{ employee.team_id.team_name }}</td>
+                            <td>{{ employee.department.name }}</td>
+                            <td>{{ employee.team.team_name }}</td>
                         </tr>
                         {% empty %}
                         <tr>

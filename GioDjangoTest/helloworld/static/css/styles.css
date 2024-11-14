@@ -111,42 +111,54 @@ html, body {
 
 /* Search Bar Styling */
 .search-bar-container {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 60px;
-    padding: 10px 20px;
-    z-index: 999; /* Ensures it stays on top */
+    position: absolute; /* Positions it relative to the top-bar */
+    top: 70px; /* Adjusted position slightly lower */
+    right: 20px; /* Adjusts position from the right */
+    z-index: 1001; /* Ensures it appears above other content */
 }
 
 .search-bar {
     display: flex;
     align-items: center;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #2A3757;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
 }
 
 .search-bar input[type="text"] {
     padding: 10px;
-    width: 100%;
-    max-width: 1000px;
-    border: 1px solid #ddd;
-    border-radius: 4px 0 0 4px;
+    border: none;
+    outline: none;
     background-color: #2A3757;
     color: white;
-    outline: none;
+    font-size: 14px;
+    width: 200px;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.search-bar input[type="text"]::placeholder {
+    color: #aaa;
+    font-style: italic;
 }
 
 .search-bar button {
     padding: 10px 15px;
     border: none;
-    border-radius: 0 4px 4px 0;
     background-color: #4A90E2;
     color: white;
+    font-size: 14px;
     cursor: pointer;
     transition: background-color 0.3s;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
 }
 
 .search-bar button:hover {
     background-color: #357ABD;
 }
+
 
 /* Content Styling */
 .content {
@@ -172,8 +184,8 @@ html, body {
 /* Page Title */
 .page-title {
     color: #ffffff;
-    margin-top: 80px;
     text-align: center;
+    margin-bottom: 20px;
 }
 
 /* Centered Table Styling */

@@ -45,6 +45,16 @@
         <h1>{% if employee %}Edit Employee{% else %}Add Employee{% endif %}</h1>
         <form method="post">
             {% csrf_token %}
+
+            <!-- Display Form Errors -->
+            {% if form.errors %}
+                <ul class="error-list">
+                    {% for field, errors in form.errors.items %}
+                        <li><strong>{{ field|title }}:</strong> {{ errors|join:", " }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
             <label for="name">Name:</label>
             <input type="text" id="name" name="name" value="{{ employee.name|default_if_none:'' }}" required>
 
@@ -52,7 +62,7 @@
             <input type="email" id="email" name="email" value="{{ employee.email|default_if_none:'' }}" required>
 
             <label for="department">Department:</label>
-            <select id="department" name="department_id" required>
+            <select id="department" name="department" required>
                 {% for department in departments %}
                     <option value="{{ department.department_id }}" {% if employee and department.department_id == employee.department_id %}selected{% endif %}>
                         {{ department.name }}
@@ -61,7 +71,7 @@
             </select>
 
             <label for="team">Team:</label>
-            <select id="team" name="team_id" required>
+            <select id="team" name="team" required>
                 {% for team in teams %}
                     <option value="{{ team.team_id }}" {% if employee and team.team_id == employee.team_id %}selected{% endif %}>
                         {{ team.team_name }}

@@ -56,27 +56,22 @@
         <form method="post">
             {% csrf_token %}
 
-            <!-- Error Handling -->
+            <!-- Error Handling for Non-field Errors -->
             {% if form.non_field_errors %}
                 <div class="error-message">{{ form.non_field_errors }}</div>
             {% endif %}
 
+            <!-- Project ID Field (hidden) -->
+            {{ form.project_id.as_hidden }}
+
             <!-- Project Name Field -->
-            <label for="name">Project Name:</label>
-            {{ form.name.errors }}
-            <input type="text" id="name" name="name" required>
+            <label for="id_project_name">Project Name:</label>
+            {{ form.project_name }}
 
-            <!-- Description Field -->
-            <label for="description">Description:</label>
-            {{ form.description.errors }}
-            <textarea id="description" name="description" required></textarea>
+            <!-- Account Field (Dropdown) -->
+            <label for="id_account">Account:</label>
+            {{ form.account }}
 
-            <!-- Deadline Field -->
-            <label for="deadline">Deadline:</label>
-            {{ form.deadline.errors }}
-            <input type="date" id="deadline" name="deadline" required>
-
-            <!-- Button Group -->
             <div class="button-group">
                 <button type="submit" class="save-button">Add Project</button>
                 <a href="{% url 'project_list' %}" class="cancel-link">Cancel</a>

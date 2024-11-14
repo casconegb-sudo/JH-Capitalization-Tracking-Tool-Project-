@@ -133,7 +133,7 @@ label {
     text-align: left;
 }
 
-input {
+input, select {
     width: 100%;
     padding: 10px;
     margin-top: 5px;
@@ -141,6 +141,28 @@ input {
     border-radius: 4px;
     background-color: #2A3757;
     color: white;
+    font-size: 16px;
+}
+
+/* Dropdown (Select) Styling */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white' width='18px' height='18px'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+select:hover {
+    background-color: #354a63;
+}
+
+select:focus {
+    outline: none;
+    border-color: #4A90E2;
+    box-shadow: 0 0 5px rgba(74, 144, 226, 0.5);
 }
 
 /* Button Group */

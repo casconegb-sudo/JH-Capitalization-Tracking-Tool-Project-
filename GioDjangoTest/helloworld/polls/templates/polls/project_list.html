@@ -67,7 +67,7 @@
                 <tr>
                     <td>{{ project.project_id }}</td>
                     <td>{{ project.project_name }}</td>
-                    <td>{{ project.account_id.account_name }}</td>
+                    <td>{{ project.account.account_name }}</td> <!-- Corrected field name -->
                     <td class="actions">
                         <a href="{% url 'edit_project' project.project_id %}"><button>Edit</button></a>
                         <form action="{% url 'delete_project' project.project_id %}" method="post" style="display:inline;">

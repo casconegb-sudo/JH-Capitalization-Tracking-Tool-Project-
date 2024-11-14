@@ -34,7 +34,19 @@
         </div>
     </div>
 
-    <h1 class="page-title"><a href="{% url 'department_list' %}" class="clickable-heading">Department Table</a></h1>
+    <!-- Sidebar for Small Screens (Right Side) -->
+    <div id="sidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+    </div>
+
+    <h1 class="page-title"><a href="{% url 'department_list' %}" class="clickable-heading">Department List</a></h1>
 
     <!-- Display messages if available -->
     {% if messages %}

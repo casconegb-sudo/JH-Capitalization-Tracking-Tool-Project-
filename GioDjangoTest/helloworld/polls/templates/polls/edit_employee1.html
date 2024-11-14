@@ -43,31 +43,21 @@
     <!-- Form Container -->
     <div class="form-container">
         <h1>Edit Employee</h1>
+        
+        <!-- Display errors if there are any -->
+        {% if form.errors %}
+            <ul class="error-list">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         <form method="post">
             {% csrf_token %}
-            <label for="name">Name:</label>
-            <input type="text" id="name" name="name" value="{{ employee.name }}" required>
-
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" value="{{ employee.email }}" required>
-
-            <label for="department">Department:</label>
-            <select id="department" name="department_id" required>
-                {% for department in departments %}
-                    <option value="{{ department.department_id }}" {% if department.department_id == employee.department_id %}selected{% endif %}>
-                        {{ department.name }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <label for="team">Team:</label>
-            <select id="team" name="team_id" required>
-                {% for team in teams %}
-                    <option value="{{ team.team_id }}" {% if team.team_id == employee.team_id %}selected{% endif %}>
-                        {{ team.team_name }}
-                    </option>
-                {% endfor %}
-            </select>
+            {{ form.as_p }}  <!-- This will automatically render the form fields as paragraphs. -->
 
             <div class="button-group">
                 <button type="submit" class="save-button">Update Employee</button>

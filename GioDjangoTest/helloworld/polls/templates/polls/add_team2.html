@@ -28,7 +28,7 @@
         <div class="menu-icon" onclick="toggleSidebar()">&#9776;</div>
     </div>
 
-    <!-- Sidebar for Small Screens (Right Side) -->
+    <!-- Sidebar for Small Screens -->
     <div id="sidebar" class="sidebar">
         <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
         <a href="{% url 'employee_list' %}">Employees</a>
@@ -44,6 +44,20 @@
 
     <!-- Form Container -->
     <div class="form-container">
+        <h1>Add Team</h1> <!-- Page title inside form container for consistent styling -->
+        
+        {% if form.errors %}
+            <div class="form-errors">
+                <ul>
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <li>{{ field }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
         <form method="post">
             {% csrf_token %}
             <label for="team_name">Team Name:</label>
@@ -59,7 +73,7 @@
 
             <div class="button-group">
                 <button type="submit" class="save-button">Add Team</button>
-                <a href="{% url 'team_list' %}" class="cancel-link">Cancel</a>
+                <a href="{% url 'team_list' %}" class="cancel-link">Back</a>
             </div>
         </form>
     </div>

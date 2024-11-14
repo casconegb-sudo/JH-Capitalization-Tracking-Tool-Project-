@@ -1,4 +1,6 @@
 import csv
+import uuid
+from django.core.cache import cache
 from pyexpat.errors import messages
 from django.contrib import messages # type: ignore
 from django.shortcuts import render, redirect, get_object_or_404 # type: ignore
@@ -38,10 +40,10 @@ def landing_page(request):
 def search_employee(request):
     query = request.GET.get('query', '')
     employees = Employee.objects.filter(name__icontains=query) | Employee.objects.filter(employee_id__icontains=query)
-    return render(request, 'your_template_name.html', {'employees': employees, 'query': query})
+    return render(request, 'polls/employee_list.html', {'employees': employees, 'query': query})
 
 def employee_list(request):
-    employees = Employee.objects.all()
+    employees = Employee.objects.filter(employee_id__isnull=False).select_related('department', 'team').all()
     return render(request, 'polls/employee_list.html', {'employees': employees})
 
 def add_employee(request):
@@ -50,6 +52,8 @@ def add_employee(request):
         if form.is_valid():
             form.save()
             return redirect('employee_list')
+        else:
+            print(form.errors)  # This will show form errors in the console
     else:
         form = EmployeeForm()
     
@@ -63,14 +67,21 @@ def edit_employee(request, employee_id):
     if request.method == 'POST':
         form = EmployeeForm(request.POST, instance=employee)
         if form.is_valid():
-            form.save()
-            return redirect('employee_list')
+            form.save()  # This should save the data if the form is valid
+            return redirect('employee_list')  # Redirect to the list page after saving
+        else:
+            print("Form errors:", form.errors)  # Print form errors for debugging
     else:
         form = EmployeeForm(instance=employee)
 
     departments = Department.objects.all()  # Retrieve all departments
     teams = Team.objects.all()              # Retrieve all teams
-    return render(request, 'polls/edit_employee.html', {'form': form, 'departments': departments, 'teams': teams, 'employee': employee})
+    return render(request, 'polls/edit_employee1.html', {
+        'form': form, 
+        'departments': departments, 
+        'teams': teams, 
+        'employee': employee
+    })
 
 def delete_employee(request, employee_id):
     employee = get_object_or_404(Employee, employee_id=employee_id)
@@ -84,27 +95,31 @@ def delete_employee(request, employee_id):
 
 def team_list(request):
     teams = Team.objects.all()
-    return render(request, 'polls/team_list.html', {'teams': teams})
+    return render(request, 'polls/team_list1.html', {'teams': teams})
 
 def add_team(request):
+    cache.clear()  # Clear the cache to get updated data
+    
     if request.method == 'POST':
         form = TeamForm(request.POST)
         if form.is_valid():
-            team = form.save(commit=False)  # Do not save to the database yet
-            team_manager_id = request.POST.get('team_manager')  # Get the selected team manager ID from the form
-
+            team = form.save(commit=False)
+            team_manager_id = request.POST.get('team_manager')
             if team_manager_id:
-                team.team_manager = team_manager_id  # Assign the team manager's ID
+                team.team_manager = get_object_or_404(Employee, id=team_manager_id)
             else:
-                team.team_manager = None  # Handle if no manager is selected
-
-            team.save()  # Now save the team instance
-            return redirect('team_list')  # Redirect to the team list page
+                team.team_manager = None
+            team.save()
+            return redirect('team_list')
+        else:
+            print("Form errors:", form.errors)  # For debugging
     else:
         form = TeamForm()
 
-    employees = Employee.objects.all()  # Get all employees for the dropdown
-    return render(request, 'polls/add_team.html', {'form': form, 'employees': employees})
+    # Fetching only active employees to avoid showing deleted entries
+    managers = Employee.objects.all()  # Modify this if you have a field for active/inactive employees
+    print("Managers list:", managers) 
+    return render(request, 'polls/add_team2.html', {'form': form, 'managers': managers})
 
 def edit_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
@@ -125,7 +140,7 @@ def delete_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
     team.delete()
     messages.success(request, 'Team deleted successfully!')
-    return redirect('polls/team_list')
+    return redirect('team_list')  # Use the named URL here
 
 def generate_unique_id():
     import uuid
@@ -139,31 +154,47 @@ def project_list(request):
 
 def add_project(request):
     if request.method == 'POST':
-        name = request.POST.get('name')
-        description = request.POST.get('description')
-        # Create a new project object and save it
-        Project.objects.create(name=name, description=description)
-        return redirect('project_list')  # Redirect to your project list page
-    return render(request, 'polls/add_project.html')  # Adjust the template path
+        form = ProjectForm(request.POST)
+        if form.is_valid():
+            # Create a new project instance but don't save it to the database yet
+            project = form.save(commit=False)
+            project.project_id = str(uuid.uuid4())  # Generate a UUID for project_id
+            project.save()  # Now save the project with the UUID
+
+            messages.success(request, "Project added successfully!")
+            return redirect('project_list')  # Redirect to the project list page
+        else:
+            # Optional: print form errors for debugging
+            print("Form errors:", form.errors)
+    else:
+        form = ProjectForm()  # Initialize an empty form for GET request
+
+    return render(request, 'polls/add_project.html', {'form': form})
 
 def edit_project(request, project_id):
-    project = get_object_or_404(Project, project_id=project_id)  # Use project_id instead of id
+    project = get_object_or_404(Project, project_id=project_id)  # Use project_id to retrieve the project
 
     if request.method == 'POST':
-        project.project_name = request.POST.get('project_name')  # Use the correct field names here
-        # Add any other fields you want to edit
-        project.save()
-        return redirect('project_list')
+        form = ProjectForm(request.POST, instance=project)  # Bind the form to the project instance
+        if form.is_valid():
+            form.save()  # Save the changes
+            messages.success(request, 'Project updated successfully!')  # Add success message
+            return redirect('project_list')
+        else:
+            print("Form errors:", form.errors)  # Optional: print form errors for debugging
+    else:
+        form = ProjectForm(instance=project)  # Prepopulate the form with the existing project data
 
-    return render(request, 'polls/edit_project.html', {'project': project})
+    return render(request, 'polls/edit_project1.html', {'form': form, 'project': project})
+
 
 def delete_project(request, project_id):
-    project = get_object_or_404(Project, id=project_id)
+    project = get_object_or_404(Project, project_id=project_id)  # Use project_id instead of id
     if request.method == 'POST':
         project.delete()
-        return redirect('project_list')  # Change this to your project's list view
+        messages.success(request, 'Project deleted successfully!')
+        return redirect('project_list')  # Redirect to the project list page
     return render(request, 'polls/delete_project.html', {'project': project})
-
 
 
 def workhours_list(request):
@@ -172,6 +203,7 @@ def workhours_list(request):
 
 # Add Work Hours
 def add_workhours(request):
+    cache.clear()  # Clear the cache at the beginning of this view
     if request.method == 'POST':
         form = WorkHoursForm(request.POST)
         if form.is_valid():
@@ -288,9 +320,9 @@ def upload_departments_csv(request):
                 df = pd.read_csv(file)
 
                 # Print the DataFrame's columns for debugging
-                print("Columns in the DataFrame:", df.columns.tolist())  # List out columns
+                print("Columns in the DataFrame:", df.columns.tolist())
 
-                # Check if the required columns exist
+                # Check if required columns exist
                 if 'DepartmentID' not in df.columns or 'Name' not in df.columns:
                     messages.error(request, "CSV file must contain 'DepartmentID' and 'Name' columns.")
                     return redirect('department_list')
@@ -298,12 +330,15 @@ def upload_departments_csv(request):
                 # Remove rows with NaN values in 'DepartmentID' or 'Name'
                 df.dropna(subset=['DepartmentID', 'Name'], inplace=True)
 
-                # Loop through the DataFrame and save to the Department model
+                # Preview CSV data before saving
+                csv_content = df.values.tolist()  # Convert DataFrame rows to list format
+
+                # Loop through DataFrame to save
                 for index, row in df.iterrows():
-                    department_id = str(row['DepartmentID']).strip()  # Convert to string and strip whitespace
+                    department_id = str(row['DepartmentID']).strip()
                     name = str(row['Name']).strip()
 
-                    if department_id and name:  # Ensure both fields are not empty
+                    if department_id and name:
                         department, created = Department.objects.get_or_create(
                             department_id=department_id,
                             defaults={'name': name}
@@ -328,7 +363,6 @@ def upload_departments_csv(request):
         form = UploadCSVForm()
 
     return render(request, 'polls/upload_departments_csv.html', {'form': form})
-    
 
 def pto_list(request):
     pto_records = PTO.objects.all()

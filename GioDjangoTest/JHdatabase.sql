@@ -107,7 +107,7 @@ INSERT INTO Team (TeamID, TeamName) VALUES
     (UUID(), 'Sales Team');
 
 -- Insert random data into Employee
--- Note: Replace `TeamID` and `DepartmentID` with actual UUIDs from inserted Teams and Departments.
+-- Note: Replace TeamID and DepartmentID with actual UUIDs from inserted Teams and Departments.
 INSERT INTO Employee (EmployeeID, Name, Email, Password, DepartmentID, TeamID) VALUES 
     (UUID(), 'Alice Johnson', 'alice.johnson@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Research & Development' LIMIT 1), 
@@ -134,14 +134,14 @@ UPDATE Team SET TeamManager =
     (SELECT EmployeeID FROM Employee WHERE Name = 'Carol Williams') WHERE TeamName = 'Sales Team';
 
 -- Insert random data into Project
--- Note: Replace `AccountID` with actual UUIDs from inserted Accounts.
+-- Note: Replace AccountID with actual UUIDs from inserted Accounts.
 INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES 
     (UUID(), 'Project Alpha', (SELECT AccountID FROM Account WHERE AccountName = 'Main Client Account' LIMIT 1)),
     (UUID(), 'Project Beta', (SELECT AccountID FROM Account WHERE AccountName = 'Premium Client Account' LIMIT 1)),
     (UUID(), 'Project Gamma', (SELECT AccountID FROM Account WHERE AccountName = 'Standard Client Account' LIMIT 1));
 
 -- Insert random data into WorkHours
--- Note: Replace `EmployeeID` and `ProjectID` with actual UUIDs from inserted Employees and Projects.
+-- Note: Replace EmployeeID and ProjectID with actual UUIDs from inserted Employees and Projects.
 INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, HoursWorked, ActualHours, EstimatedHours, EndOfMonthApproval) VALUES 
     (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Alice Johnson' LIMIT 1), 
      (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Alpha' LIMIT 1), '2024-10-01', 20, 160, 155.5, 160, TRUE),
@@ -153,7 +153,7 @@ INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, Ho
      (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Gamma' LIMIT 1), '2024-10-01', 18, 144, 140, 150, FALSE);
 
 -- Insert random data into PTO
--- Note: Replace `EmployeeID` with actual UUIDs from inserted Employees.
+-- Note: Replace EmployeeID with actual UUIDs from inserted Employees.
 INSERT INTO PTO (PTOID, EmployeeID, YearMonth, PTOForecast, ActualPTO) VALUES 
     (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Alice Johnson' LIMIT 1), '2024-10-01', 5.5, 4),
     (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Bob Smith' LIMIT 1), '2024-10-01', 6, 6),
