@@ -3,6 +3,8 @@ from . import views
 from .views import export_departments_csv, landing_page, login_view
 
 urlpatterns = [
+    path('health/', views.health_check, name='health_check'),
+    
     path('', login_view, name='login'),
     path('landing/', landing_page, name='landing_page'),
     path('search_employee/', views.search_employee, name='search_employee'),

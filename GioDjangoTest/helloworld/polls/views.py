@@ -12,9 +12,13 @@ from django.db import IntegrityError   # type: ignore
 from django.urls import reverse # type: ignore
 import pandas as pd # type: ignore
 import io
+from django.http import JsonResponse
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
+
+def health_check(request):
+    return JsonResponse({"status": "healthy"})
 
 def login_view(request):
     if request.method == 'POST':
@@ -366,6 +370,7 @@ def upload_departments_csv(request):
 
 def pto_list(request):
     pto_records = PTO.objects.all()
+        
     return render(request, 'polls/pto_list.html', {'pto': pto_records})
 
 def add_pto(request):
