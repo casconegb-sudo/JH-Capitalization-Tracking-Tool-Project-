@@ -1,6 +1,9 @@
 from django.db import models
 import uuid
 
+# Create your models here.
+from django.db import models
+
 class Department(models.Model):
     department_id = models.CharField(db_column='DepartmentID', max_length=36, primary_key=True)
     name = models.CharField(db_column='Name', max_length=100)
@@ -70,18 +73,22 @@ class WorkHours(models.Model):
     actual_hours = models.DecimalField(db_column='ActualHours', max_digits=5, decimal_places=2)
     estimated_hours = models.DecimalField(db_column='EstimatedHours', max_digits=5, decimal_places=2)
     end_of_month_approval = models.BooleanField(db_column='EndOfMonthApproval', default=False)
-    cap_allocation = models.DecimalField(db_column='CAPAllocation', max_digits=5, decimal_places=2)
-    hours_forecasted = models.DecimalField(db_column='HoursForecasted', max_digits=5, decimal_places=2)
 
     class Meta:
         db_table = 'WorkHours'
 
 class PTO(models.Model):
-    pto_id = models.CharField(db_column='PTOID', max_length=36, primary_key=True)
-    employee = models.ForeignKey(Employee, db_column='EmployeeID', on_delete=models.CASCADE)  # ForeignKey to Employee
+    pto_id = models.CharField(
+        db_column='PTOID',
+        max_length=36,
+        primary_key=True,
+        default=uuid.uuid4,  # Automatically generate UUID
+        editable=False
+    )
+    employee = models.ForeignKey(Employee, db_column='EmployeeID', on_delete=models.CASCADE)
     year_month = models.DateField(db_column='YearMonth')
-    pto_forecast = models.DecimalField(db_column='PTOForecast', max_digits=5, decimal_places=2)
-    actual_pto = models.DecimalField(db_column='ActualPTO', max_digits=5, decimal_places=2)
+    pto_forecast = models.DecimalField(db_column='PTOForecast', max_digits=5, decimal_places=2, null=True, blank=True)
+    actual_pto = models.DecimalField(db_column='ActualPTO', max_digits=5, decimal_places=2, null=True, blank=True)
 
     class Meta:
         db_table = 'PTO'
