@@ -5,7 +5,7 @@ DROP DATABASE IF EXISTS JHdatabse;
 CREATE DATABASE JHdatabse;
 
 -- Switch to the new database
-USE Test;
+USE JHdatabase;
 
 -- Drop tables if they exist
 DROP TABLE IF EXISTS Employee, Department, Team, Project, Account, WorkHours, PTO;
