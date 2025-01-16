@@ -16,7 +16,8 @@ class Department(models.Model):
     
 class Employee(models.Model):
     employee_id = models.CharField(db_column='EmployeeID', max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
-    name = models.CharField(db_column='Name', max_length=100)
+    first_name = models.CharField(db_column='FirstName', max_length=50)
+    last_name = models.CharField(db_column='LastName', max_length=50)
     email = models.EmailField(db_column='Email', max_length=254, unique=True)
     password = models.CharField(db_column='Password', max_length=100)
     department = models.ForeignKey('Department', db_column='DepartmentID', null=True, on_delete=models.SET_NULL)
@@ -26,7 +27,7 @@ class Employee(models.Model):
         db_table = 'Employee'
 
     def __str__(self):
-        return self.name 
+        return f"{self.first_name} {self.last_name}"
 
 # Define the Team model after Employee
 class Team(models.Model):

@@ -1,8 +1,8 @@
 -- Drop the database if it exists
-DROP DATABASE IF EXISTS JHdatabse;
+DROP DATABASE IF EXISTS JHdatabase;
 
 -- Create the database
-CREATE DATABASE JHdatabse;
+CREATE DATABASE JHdatabase;
 
 -- Switch to the new database
 USE JHdatabase;

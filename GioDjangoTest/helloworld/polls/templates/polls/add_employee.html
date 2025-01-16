@@ -55,14 +55,18 @@
                 </ul>
             {% endif %}
 
-            <label for="name">Name:</label>
-            <input type="text" id="name" name="name" value="{{ employee.name|default_if_none:'' }}" required>
+            <label for="first_name">First Name:</label>
+            <input type="text" id="first_name" name="first_name" value="{{ employee.first_name|default_if_none:'' }}" required>
+
+            <label for="last_name">Last Name:</label>
+            <input type="text" id="last_name" name="last_name" value="{{ employee.last_name|default_if_none:'' }}" required>
 
             <label for="email">Email:</label>
             <input type="email" id="email" name="email" value="{{ employee.email|default_if_none:'' }}" required>
 
             <label for="department">Department:</label>
             <select id="department" name="department" required>
+                <option value="" disabled selected>Select a Department</option>
                 {% for department in departments %}
                     <option value="{{ department.department_id }}" {% if employee and department.department_id == employee.department_id %}selected{% endif %}>
                         {{ department.name }}
@@ -72,6 +76,7 @@
 
             <label for="team">Team:</label>
             <select id="team" name="team" required>
+                <option value="" disabled selected>Select a Team</option>
                 {% for team in teams %}
                     <option value="{{ team.team_id }}" {% if employee and team.team_id == employee.team_id %}selected{% endif %}>
                         {{ team.team_name }}

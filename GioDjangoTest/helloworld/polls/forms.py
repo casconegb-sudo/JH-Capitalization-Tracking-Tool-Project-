@@ -17,7 +17,8 @@ class TeamForm(forms.ModelForm):
 class EmployeeForm(forms.ModelForm):
     class Meta:
         model = Employee
-        fields = ['name', 'email', 'department', 'team']
+        fields = ['first_name', 'last_name', 'email', 'department', 'team']
+
 
 class AccountForm(forms.ModelForm):
     class Meta:
@@ -39,11 +40,11 @@ class ProjectForm(forms.ModelForm):
 
 class WorkHoursForm(forms.ModelForm):
     employee_id = forms.ModelChoiceField(
-    queryset=Employee.objects.exclude(name='Giovanni Cascone'),
-    empty_label="Select Employee",
-    label="Employee",
-    widget=forms.Select(attrs={'class': 'form-select'})
-)
+        queryset=Employee.objects.exclude(first_name='Giovanni', last_name='Cascone'),
+        empty_label="Select Employee",
+        label="Employee",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
     project_id = forms.ModelChoiceField(
         queryset=Project.objects.all(),
         empty_label="Select Project",
