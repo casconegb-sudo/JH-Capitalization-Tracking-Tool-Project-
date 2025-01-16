@@ -56,9 +56,9 @@
         <table>
             <thead>
                 <tr>
-                    <th>Entry ID</th>
                     <th>First Name</th>
                     <th>Last Name</th>
+                    <th>JH ID</th>
                     <th>Project Name</th>
                     <th>Year-Month</th>
                     <th>Days Worked</th>
@@ -72,9 +72,9 @@
             <tbody>
                 {% for workhour in workhours %}
                 <tr>
-                    <td>{{ workhour.entry_id }}</td>
                     <td>{{ workhour.employee_id.first_name }}</td>
                     <td>{{ workhour.employee_id.last_name }}</td>
+                    <td>{{ workhour.employee_id.jh_id }}</td>
                     <td>{{ workhour.project_id.project_name }}</td>
                     <td>{{ workhour.year_month }}</td>
                     <td>{{ workhour.days_worked }}</td>

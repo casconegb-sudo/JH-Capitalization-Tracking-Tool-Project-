@@ -64,9 +64,9 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Employee ID</th>
                             <th>First Name</th>
                             <th>Last Name</th>
+                            <th>JH ID</th>
                             <th>Email</th>
                             <th>Department</th>
                             <th>Team</th>
@@ -75,9 +75,9 @@
                     <tbody>
                         {% for employee in employees %}
                         <tr>
-                            <td>{{ employee.employee_id }}</td>
                             <td>{{ employee.first_name }}</td>
                             <td>{{ employee.last_name }}</td>
+                            <td>{{ employee.jh_id }}</td>
                             <td>{{ employee.email }}</td>
                             <td>{{ employee.department.name }}</td>
                             <td>{% if employee.team %}{{ employee.team.team_name }}{% else %}No Team{% endif %}</td>

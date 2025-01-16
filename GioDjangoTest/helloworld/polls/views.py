@@ -12,6 +12,7 @@ from django.db import IntegrityError   # type: ignore
 from django.urls import reverse # type: ignore
 import pandas as pd # type: ignore
 import io
+from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
@@ -39,14 +40,24 @@ def landing_page(request):
 
 def search_employee(request):
     query = request.GET.get('query', '')
-    employees = Employee.objects.filter(
-        first_name__icontains=query
-    ) | Employee.objects.filter(
-        last_name__icontains=query
-    ) | Employee.objects.filter(
-        employee_id__icontains=query
-    )
-    return render(request, 'polls/employee_list.html', {'employees': employees, 'query': query})
+
+    employees = Employee.objects.all()
+
+    # Apply filters based on query
+    if query:
+        employees = employees.filter(
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query) |
+            Q(jh_id__icontains=query)
+        )
+
+    context = {
+        'employees': employees,
+        'query': query,
+    }
+
+    return render(request, 'polls/employee_list.html', context)
+
 
 def employee_list(request):
     employees = Employee.objects.select_related('department', 'team').all()
@@ -95,43 +106,48 @@ def team_list(request):
     return render(request, 'polls/team_list1.html', {'teams': teams})
 
 def add_team(request):
-    cache.clear()  # Clear the cache to get updated data
-    
+    # Clear the cache to ensure fresh data
+    cache.clear()
+
     if request.method == 'POST':
         form = TeamForm(request.POST)
         if form.is_valid():
             team = form.save(commit=False)
-            team_manager_id = request.POST.get('team_manager')
+            team_manager_id = request.POST.get('team_manager')  # Retrieve team manager ID from form
             if team_manager_id:
-                team.team_manager = get_object_or_404(Employee, id=team_manager_id)
+                # Assign team manager based on Employee ID
+                team.team_manager = get_object_or_404(Employee, employee_id=team_manager_id)
             else:
                 team.team_manager = None
             team.save()
+            messages.success(request, 'Team added successfully!')
             return redirect('team_list')
         else:
-            print("Form errors:", form.errors)  # For debugging
+            messages.error(request, 'There was an error with the form. Please correct the errors below.')
+            print("Form errors:", form.errors)  # Debugging purposes
     else:
         form = TeamForm()
 
-    # Fetching only active employees to avoid showing deleted entries
-    managers = Employee.objects.all()  # Modify this if you have a field for active/inactive employees
-    print("Managers list:", managers) 
-    return render(request, 'polls/add_team2.html', {'form': form, 'managers': managers})
+    # Fetch all employees for manager dropdown
+    managers = Employee.objects.all()
+    return render(request, 'polls/add_team.html', {'form': form, 'managers': managers})
 
 def edit_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
+    employees = Employee.objects.all()  # Fetch all employees
+
     if request.method == 'POST':
         team_name = request.POST.get('team_name')
-        team_manager_id = request.POST.get('team_manager')  # Get updated Team Manager ID
-        team_manager = get_object_or_404(Employee, employee_id=team_manager_id) if team_manager_id else None
+        team_manager_id = request.POST.get('team_manager')
+
         team.team_name = team_name
-        team.team_manager = team_manager
+        team.team_manager = Employee.objects.get(employee_id=team_manager_id) if team_manager_id else None
         team.save()
+
         messages.success(request, 'Team updated successfully!')
         return redirect('team_list')
-    employees = Employee.objects.all()  # Fetch all employees for the dropdown
-    return render(request, 'polls/edit_team.html', {'team': team, 'employees': employees})
 
+    return render(request, 'polls/edit_team.html', {'team': team, 'employees': employees})
 
 def delete_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)

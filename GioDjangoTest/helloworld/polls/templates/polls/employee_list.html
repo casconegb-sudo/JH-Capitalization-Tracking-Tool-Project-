@@ -56,9 +56,9 @@
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>First Name</th>
                     <th>Last Name</th>
+                    <th>JH ID</th>
                     <th>Email</th>
                     <th>Department</th>
                     <th>Team</th>
@@ -67,11 +67,10 @@
             </thead>
             <tbody>
                 {% for employee in employees %}
-                    {% if employee.employee_id %} <!-- Extra check for employee_id -->
                     <tr>
-                        <td>{{ employee.employee_id }}</td>
                         <td>{{ employee.first_name }}</td>
                         <td>{{ employee.last_name }}</td>
+                        <td>{{ employee.jh_id }}</td> <!-- Display JH ID -->
                         <td>{{ employee.email }}</td>
                         <td>{{ employee.department.name }}</td>
                         <td>
@@ -89,7 +88,6 @@
                             </form>
                         </td>
                     </tr>
-                    {% endif %}
                 {% empty %}
                 <tr>
                     <td colspan="7">No employees found.</td>

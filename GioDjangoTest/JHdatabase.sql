@@ -16,9 +16,10 @@ CREATE TABLE Department (
     Name VARCHAR(100) NOT NULL
 );
 
--- 2. Employee Table (with separate FirstName and LastName)
+-- 2. Employee Table (with separate FirstName, LastName, and JH ID)
 CREATE TABLE Employee (
-    EmployeeID CHAR(36) PRIMARY KEY,
+    EmployeeID CHAR(36) PRIMARY KEY, -- Hidden UUID
+    JHID CHAR(6) UNIQUE NOT NULL, -- Visible 6-digit JH ID
     FirstName VARCHAR(50) NOT NULL,
     LastName VARCHAR(50) NOT NULL,
     Email VARCHAR(100) UNIQUE NOT NULL,
@@ -101,30 +102,31 @@ INSERT INTO Team (TeamID, TeamName) VALUES
     (UUID(), 'Sales Team');
 
 -- Insert random data into Employee
-INSERT INTO Employee (EmployeeID, FirstName, LastName, Email, Password, DepartmentID, TeamID) VALUES 
-    (UUID(), 'Alice', 'Johnson', 'alice.johnson@example.com', 'password123', 
+-- Example JH IDs generated manually. In production, generate dynamically.
+INSERT INTO Employee (EmployeeID, JHID, FirstName, LastName, Email, Password, DepartmentID, TeamID) VALUES 
+    (UUID(), '100001', 'Alice', 'Johnson', 'alice.johnson@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Research & Development' LIMIT 1), 
      (SELECT TeamID FROM Team WHERE TeamName = 'Product Team' LIMIT 1)),
      
-    (UUID(), 'Bob', 'Smith', 'bob.smith@example.com', 'password123', 
+    (UUID(), '100002', 'Bob', 'Smith', 'bob.smith@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Marketing' LIMIT 1), 
      (SELECT TeamID FROM Team WHERE TeamName = 'Marketing Team' LIMIT 1)),
      
-    (UUID(), 'Carol', 'Williams', 'carol.williams@example.com', 'password123', 
+    (UUID(), '100003', 'Carol', 'Williams', 'carol.williams@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Sales' LIMIT 1), 
      (SELECT TeamID FROM Team WHERE TeamName = 'Sales Team' LIMIT 1)),
      
-    (UUID(), 'David', 'Brown', 'david.brown@example.com', 'password123', 
+    (UUID(), '100004', 'David', 'Brown', 'david.brown@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Human Resources' LIMIT 1), 
      NULL);
 
 -- Update Team to assign a TeamManager (using existing EmployeeIDs)
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE FirstName = 'Alice' AND LastName = 'Johnson') WHERE TeamName = 'Product Team';
+    (SELECT EmployeeID FROM Employee WHERE JHID = '100001') WHERE TeamName = 'Product Team';
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE FirstName = 'Bob' AND LastName = 'Smith') WHERE TeamName = 'Marketing Team';
+    (SELECT EmployeeID FROM Employee WHERE JHID = '100002') WHERE TeamName = 'Marketing Team';
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE FirstName = 'Carol' AND LastName = 'Williams') WHERE TeamName = 'Sales Team';
+    (SELECT EmployeeID FROM Employee WHERE JHID = '100003') WHERE TeamName = 'Sales Team';
 
 -- Insert random data into Project
 INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES 
@@ -134,17 +136,17 @@ INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES
 
 -- Insert random data into WorkHours
 INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, HoursWorked, ActualHours, EstimatedHours, EndOfMonthApproval) VALUES 
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Alice' AND LastName = 'Johnson' LIMIT 1), 
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), 
      (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Alpha' LIMIT 1), '2024-10-01', 20, 160, 155.5, 160, TRUE),
      
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Bob' AND LastName = 'Smith' LIMIT 1), 
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), 
      (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Beta' LIMIT 1), '2024-10-01', 22, 170, 165.2, 170, TRUE),
      
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Carol' AND LastName = 'Williams' LIMIT 1), 
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), 
      (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Gamma' LIMIT 1), '2024-10-01', 18, 144, 140, 150, FALSE);
 
 -- Insert random data into PTO
 INSERT INTO PTO (PTOID, EmployeeID, YearMonth, PTOForecast, ActualPTO) VALUES 
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Alice' AND LastName = 'Johnson' LIMIT 1), '2024-10-01', 5.5, 4),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Bob' AND LastName = 'Smith' LIMIT 1), '2024-10-01', 6, 6),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Carol' AND LastName = 'Williams' LIMIT 1), '2024-10-01', 4.5, 4.8);
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), '2024-10-01', 5.5, 4),
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), '2024-10-01', 6, 6),
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), '2024-10-01', 4.5, 4.8);

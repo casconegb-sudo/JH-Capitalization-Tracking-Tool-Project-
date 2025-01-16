@@ -10,10 +10,17 @@ class DepartmentForm(forms.ModelForm):
         fields = ['department_id', 'name']
 
 class TeamForm(forms.ModelForm):
+    team_manager = forms.ModelChoiceField(
+        queryset=Employee.objects.all(),
+        required=False,
+        label="Team Manager",
+        widget=forms.Select(attrs={'class': 'form-control'})
+    )
+
     class Meta:
         model = Team
-        fields = ['team_name']  # Include only the fields you need in the form
-
+        fields = ['team_name', 'team_manager']
+        
 class EmployeeForm(forms.ModelForm):
     class Meta:
         model = Employee

@@ -1,4 +1,5 @@
 from django.db import models
+import random
 import uuid
 
 # Create your models here.
@@ -15,19 +16,47 @@ class Department(models.Model):
         return self.name
     
 class Employee(models.Model):
-    employee_id = models.CharField(db_column='EmployeeID', max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
+    employee_id = models.CharField(
+        db_column='EmployeeID',
+        max_length=36,
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+    jh_id = models.CharField(
+        db_column='JHID',
+        max_length=6,
+        unique=True,
+        editable=False
+    )
     first_name = models.CharField(db_column='FirstName', max_length=50)
     last_name = models.CharField(db_column='LastName', max_length=50)
     email = models.EmailField(db_column='Email', max_length=254, unique=True)
     password = models.CharField(db_column='Password', max_length=100)
-    department = models.ForeignKey('Department', db_column='DepartmentID', null=True, on_delete=models.SET_NULL)
-    team = models.ForeignKey('Team', db_column='TeamID', null=True, on_delete=models.SET_NULL, related_name='employees')
+    department = models.ForeignKey(
+        'Department', db_column='DepartmentID', null=True, on_delete=models.SET_NULL
+    )
+    team = models.ForeignKey(
+        'Team', db_column='TeamID', null=True, on_delete=models.SET_NULL, related_name='employees'
+    )
 
     class Meta:
         db_table = 'Employee'
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
+
+    def save(self, *args, **kwargs):
+        if not self.jh_id:
+            self.jh_id = self.generate_unique_jh_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_unique_jh_id():
+        while True:
+            jh_id = str(random.randint(100000, 999999))
+            if not Employee.objects.filter(jh_id=jh_id).exists():
+                return jh_id
 
 # Define the Team model after Employee
 class Team(models.Model):
