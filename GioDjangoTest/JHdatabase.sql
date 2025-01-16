@@ -16,10 +16,11 @@ CREATE TABLE Department (
     Name VARCHAR(100) NOT NULL
 );
 
--- 2. Employee Table (without TeamManager foreign key initially)
+-- 2. Employee Table (with separate FirstName and LastName)
 CREATE TABLE Employee (
     EmployeeID CHAR(36) PRIMARY KEY,
-    Name VARCHAR(100) NOT NULL,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
     Email VARCHAR(100) UNIQUE NOT NULL,
     Password VARCHAR(100) NOT NULL,
     DepartmentID CHAR(36),
@@ -80,13 +81,6 @@ CREATE TABLE PTO (
     FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) ON DELETE CASCADE
 );
 
-
-
-
-
-
-
-
 -- Insert random data into Department
 INSERT INTO Department (DepartmentID, Name) VALUES 
     (UUID(), 'Research & Development'),
@@ -107,54 +101,50 @@ INSERT INTO Team (TeamID, TeamName) VALUES
     (UUID(), 'Sales Team');
 
 -- Insert random data into Employee
--- Note: Replace TeamID and DepartmentID with actual UUIDs from inserted Teams and Departments.
-INSERT INTO Employee (EmployeeID, Name, Email, Password, DepartmentID, TeamID) VALUES 
-    (UUID(), 'Alice Johnson', 'alice.johnson@example.com', 'password123', 
+INSERT INTO Employee (EmployeeID, FirstName, LastName, Email, Password, DepartmentID, TeamID) VALUES 
+    (UUID(), 'Alice', 'Johnson', 'alice.johnson@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Research & Development' LIMIT 1), 
      (SELECT TeamID FROM Team WHERE TeamName = 'Product Team' LIMIT 1)),
      
-    (UUID(), 'Bob Smith', 'bob.smith@example.com', 'password123', 
+    (UUID(), 'Bob', 'Smith', 'bob.smith@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Marketing' LIMIT 1), 
      (SELECT TeamID FROM Team WHERE TeamName = 'Marketing Team' LIMIT 1)),
      
-    (UUID(), 'Carol Williams', 'carol.williams@example.com', 'password123', 
+    (UUID(), 'Carol', 'Williams', 'carol.williams@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Sales' LIMIT 1), 
      (SELECT TeamID FROM Team WHERE TeamName = 'Sales Team' LIMIT 1)),
      
-    (UUID(), 'David Brown', 'david.brown@example.com', 'password123', 
+    (UUID(), 'David', 'Brown', 'david.brown@example.com', 'password123', 
      (SELECT DepartmentID FROM Department WHERE Name = 'Human Resources' LIMIT 1), 
      NULL);
 
 -- Update Team to assign a TeamManager (using existing EmployeeIDs)
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE Name = 'Alice Johnson') WHERE TeamName = 'Product Team';
+    (SELECT EmployeeID FROM Employee WHERE FirstName = 'Alice' AND LastName = 'Johnson') WHERE TeamName = 'Product Team';
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE Name = 'Bob Smith') WHERE TeamName = 'Marketing Team';
+    (SELECT EmployeeID FROM Employee WHERE FirstName = 'Bob' AND LastName = 'Smith') WHERE TeamName = 'Marketing Team';
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE Name = 'Carol Williams') WHERE TeamName = 'Sales Team';
+    (SELECT EmployeeID FROM Employee WHERE FirstName = 'Carol' AND LastName = 'Williams') WHERE TeamName = 'Sales Team';
 
 -- Insert random data into Project
--- Note: Replace AccountID with actual UUIDs from inserted Accounts.
 INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES 
     (UUID(), 'Project Alpha', (SELECT AccountID FROM Account WHERE AccountName = 'Main Client Account' LIMIT 1)),
     (UUID(), 'Project Beta', (SELECT AccountID FROM Account WHERE AccountName = 'Premium Client Account' LIMIT 1)),
     (UUID(), 'Project Gamma', (SELECT AccountID FROM Account WHERE AccountName = 'Standard Client Account' LIMIT 1));
 
 -- Insert random data into WorkHours
--- Note: Replace EmployeeID and ProjectID with actual UUIDs from inserted Employees and Projects.
 INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, HoursWorked, ActualHours, EstimatedHours, EndOfMonthApproval) VALUES 
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Alice Johnson' LIMIT 1), 
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Alice' AND LastName = 'Johnson' LIMIT 1), 
      (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Alpha' LIMIT 1), '2024-10-01', 20, 160, 155.5, 160, TRUE),
      
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Bob Smith' LIMIT 1), 
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Bob' AND LastName = 'Smith' LIMIT 1), 
      (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Beta' LIMIT 1), '2024-10-01', 22, 170, 165.2, 170, TRUE),
      
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Carol Williams' LIMIT 1), 
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Carol' AND LastName = 'Williams' LIMIT 1), 
      (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Gamma' LIMIT 1), '2024-10-01', 18, 144, 140, 150, FALSE);
 
 -- Insert random data into PTO
--- Note: Replace EmployeeID with actual UUIDs from inserted Employees.
 INSERT INTO PTO (PTOID, EmployeeID, YearMonth, PTOForecast, ActualPTO) VALUES 
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Alice Johnson' LIMIT 1), '2024-10-01', 5.5, 4),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Bob Smith' LIMIT 1), '2024-10-01', 6, 6),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE Name = 'Carol Williams' LIMIT 1), '2024-10-01', 4.5, 4.8);
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Alice' AND LastName = 'Johnson' LIMIT 1), '2024-10-01', 5.5, 4),
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Bob' AND LastName = 'Smith' LIMIT 1), '2024-10-01', 6, 6),
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE FirstName = 'Carol' AND LastName = 'Williams' LIMIT 1), '2024-10-01', 4.5, 4.8);
