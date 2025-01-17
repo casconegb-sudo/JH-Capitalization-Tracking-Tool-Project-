@@ -306,21 +306,81 @@ def delete_department(request, department_id):
 
     return render(request, 'polls/confirm_delete.html', {'department': department})  # Optional: show a confirmation page
 
-def export_departments_csv(request):
+def export_all_tables_csv(request):
     # Create the HttpResponse object with the appropriate CSV header.
     response = HttpResponse(content_type='text/csv')
-    response['Content-Disposition'] = 'attachment; filename="departments.csv"'
+    response['Content-Disposition'] = 'attachment; filename="all_tables.csv"'
 
     writer = csv.writer(response)
-    writer.writerow(['ID', 'Name'])  # Write header
 
-    # Fetch departments from the database
+    # Export Department Table
+    writer.writerow(['Department Table'])
+    writer.writerow(['ID', 'Name'])
     departments = Department.objects.all().values_list('department_id', 'name')
-
     for department in departments:
-        writer.writerow(department)  # Write each department
+        writer.writerow(department)
+    writer.writerow([])  # Add an empty row for separation
+
+    # Export Employee Table
+    writer.writerow(['Employee Table'])
+    writer.writerow(['ID', 'First Name', 'Last Name', 'Email', 'Department', 'Team'])
+    employees = Employee.objects.select_related('department', 'team').values_list(
+        'employee_id', 'first_name', 'last_name', 'email', 'department__name', 'team__team_name'
+    )
+    for employee in employees:
+        writer.writerow(employee)
+    writer.writerow([])
+
+    # Export Team Table
+    writer.writerow(['Team Table'])
+    writer.writerow(['ID', 'Name', 'Manager'])
+    teams = Team.objects.select_related('team_manager').values_list(
+        'team_id', 'team_name', 'team_manager__first_name'
+    )
+    for team in teams:
+        writer.writerow(team)
+    writer.writerow([])
+
+    # Export Account Table
+    writer.writerow(['Account Table'])
+    writer.writerow(['ID', 'Name'])
+    accounts = Account.objects.all().values_list('account_id', 'account_name')
+    for account in accounts:
+        writer.writerow(account)
+    writer.writerow([])
+
+    # Export Project Table
+    writer.writerow(['Project Table'])
+    writer.writerow(['ID', 'Name', 'Account'])
+    projects = Project.objects.select_related('account').values_list(
+        'project_id', 'project_name', 'account__account_name'
+    )
+    for project in projects:
+        writer.writerow(project)
+    writer.writerow([])
+
+    # Export WorkHours Table
+    writer.writerow(['WorkHours Table'])
+    writer.writerow(['ID', 'Employee', 'Project', 'Year-Month', 'Days Worked', 'Hours Worked', 'Actual Hours', 'Estimated Hours', 'Approval'])
+    work_hours = WorkHours.objects.select_related('employee_id', 'project_id').values_list(
+        'entry_id', 'employee_id__first_name', 'project_id__project_name', 'year_month',
+        'days_worked', 'hours_worked', 'actual_hours', 'estimated_hours', 'end_of_month_approval'
+    )
+    for work_hour in work_hours:
+        writer.writerow(work_hour)
+    writer.writerow([])
+
+    # Export PTO Table
+    writer.writerow(['PTO Table'])
+    writer.writerow(['ID', 'Employee', 'Year-Month', 'PTO Forecast', 'Actual PTO'])
+    pto_records = PTO.objects.select_related('employee').values_list(
+        'pto_id', 'employee__first_name', 'year_month', 'pto_forecast', 'actual_pto'
+    )
+    for pto in pto_records:
+        writer.writerow(pto)
 
     return response
+
 
 
 def upload_departments_csv(request):
