@@ -1,6 +1,6 @@
 from django.urls import path # type: ignore
 from . import views
-from .views import export_departments_csv, landing_page, login_view
+from .views import export_all_tables_csv, landing_page, login_view
 
 urlpatterns = [
     path('health-check/', views.health_check, name='health_check'),
@@ -17,7 +17,7 @@ urlpatterns = [
     path('add_department/', views.add_department, name='add_department'),
     path('edit_department/<str:department_id>/', views.edit_department, name='edit_department'),
     path('delete_department/<str:department_id>/', views.delete_department, name='delete_department'),
-    path('departments/export/csv/', export_departments_csv, name='export_departments_csv'), 
+    path('departments/export/csv/', export_all_tables_csv, name='export_all_tables_csv'), 
     path('upload_departments_csv/', views.upload_departments_csv, name='upload_departments_csv'),
 
     path('teams/', views.team_list, name='team_list'),

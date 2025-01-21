@@ -57,7 +57,31 @@
 
         <form method="post">
             {% csrf_token %}
-            {{ form.as_p }}  <!-- This will automatically render the form fields as paragraphs. -->
+
+            <div class="form-group">
+                <label for="id_first_name">First Name:</label>
+                {{ form.first_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_last_name">Last Name:</label>
+                {{ form.last_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email:</label>
+                {{ form.email }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_department">Department:</label>
+                {{ form.department }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_team">Team:</label>
+                {{ form.team }}
+            </div>
 
             <div class="button-group">
                 <button type="submit" class="save-button">Update Employee</button>

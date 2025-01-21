@@ -44,7 +44,7 @@
 
     <!-- Form Container -->
     <div class="form-container">
-        <h1>Add Team</h1> <!-- Page title inside form container for consistent styling -->
+        <h1>Add Team</h1>
         
         {% if form.errors %}
             <div class="form-errors">
@@ -67,7 +67,7 @@
             <select id="team_manager" name="team_manager">
                 <option value="">Select a Manager</option>
                 {% for manager in managers %}
-                    <option value="{{ manager.id }}">{{ manager.name }}</option>
+                    <option value="{{ manager.id }}">{{ manager.first_name }} {{ manager.last_name }}</option>
                 {% endfor %}
             </select>
 

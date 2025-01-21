@@ -12,6 +12,7 @@ from django.db import IntegrityError   # type: ignore
 from django.urls import reverse # type: ignore
 import pandas as pd # type: ignore
 import io
+from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
@@ -42,11 +43,27 @@ def landing_page(request):
 
 def search_employee(request):
     query = request.GET.get('query', '')
-    employees = Employee.objects.filter(name__icontains=query) | Employee.objects.filter(employee_id__icontains=query)
-    return render(request, 'polls/employee_list.html', {'employees': employees, 'query': query})
+
+    employees = Employee.objects.all()
+
+    # Apply filters based on query
+    if query:
+        employees = employees.filter(
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query) |
+            Q(jh_id__icontains=query)
+        )
+
+    context = {
+        'employees': employees,
+        'query': query,
+    }
+
+    return render(request, 'polls/employee_list.html', context)
+
 
 def employee_list(request):
-    employees = Employee.objects.filter(employee_id__isnull=False).select_related('department', 'team').all()
+    employees = Employee.objects.select_related('department', 'team').all()
     return render(request, 'polls/employee_list.html', {'employees': employees})
 
 def add_employee(request):
@@ -55,45 +72,36 @@ def add_employee(request):
         if form.is_valid():
             form.save()
             return redirect('employee_list')
-        else:
-            print(form.errors)  # This will show form errors in the console
     else:
         form = EmployeeForm()
-    
-    departments = Department.objects.all()  # Retrieve all departments
-    teams = Team.objects.all()              # Retrieve all teams
-    return render(request, 'polls/add_employee.html', {'form': form, 'departments': departments, 'teams': teams})
+
+    departments = Department.objects.all()  # Fetch all departments
+    teams = Team.objects.all()              # Fetch all teams
+
+    return render(request, 'polls/add_employee.html', {
+        'form': form,
+        'departments': departments,
+        'teams': teams,
+    })
+
 
 def edit_employee(request, employee_id):
     employee = get_object_or_404(Employee, employee_id=employee_id)
-
     if request.method == 'POST':
         form = EmployeeForm(request.POST, instance=employee)
         if form.is_valid():
-            form.save()  # This should save the data if the form is valid
-            return redirect('employee_list')  # Redirect to the list page after saving
-        else:
-            print("Form errors:", form.errors)  # Print form errors for debugging
+            form.save()
+            return redirect('employee_list')
     else:
         form = EmployeeForm(instance=employee)
-
-    departments = Department.objects.all()  # Retrieve all departments
-    teams = Team.objects.all()              # Retrieve all teams
-    return render(request, 'polls/edit_employee1.html', {
-        'form': form, 
-        'departments': departments, 
-        'teams': teams, 
-        'employee': employee
-    })
+    return render(request, 'polls/edit_employee.html', {'form': form, 'employee': employee})
 
 def delete_employee(request, employee_id):
     employee = get_object_or_404(Employee, employee_id=employee_id)
-
     if request.method == 'POST':
         employee.delete()
-        return redirect('employee_list')  # Redirect to employee list after deletion
-
-    return render(request, 'polls/confirm_delete_employee.html', {'employee': employee})  # Use the new template
+        return redirect('employee_list')
+    return render(request, 'polls/confirm_delete_employee.html', {'employee': employee})
 
 
 def team_list(request):
@@ -101,43 +109,48 @@ def team_list(request):
     return render(request, 'polls/team_list1.html', {'teams': teams})
 
 def add_team(request):
-    cache.clear()  # Clear the cache to get updated data
-    
+    # Clear the cache to ensure fresh data
+    cache.clear()
+
     if request.method == 'POST':
         form = TeamForm(request.POST)
         if form.is_valid():
             team = form.save(commit=False)
-            team_manager_id = request.POST.get('team_manager')
+            team_manager_id = request.POST.get('team_manager')  # Retrieve team manager ID from form
             if team_manager_id:
-                team.team_manager = get_object_or_404(Employee, id=team_manager_id)
+                # Assign team manager based on Employee ID
+                team.team_manager = get_object_or_404(Employee, employee_id=team_manager_id)
             else:
                 team.team_manager = None
             team.save()
+            messages.success(request, 'Team added successfully!')
             return redirect('team_list')
         else:
-            print("Form errors:", form.errors)  # For debugging
+            messages.error(request, 'There was an error with the form. Please correct the errors below.')
+            print("Form errors:", form.errors)  # Debugging purposes
     else:
         form = TeamForm()
 
-    # Fetching only active employees to avoid showing deleted entries
-    managers = Employee.objects.all()  # Modify this if you have a field for active/inactive employees
-    print("Managers list:", managers) 
-    return render(request, 'polls/add_team2.html', {'form': form, 'managers': managers})
+    # Fetch all employees for manager dropdown
+    managers = Employee.objects.all()
+    return render(request, 'polls/add_team.html', {'form': form, 'managers': managers})
 
 def edit_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
+    employees = Employee.objects.all()  # Fetch all employees
+
     if request.method == 'POST':
         team_name = request.POST.get('team_name')
-        team_manager_id = request.POST.get('team_manager')  # Get updated Team Manager ID
-        team_manager = get_object_or_404(Employee, employee_id=team_manager_id) if team_manager_id else None
+        team_manager_id = request.POST.get('team_manager')
+
         team.team_name = team_name
-        team.team_manager = team_manager
+        team.team_manager = Employee.objects.get(employee_id=team_manager_id) if team_manager_id else None
         team.save()
+
         messages.success(request, 'Team updated successfully!')
         return redirect('team_list')
-    employees = Employee.objects.all()  # Fetch all employees for the dropdown
-    return render(request, 'polls/edit_team.html', {'team': team, 'employees': employees})
 
+    return render(request, 'polls/edit_team.html', {'team': team, 'employees': employees})
 
 def delete_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
@@ -296,21 +309,81 @@ def delete_department(request, department_id):
 
     return render(request, 'polls/confirm_delete.html', {'department': department})  # Optional: show a confirmation page
 
-def export_departments_csv(request):
+def export_all_tables_csv(request):
     # Create the HttpResponse object with the appropriate CSV header.
     response = HttpResponse(content_type='text/csv')
-    response['Content-Disposition'] = 'attachment; filename="departments.csv"'
+    response['Content-Disposition'] = 'attachment; filename="all_tables.csv"'
 
     writer = csv.writer(response)
-    writer.writerow(['ID', 'Name'])  # Write header
 
-    # Fetch departments from the database
+    # Export Department Table
+    writer.writerow(['Department Table'])
+    writer.writerow(['ID', 'Name'])
     departments = Department.objects.all().values_list('department_id', 'name')
-
     for department in departments:
-        writer.writerow(department)  # Write each department
+        writer.writerow(department)
+    writer.writerow([])  # Add an empty row for separation
+
+    # Export Employee Table
+    writer.writerow(['Employee Table'])
+    writer.writerow(['ID', 'First Name', 'Last Name', 'Email', 'Department', 'Team'])
+    employees = Employee.objects.select_related('department', 'team').values_list(
+        'employee_id', 'first_name', 'last_name', 'email', 'department__name', 'team__team_name'
+    )
+    for employee in employees:
+        writer.writerow(employee)
+    writer.writerow([])
+
+    # Export Team Table
+    writer.writerow(['Team Table'])
+    writer.writerow(['ID', 'Name', 'Manager'])
+    teams = Team.objects.select_related('team_manager').values_list(
+        'team_id', 'team_name', 'team_manager__first_name'
+    )
+    for team in teams:
+        writer.writerow(team)
+    writer.writerow([])
+
+    # Export Account Table
+    writer.writerow(['Account Table'])
+    writer.writerow(['ID', 'Name'])
+    accounts = Account.objects.all().values_list('account_id', 'account_name')
+    for account in accounts:
+        writer.writerow(account)
+    writer.writerow([])
+
+    # Export Project Table
+    writer.writerow(['Project Table'])
+    writer.writerow(['ID', 'Name', 'Account'])
+    projects = Project.objects.select_related('account').values_list(
+        'project_id', 'project_name', 'account__account_name'
+    )
+    for project in projects:
+        writer.writerow(project)
+    writer.writerow([])
+
+    # Export WorkHours Table
+    writer.writerow(['WorkHours Table'])
+    writer.writerow(['ID', 'Employee', 'Project', 'Year-Month', 'Days Worked', 'Hours Worked', 'Actual Hours', 'Estimated Hours', 'Approval'])
+    work_hours = WorkHours.objects.select_related('employee_id', 'project_id').values_list(
+        'entry_id', 'employee_id__first_name', 'project_id__project_name', 'year_month',
+        'days_worked', 'hours_worked', 'actual_hours', 'estimated_hours', 'end_of_month_approval'
+    )
+    for work_hour in work_hours:
+        writer.writerow(work_hour)
+    writer.writerow([])
+
+    # Export PTO Table
+    writer.writerow(['PTO Table'])
+    writer.writerow(['ID', 'Employee', 'Year-Month', 'PTO Forecast', 'Actual PTO'])
+    pto_records = PTO.objects.select_related('employee').values_list(
+        'pto_id', 'employee__first_name', 'year_month', 'pto_forecast', 'actual_pto'
+    )
+    for pto in pto_records:
+        writer.writerow(pto)
 
     return response
+
 
 
 def upload_departments_csv(request):
