@@ -64,6 +64,8 @@
                     <th>Hours Worked</th>
                     <th>Actual Hours</th>
                     <th>Estimated Hours</th>
+                    <th>CAP Allocation (%)</th>
+                    <th>Hours Forecasted</th>
                     <th>End of Month Approval</th>
                     <th>Actions</th> <!-- Actions column -->
                 </tr>
@@ -78,7 +80,9 @@
                     <td>{{ workhour.days_worked }}</td>
                     <td>{{ workhour.hours_worked }}</td>
                     <td>{{ workhour.actual_hours }}</td>
-                    <td>{{ workhour.estimated_hours }}</td>
+                    <td>{{ workhour.estimated_hours }}</td> 
+                    <td>{{ workhour.cap_allocation }}</td>
+                    <td>{{ workhour.hours_forecasted }}</td>
                     <td>
                         {% if workhour.end_of_month_approval %}
                             Approved

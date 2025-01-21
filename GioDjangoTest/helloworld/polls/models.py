@@ -72,6 +72,9 @@ class WorkHours(models.Model):
     hours_worked = models.IntegerField(db_column='HoursWorked')
     actual_hours = models.DecimalField(db_column='ActualHours', max_digits=5, decimal_places=2)
     estimated_hours = models.DecimalField(db_column='EstimatedHours', max_digits=5, decimal_places=2)
+    cap_allocation = models.DecimalField(db_column='CAPAllocation', max_digits=5, decimal_places=2, default=0)
+    hours_forecasted = models.DecimalField(db_column='HoursForecasted', max_digits=5, decimal_places=2, default=0)
+    percent_diff = models.DecimalField(db_column='PercentDiff', max_digits=10, decimal_places=2, default=0)
     end_of_month_approval = models.BooleanField(db_column='EndOfMonthApproval', default=False)
 
     class Meta:
@@ -85,7 +88,7 @@ class PTO(models.Model):
         default=uuid.uuid4,  # Automatically generate UUID
         editable=False
     )
-    employee = models.ForeignKey(Employee, db_column='EmployeeID', on_delete=models.CASCADE)
+    employee = models.ForeignKey(Employee, db_column='EmployeeID', on_delete=models.CASCADE, default=1)
     year_month = models.DateField(db_column='YearMonth')
     pto_forecast = models.DecimalField(db_column='PTOForecast', max_digits=5, decimal_places=2, null=True, blank=True)
     actual_pto = models.DecimalField(db_column='ActualPTO', max_digits=5, decimal_places=2, null=True, blank=True)
