@@ -162,6 +162,7 @@ def add_project(request):
             # Create a new project instance but don't save it to the database yet
             project = form.save(commit=False)
             project.project_id = str(uuid.uuid4())  # Generate a UUID for project_id
+            project.percentile = form.cleaned_data.get('percentile')  # Set the percentile value
             project.save()  # Now save the project with the UUID
 
             messages.success(request, "Project added successfully!")

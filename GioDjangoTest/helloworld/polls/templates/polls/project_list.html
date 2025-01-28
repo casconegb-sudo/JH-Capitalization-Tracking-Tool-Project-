@@ -58,6 +58,7 @@
                 <tr>
                     <th>Project ID</th>
                     <th>Project Name</th>
+                    <th>Percent</th>
                     <th>Account</th>
                     <th>Actions</th> <!-- Actions column -->
                 </tr>
@@ -67,6 +68,7 @@
                 <tr>
                     <td>{{ project.project_id }}</td>
                     <td>{{ project.project_name }}</td>
+                    <td>{{ project.percentile * 100 }}%</td>
                     <td>{{ project.account.account_name }}</td> <!-- Corrected field name -->
                     <td class="actions">
                         <a href="{% url 'edit_project' project.project_id %}"><button>Edit</button></a>

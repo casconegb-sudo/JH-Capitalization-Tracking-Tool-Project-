@@ -2,9 +2,10 @@
 UPDATE WorkHours
 SET CAPAllocation = (WorkHours.HoursWorked / 173.33) * 100;
 
+
 -- Calculate ActualHours for each entry in WorkHours
 UPDATE WorkHours
-SET ActualHours = CASE WHEN (160 * 0.70) < 173.33 THEN 160 * 0.70 ELSE 173.33 END;
+SET ActualHours = CASE WHEN (WorkHours.HoursWorked * 0.70) < 173.33 THEN WorkHours.HoursWorked * 0.70 ELSE WorkHours.HoursWorked END;
 
 -- Calculate HoursForecasted for each entry in WorkHours
 UPDATE WorkHours

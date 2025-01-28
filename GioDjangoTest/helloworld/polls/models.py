@@ -55,6 +55,7 @@ class Account(models.Model):
 class Project(models.Model):
     project_id = models.CharField(db_column='ProjectID', max_length=36, primary_key=True)
     project_name = models.CharField(db_column='ProjectName', max_length=100)
+    percentile = models.DecimalField(db_column='Percentile', max_digits=5, decimal_places=2, default=0)
     account = models.ForeignKey(Account, db_column='AccountID', null=True, on_delete=models.SET_NULL)
 
     class Meta:
