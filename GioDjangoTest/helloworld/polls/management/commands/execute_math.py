@@ -5,7 +5,7 @@ class Command(BaseCommand):
     help = 'Execute the SQL queries from math.sql'
 
     def handle(self, *args, **kwargs):
-        sql_file_path = 'math.sql'  # Update this path to the correct location of your math.sql file
+        sql_file_path = 'math.sql'
         with open(sql_file_path, 'r') as file:
             sql_queries = file.read()
 
