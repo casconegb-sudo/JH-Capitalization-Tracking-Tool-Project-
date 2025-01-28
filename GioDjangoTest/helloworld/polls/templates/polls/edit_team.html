@@ -52,9 +52,9 @@
             <label for="team_manager">Team Manager:</label>
             <select id="team_manager" name="team_manager">
                 <option value="">Select a Manager</option>
-                {% for manager in managers %}
-                    <option value="{{ manager.id }}" {% if manager.id == team.team_manager.id %}selected{% endif %}>
-                        {{ manager.name }}
+                {% for manager in employees %}
+                    <option value="{{ manager.employee_id }}" {% if team.team_manager and manager.employee_id == team.team_manager.employee_id %}selected{% endif %}>
+                        {{ manager.first_name }} {{ manager.last_name }}
                     </option>
                 {% endfor %}
             </select>

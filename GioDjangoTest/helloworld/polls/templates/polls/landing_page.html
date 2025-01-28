@@ -36,7 +36,7 @@
     <!-- Search Bar (Positioned outside of top-bar) -->
     <div class="search-bar-container">
         <form method="get" action="{% url 'search_employee' %}" class="search-bar">
-            <input type="text" name="query" placeholder="Search Employee by Name">
+            <input type="text" name="query" placeholder="Search Employee by First or Last Name">
             <button type="submit">Search</button>
         </form>
     </div>
@@ -64,8 +64,9 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Employee ID</th>
-                            <th>Name</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>JH ID</th>
                             <th>Email</th>
                             <th>Department</th>
                             <th>Team</th>
@@ -74,15 +75,16 @@
                     <tbody>
                         {% for employee in employees %}
                         <tr>
-                            <td>{{ employee.employee_id }}</td>
-                            <td>{{ employee.name }}</td>
+                            <td>{{ employee.first_name }}</td>
+                            <td>{{ employee.last_name }}</td>
+                            <td>{{ employee.jh_id }}</td>
                             <td>{{ employee.email }}</td>
                             <td>{{ employee.department.name }}</td>
-                            <td>{{ employee.team.team_name }}</td>
+                            <td>{% if employee.team %}{{ employee.team.team_name }}{% else %}No Team{% endif %}</td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="5">No employees found.</td>
+                            <td colspan="6">No employees found.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

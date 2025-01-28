@@ -1,8 +1,8 @@
 -- Drop the database if it exists
-DROP DATABASE IF EXISTS JHdatabse;
+DROP DATABASE IF EXISTS JHdatabase;
 
 -- Create the database
-CREATE DATABASE JHdatabse;
+CREATE DATABASE JHdatabase;
 
 -- Switch to the new database
 USE JHdatabase;
@@ -16,10 +16,12 @@ CREATE TABLE Department (
     Name VARCHAR(100) NOT NULL
 );
 
--- 2. Employee Table (without TeamManager foreign key initially)
+-- 2. Employee Table (with separate FirstName, LastName, and JH ID)
 CREATE TABLE Employee (
-    EmployeeID CHAR(36) PRIMARY KEY,
-    Name VARCHAR(100) NOT NULL,
+    EmployeeID CHAR(36) PRIMARY KEY, -- Hidden UUID
+    JHID CHAR(6) UNIQUE NOT NULL, -- Visible 6-digit JH ID
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
     Email VARCHAR(100) UNIQUE NOT NULL,
     Password VARCHAR(100) NOT NULL,
     DepartmentID CHAR(36),
@@ -126,21 +128,19 @@ INSERT INTO Employee (EmployeeID, Name, Email, Password, DepartmentID, TeamID) V
 
 -- Update Team to assign a TeamManager (using existing EmployeeIDs)
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE Name = 'Alice Johnson') WHERE TeamName = 'Product Team';
+    (SELECT EmployeeID FROM Employee WHERE JHID = '100001') WHERE TeamName = 'Product Team';
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE Name = 'Bob Smith') WHERE TeamName = 'Marketing Team';
+    (SELECT EmployeeID FROM Employee WHERE JHID = '100002') WHERE TeamName = 'Marketing Team';
 UPDATE Team SET TeamManager = 
-    (SELECT EmployeeID FROM Employee WHERE Name = 'Carol Williams') WHERE TeamName = 'Sales Team';
+    (SELECT EmployeeID FROM Employee WHERE JHID = '100003') WHERE TeamName = 'Sales Team';
 
 -- Insert random data into Project
--- Note: Replace AccountID with actual UUIDs from inserted Accounts.
 INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES 
     (UUID(), 'Project Alpha', (SELECT TOP 1 AccountID FROM Account WHERE AccountName = 'Main Client Account')),
     (UUID(), 'Project Beta', (SELECT TOP 1 AccountID FROM Account WHERE AccountName = 'Premium Client Account')),
     (UUID(), 'Project Gamma', (SELECT TOP 1 AccountID FROM Account WHERE AccountName = 'Standard Client Account'));
 
 -- Insert random data into WorkHours
--- Note: Replace EmployeeID and ProjectID with actual UUIDs from inserted Employees and Projects.
 INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, HoursWorked, ActualHours, EstimatedHours, EndOfMonthApproval) VALUES 
     (UUID(), (SELECT TOP 1 EmployeeID FROM Employee WHERE Name = 'Alice Johnson'), 
      (SELECT TOP 1 ProjectID FROM Project WHERE ProjectName = 'Project Alpha'), '2024-10-01', 20, 160, 155.5, 160, TRUE),
@@ -152,7 +152,6 @@ INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, Ho
      (SELECT TOP 1 ProjectID FROM Project WHERE ProjectName = 'Project Gamma'), '2024-10-01', 18, 144, 140, 150, FALSE);
 
 -- Insert random data into PTO
--- Note: Replace EmployeeID with actual UUIDs from inserted Employees.
 INSERT INTO PTO (PTOID, EmployeeID, YearMonth, PTOForecast, ActualPTO) VALUES 
     (UUID(), (SELECT TOP 1 EmployeeID FROM Employee WHERE Name = 'Alice Johnson'), '2024-10-01', 5.5, 4),
     (UUID(), (SELECT TOP 1 EmployeeID FROM Employee WHERE Name = 'Bob Smith'), '2024-10-01', 6, 6),

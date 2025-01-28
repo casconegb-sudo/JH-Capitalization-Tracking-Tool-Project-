@@ -159,6 +159,11 @@ html, body {
     background-color: #357ABD;
 }
 
+.filter-dropdown {
+    padding: 5px;
+    margin: 0 10px;
+}
+
 
 /* Content Styling */
 .content {
