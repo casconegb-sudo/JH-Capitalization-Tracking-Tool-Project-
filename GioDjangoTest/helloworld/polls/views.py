@@ -6,7 +6,7 @@ from django.contrib import messages # type: ignore
 from django.shortcuts import render, redirect, get_object_or_404 # type: ignore
 from django.contrib.auth import authenticate, login # type: ignore
 from django.contrib.auth.decorators import login_required # type: ignore
-from django.http import HttpResponse, JsonResponse # type: ignore
+from django.http import HttpResponse # type: ignore
 from django.core.exceptions import ValidationError # type: ignore
 from django.db import IntegrityError   # type: ignore
 from django.urls import reverse # type: ignore
@@ -16,9 +16,6 @@ from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
-
-def health_check(request):
-    return JsonResponse({'status': 'healthy'})
 
 def login_view(request):
     if request.method == 'POST':
@@ -175,7 +172,6 @@ def add_project(request):
             # Create a new project instance but don't save it to the database yet
             project = form.save(commit=False)
             project.project_id = str(uuid.uuid4())  # Generate a UUID for project_id
-            project.percentile = form.cleaned_data.get('percentile')  # Set the percentile value
             project.save()  # Now save the project with the UUID
 
             messages.success(request, "Project added successfully!")
