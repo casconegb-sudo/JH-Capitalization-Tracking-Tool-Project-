@@ -131,6 +131,8 @@ def display_table(request):
     context = {'data': data}
     return render(request, 'polls/display_table.html', context)
 
+
+
 def team_list(request):
     teams = Team.objects.all()
     return render(request, 'polls/team_list1.html', {'teams': teams})
