@@ -49,7 +49,7 @@ class HomePage(forms.Form):
     )
 
     percent = forms.ModelChoiceField(
-        queryset=Math_Functions.py.percent(),
+        queryset=Project.objects.all(),
         label="Percent",
         widget=forms.Select(attrs={'class': 'form-select'})
     )
@@ -61,19 +61,19 @@ class HomePage(forms.Form):
     )
 
     hours_forecasted = forms.ModelChoiceField(
-        queryset=WorkHours.objects.all(),
+        queryset=Math_Functions.py.hours_forecasted(),
         label="Hours Forecasted",
         widget=forms.Select(attrs={'class': 'form-select'})
     )
 
     pto_actual_days = forms.ModelChoiceField(
-        queryset=PTO.objects.all(),
+        queryset=Math_Functions.py.pto_actual_days(),
         label="PTO Actual Days",
         widget=forms.Select(attrs={'class': 'form-select'})
     )
 
     hours_actual = forms.ModelChoiceField(
-        queryset=WorkHours.objects.all(),
+        queryset=Math_Functions.py.hours_actual(),
         label="Hours Actual",
         widget=forms.Select(attrs={'class': 'form-select'})
     )
