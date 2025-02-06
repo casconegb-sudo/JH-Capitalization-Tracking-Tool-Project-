@@ -16,6 +16,8 @@ from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
+from Math_Functions.py import PercentDifference, CAPallocation, HoursForcast, PTOactual, ActualHours
+
 
 def login_view(request):
     if request.method == 'POST':
@@ -100,6 +102,34 @@ def delete_employee(request, employee_id):
         return redirect('employee_list')
     return render(request, 'polls/confirm_delete_employee.html', {'employee': employee})
 
+#defines the desplay table for the home page. May need some revision as we iron out the forms. Keep this section in mind.
+def display_table(request):
+    employees = Employee.objects.select_related('department', 'team', 'project').all()
+    ptos = PTO.objects.all()
+    work_hours = WorkHours.objects.all()
+
+    # Perform calculations
+    data = []
+    for employee in employees:
+        data.append({
+            'employee_id': employee.id,
+            'employee_last_name': employee.last_name,
+            'employee_first_name': employee.first_name,
+            'team': employee.team.name,
+            'department': employee.department.name,
+            'project': employee.project.name,
+            'pto_forecast': employee.pto_forecast,
+            'percent': employee.percent,
+            'eom_approval': employee.eom_approval,
+            #The Hours Forecasted needs to use last months' information, and I am as of now not sure how to do so. Keep this function in mind for later revision.
+            'hours_forecasted': HoursForcast(employee.hours_worked, employee.percent, employee.pto_forecast)
+            'pto_actual_days': PTOactual(employee.hours_worked)
+            'hours_actual': ActualHours(employee.hours_worked, employee.percent)
+            'percent_diff': PercentDifference(employee.hours_actual, employee.hours_forecasted)
+        })
+
+    context = {'data': data}
+    return render(request, 'polls/display_table.html', context)
 
 def team_list(request):
     teams = Team.objects.all()
