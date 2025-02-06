@@ -1,6 +1,74 @@
 from django import forms
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
+#Imports the math functions
+import Math_Functions
 
+class HomePage(forms.Form):
+    employee_id = forms.ModelChoiceField(
+        queryset=Employee.objects.all(),
+        label="Employee ID",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    employee_last_name = forms.ModelChoiceField(
+        queryset=Employee.objects.all(),
+        label="Last Name",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    employee_first_name = forms.ModelChoiceField(
+        queryset=Employee.objects.all(),
+        label="First Name",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    team = forms.ModelChoiceField(
+        queryset=Team.objects.all(),
+        label="Team",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    department = forms.ModelChoiceField(
+        queryset=Department.objects.all(),
+        label="Department",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    project = forms.ModelChoiceField(
+        queryset=Project.objects.all(),
+        label="Project",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    pto_forecast = forms.ModelChoiceField(
+        queryset=PTO.objects.all(),
+        label="PTO Forecast",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    percent = forms.ModelChoiceField(
+        queryset=math_functions.py.percent(),
+        label="Percent",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    eom_approval = forms.ModelChoiceField(
+        queryset=WorkHours.objects.all(),
+        label="End of Month Approval",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    hours_forecasted = forms.ModelChoiceField(
+        queryset=WorkHours.objects.all(),
+        label="Hours Forecasted",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    pto_actual_days = forms.ModelChoiceField(
+        queryset=PTO.objects.all(),
+        label="PTO Actual Days",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    hours_actual = forms.ModelChoiceField(
+        queryset=WorkHours.objects.all(),
+        label="Hours Actual",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    percent_diff = forms.ModelChoiceField(
+        queryset=math_functions.py.percent_diff(),
+        label="Percent Difference",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
 class UploadCSVForm(forms.Form):
     file = forms.FileField(label='Upload CSV File')
 
