@@ -54,6 +54,7 @@ CREATE TABLE Project (
     ProjectID CHAR(36) PRIMARY KEY,
     ProjectName VARCHAR(100) NOT NULL,
     AccountID CHAR(36),
+    Percentile DECIMAL(5, 2) DEFAULT 0.00,
     FOREIGN KEY (AccountID) REFERENCES Account(AccountID) ON DELETE SET NULL
 );
 

@@ -40,7 +40,7 @@ class HomePage(forms.Form):
         widget=forms.Select(attrs={'class': 'form-select'})
     )
     percent = forms.ModelChoiceField(
-        queryset=Math_Functions.py.percent(),
+        queryset=Project.objects.all(),
         label="Percent",
         widget=forms.Select(attrs={'class': 'form-select'})
     )
