@@ -194,41 +194,47 @@ def generate_unique_id():
 
 
 def project_list(request):
-    projects = Project.objects.all()
+    projects = Project.objects.all().values(
+        'project_id', 
+        'project_name', 
+        'percentile',  # Ensure this matches your MySQL column name
+        'account__account_name'
+    )
     return render(request, 'polls/project_list.html', {'projects': projects})
 
 def add_project(request):
     if request.method == 'POST':
         form = ProjectForm(request.POST)
         if form.is_valid():
-            # Create a new project instance but don't save it to the database yet
             project = form.save(commit=False)
-            project.project_id = str(uuid.uuid4())  # Generate a UUID for project_id
-            project.save()  # Now save the project with the UUID
+            project.project_id = str(uuid.uuid4())  # Generate UUID
+            project.percentile = form.cleaned_data.get('percentile', 0)  # Ensure `percentile` field is handled correctly
+            project.save()
 
             messages.success(request, "Project added successfully!")
-            return redirect('project_list')  # Redirect to the project list page
+            return redirect('project_list')
         else:
-            # Optional: print form errors for debugging
-            print("Form errors:", form.errors)
+            print("Form errors:", form.errors)  # Debugging
     else:
-        form = ProjectForm()  # Initialize an empty form for GET request
+        form = ProjectForm()
 
     return render(request, 'polls/add_project.html', {'form': form})
 
 def edit_project(request, project_id):
-    project = get_object_or_404(Project, project_id=project_id)  # Use project_id to retrieve the project
+    project = get_object_or_404(Project, project_id=project_id)
 
     if request.method == 'POST':
-        form = ProjectForm(request.POST, instance=project)  # Bind the form to the project instance
+        form = ProjectForm(request.POST, instance=project)
         if form.is_valid():
-            form.save()  # Save the changes
-            messages.success(request, 'Project updated successfully!')  # Add success message
+            project = form.save(commit=False)
+            project.percentile = form.cleaned_data.get('percentile', project.percentile)  # Ensure correct field name
+            project.save()
+            messages.success(request, 'Project updated successfully!')
             return redirect('project_list')
         else:
-            print("Form errors:", form.errors)  # Optional: print form errors for debugging
+            print("Form errors:", form.errors)  # Debugging
     else:
-        form = ProjectForm(instance=project)  # Prepopulate the form with the existing project data
+        form = ProjectForm(instance=project)
 
     return render(request, 'polls/edit_project1.html', {'form': form, 'project': project})
 
