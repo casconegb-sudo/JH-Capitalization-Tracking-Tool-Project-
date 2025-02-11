@@ -148,7 +148,8 @@ class ProjectForm(forms.ModelForm):
 
     class Meta:
         model = Project
-        fields = ['project_name', 'account']
+        fields = ['project_name', 'percentile', 'account']
+        widgets = {'percentile': forms.TextInput(attrs={'class': 'form-control'})}
 
 
 class WorkHoursForm(forms.ModelForm):
