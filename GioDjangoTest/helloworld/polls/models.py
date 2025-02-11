@@ -27,10 +27,11 @@ class Employee(models.Model):
         db_column='JHID',
         max_length=6,
         unique=True,
-        editable=False
+        editable=False,
+        default=''
     )
-    first_name = models.CharField(db_column='FirstName', max_length=50)
-    last_name = models.CharField(db_column='LastName', max_length=50)
+    first_name = models.CharField(db_column='FirstName', max_length=50, default='')
+    last_name = models.CharField(db_column='LastName', max_length=50, default='')
     email = models.EmailField(db_column='Email', max_length=254, unique=True)
     password = models.CharField(db_column='Password', max_length=100)
     department = models.ForeignKey(
@@ -116,7 +117,7 @@ class PTO(models.Model):
         default=uuid.uuid4,  # Automatically generate UUID
         editable=False
     )
-    employee = models.ForeignKey(Employee, db_column='EmployeeID', on_delete=models.CASCADE)
+    employee = models.ForeignKey(Employee, db_column='EmployeeID', on_delete=models.CASCADE, default='')
     year_month = models.DateField(db_column='YearMonth')
     pto_forecast = models.DecimalField(db_column='PTOForecast', max_digits=5, decimal_places=2, null=True, blank=True)
     actual_pto = models.DecimalField(db_column='ActualPTO', max_digits=5, decimal_places=2, null=True, blank=True)

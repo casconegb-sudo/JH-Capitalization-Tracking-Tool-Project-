@@ -16,7 +16,7 @@ from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
-from Math_Functions.py import PercentDifference, CAPallocation, HoursForcast, PTOactual, ActualHours
+from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
 
 
 def login_view(request):
@@ -122,10 +122,10 @@ def display_table(request):
             'percent': employee.percent,
             'eom_approval': employee.eom_approval,
             #The Hours Forecasted needs to use last months' information, and I am as of now not sure how to do so. Keep this function in mind for later revision.
-            'hours_forecasted': HoursForcast(employee.hours_worked, employee.percent, employee.pto_forecast)
-            'pto_actual_days': PTOactual(employee.hours_worked)
-            'hours_actual': ActualHours(employee.hours_worked, employee.percent)
-            'percent_diff': PercentDifference(employee.hours_actual, employee.hours_forecasted)
+            'hours_forecasted': HoursForcast(employee.hours_worked, employee.percent, employee.pto_forecast),
+            'pto_actual_days': PTOactual(employee.hours_worked),
+            'hours_actual': ActualHours(employee.hours_worked, employee.percent),
+            'percent_diff': PercentDifference(employee.hours_actual, employee.hours_forecasted),
         })
 
     context = {'data': data}

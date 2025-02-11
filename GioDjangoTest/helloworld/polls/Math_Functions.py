@@ -31,4 +31,3 @@ def PercentDifference(actualhours, hoursforecasted):
         return (actualhours - hoursforecasted) / hoursforecasted
     else:
         return 0
-

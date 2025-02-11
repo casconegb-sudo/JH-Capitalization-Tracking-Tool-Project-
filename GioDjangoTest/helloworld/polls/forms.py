@@ -1,10 +1,8 @@
 from django import forms
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
+from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
 
-#Imports the math functions
-import Math_Functions
-
-#This form is for the homepage of the application. It is used to display the month's information as well as recieve user input for the month's new information.
+# This form is for the homepage of the application. It is used to display the month's information as well as receive user input for the month's new information.
 class HomePage(forms.Form):
     employee_id = forms.ModelChoiceField(
         queryset=Employee.objects.all(),
@@ -42,47 +40,70 @@ class HomePage(forms.Form):
         widget=forms.Select(attrs={'class': 'form-select'})
     )
 
-    pto_forecast = forms.ModelChoiceField(
-        queryset=PTO.objects.all(),
+    pto_forecast = forms.FloatField(
         label="PTO Forecast",
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.NumberInput(attrs={'class': 'form-input', 'step': '0.01'})
     )
 
-    percent = forms.ModelChoiceField(
-        queryset=Project.objects.all(),
+    percent = forms.FloatField(
         label="Percent",
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.NumberInput(attrs={'class': 'form-input', 'step': '0.01'})
     )
 
-    eom_approval = forms.ModelChoiceField(
-        queryset=WorkHours.objects.all(),
+    eom_approval = forms.BooleanField(
         label="End of Month Approval",
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.CheckboxInput(attrs={'class': 'form-checkbox'})
     )
 
-    hours_forecasted = forms.ModelChoiceField(
-        queryset=Math_Functions.py.hours_forecasted(),
+    hours_forecasted = forms.FloatField(
         label="Hours Forecasted",
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.NumberInput(attrs={'class': 'form-input', 'step': '0.1'})
     )
 
-    pto_actual_days = forms.ModelChoiceField(
-        queryset=Math_Functions.py.pto_actual_days(),
+    pto_actual_days = forms.FloatField(
         label="PTO Actual Days",
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.NumberInput(attrs={'class': 'form-input', 'step': '0.01'})
     )
 
-    hours_actual = forms.ModelChoiceField(
-        queryset=Math_Functions.py.hours_actual(),
+    hours_actual = forms.FloatField(
         label="Hours Actual",
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.NumberInput(attrs={'class': 'form-input', 'step': '0.1'})
     )
 
-    percent_diff = forms.ModelChoiceField(
-        queryset=Math_Functions.py.percent_diff(),
+    percent_diff = forms.FloatField(
         label="Percent Difference",
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.NumberInput(attrs={'class': 'form-input', 'step': '0.01'})
     )
+
+    def clean_percent_diff(self):
+        cleaned_data = super().clean()
+        hours_forecasted = cleaned_data.get("hours_forecasted")
+        hours_actual = cleaned_data.get("hours_actual")
+        if hours_forecasted and hours_actual:
+            return PercentDifference(hours_forecasted, hours_actual)
+        return cleaned_data.get("percent_diff")
+
+    def clean_hours_forecasted(self):
+        cleaned_data = super().clean()
+        project = cleaned_data.get("project")
+        if project:
+            return HoursForcast(project)
+        return cleaned_data.get("hours_forecasted")
+
+    def clean_pto_actual_days(self):
+        cleaned_data = super().clean()
+        employee_id = cleaned_data.get("employee_id")
+        if employee_id:
+            return PTOactual(employee_id)
+        return cleaned_data.get("pto_actual_days")
+
+    def clean_hours_actual(self):
+        cleaned_data = super().clean()
+        employee_id = cleaned_data.get("employee_id")
+        project = cleaned_data.get("project")
+        if employee_id and project:
+            return ActualHours(employee_id, project)
+        return cleaned_data.get("hours_actual")
 
 
 #This form is for uploading previous months' information as a CSV file into the database.
