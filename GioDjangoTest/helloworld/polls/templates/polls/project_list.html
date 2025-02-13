@@ -67,7 +67,7 @@
                 <tr>
                     <td>{{ project.project_name }}</td>
                     <td>{% widthratio project.percentile 1 100 %}%</td>  <!-- Fixed field reference -->
-                    <td>{{ project.account.account_name }}</td>
+                    <td>{{ project.account__account_name }}</td>
                     <td class="actions">
                         <a href="{% url 'edit_project' project.project_id %}">
                             <button class="btn-edit">Edit</button>

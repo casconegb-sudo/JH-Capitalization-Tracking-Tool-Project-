@@ -55,43 +55,66 @@
 
     <!-- Main Content Area -->
     <div class="content">
-        <div class="main-content">
-            <!-- Clickable Title -->
-            <h2>
-                <a href="{% url 'employee_list' %}" class="clickable-heading">Employee List</a>
-            </h2>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>First Name</th>
-                            <th>Last Name</th>
-                            <th>JH ID</th>
-                            <th>Email</th>
-                            <th>Department</th>
-                            <th>Team</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for employee in employees %}
-                        <tr>
-                            <td>{{ employee.first_name }}</td>
-                            <td>{{ employee.last_name }}</td>
-                            <td>{{ employee.jh_id }}</td>
-                            <td>{{ employee.email }}</td>
-                            <td>{{ employee.department.name }}</td>
-                            <td>{% if employee.team %}{{ employee.team.team_name }}{% else %}No Team{% endif %}</td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="6">No employees found.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>JH ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Team</th>
+                        <th>Project</th>
+                        <th>Department</th>
+                        <th>PTO Forecast</th>
+                        <th>Percent</th>
+                        <th>EOM Approval</th>
+                        <th>Hours Forecasted</th>
+                        <th>PTO Actual</th>
+                        <th>Actual Hours</th>
+                        <th>Percent Diff</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td>{{ employee.jh_id }}</td>
+                        <td>{{ employee.first_name }}</td>
+                        <td>{{ employee.last_name }}</td>
+                        <td>{% if employee.team %}{{ employee.team.team_name }}{% else %}No Team{% endif %}</td>
+                        <td>
+                            {% with employee.workhours_set.all|first as workhour %}
+                                {% if workhour and workhour.project_id %}
+                                    {{ workhour.project_id.project_name }}
+                                {% else %}
+                                    No Project
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>{% if employee.department %}{{ employee.department.name }}{% else %}No Department{% endif %}</td>
+                        <td>{% with employee.pto_set.all|first as pto %}{{ pto.pto_forecast|default:"N/A" }}{% endwith %}</td>
+                        <td>
+                            {% with employee.workhours_set.all|first as workhour %}
+                                {% if workhour and workhour.project_id %}
+                                    {{ workhour.project_id.percentile|default:"N/A" }}%
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>{% with employee.workhours_set.all|first as workhour %}{{ workhour.end_of_month_approval|yesno:"Approved,Not Approved" }}{% endwith %}</td>
+                        <td>{% with employee.workhours_set.all|first as workhour %}{{ workhour.estimated_hours|default:"N/A" }}{% endwith %}</td>
+                        <td>{% with employee.pto_set.all|first as pto %}{{ pto.actual_pto|default:"N/A" }}{% endwith %}</td>
+                        <td>{% with employee.workhours_set.all|first as workhour %}{{ workhour.actual_hours|default:"N/A" }}{% endwith %}</td>
+                        <td>{% if employee.percent_diff %}{{ employee.percent_diff }}{% else %}N/A{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="13">No employee data found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                
+
 
     <script>
         function toggleSidebar() {

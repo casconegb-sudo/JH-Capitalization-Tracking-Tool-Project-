@@ -85,7 +85,7 @@ DATABASES = {
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'JHdatabase',
+        'NAME': 'Test',
         'USER': 'root',
         'PASSWORD': 'JackHenry1!',
         'HOST': 'localhost',

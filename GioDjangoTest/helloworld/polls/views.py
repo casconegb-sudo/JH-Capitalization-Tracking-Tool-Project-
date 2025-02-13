@@ -37,7 +37,16 @@ def login_view(request):
     return render(request, 'polls/login.html', {'form': form})
 
 def landing_page(request):
-    employees = Employee.objects.all()
+    employees = Employee.objects.select_related(
+        'team', 'department'
+    ).prefetch_related(
+        'workhours_set__project_id',  # Fetch projects via work hours
+        'pto_set'  # Fetch PTO data
+    )
+
+    return render(request, 'polls/landing_page.html', {'employees': employees})
+
+
     return render(request, 'polls/landing_page.html', {'employees': employees})
 
 def search_employee(request):
