@@ -1,4 +1,0 @@
-{% for item in items %}
-    <a href = "{% url 'person_detail' person.pk %}">{{person.name}} - {{ person.get_role_display }}</a>
-{% endfor %}
-<a href = "{% url 'person_create' %}"> Create new person</a>

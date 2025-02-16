@@ -1,3 +1,10 @@
+# This file contains the forms for the application.
+# Created by: Giovanni Cascone
+# Created: October 2024
+# Modified by: Ryan Medlin & Joshua Freeman
+# Last Modified: February 2025
+# This program stores the forms for the Django application. The forms are used to create the input fields for the application.
+
 from django import forms
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
 from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours

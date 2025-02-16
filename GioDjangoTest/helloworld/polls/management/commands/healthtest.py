@@ -1,3 +1,9 @@
+# Custom management command to run tests and then start the server
+# Created by: Ryan Medlin
+# Created: November 2024
+# Modified by: Ryan Medlin
+# Last Modified: December 2024
+
 from django.core.management.base import BaseCommand
 from django.core.management import call_command
 

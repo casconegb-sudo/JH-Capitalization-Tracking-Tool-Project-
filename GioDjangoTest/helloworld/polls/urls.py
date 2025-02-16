@@ -1,3 +1,9 @@
+# This program stores the URL patterns for the Django application.
+# Created by: Giovanni Cascone
+# Created on: October 2024
+# Modified by: Ryan Medlin & Joshua Freeman
+# Last Modified: February 2025
+
 from django.urls import path # type: ignore
 from . import views
 from .views import export_all_tables_csv, landing_page, login_view

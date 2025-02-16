@@ -1,3 +1,7 @@
+# Runs the Django server
+# Created by: Giovanni Cascone
+# Created on: October 2024
+
 #!/usr/bin/env python
 """Django's command-line utility for administrative tasks."""
 import os

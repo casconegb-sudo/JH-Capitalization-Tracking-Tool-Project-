@@ -1,3 +1,10 @@
+-- Database Schema for JHdatabase
+-- Created by: Giovanni Cascone
+-- Created: October 2024
+-- Modified by: Ryan Medlin
+-- Last Modified: January 2025
+-- This script creates the database schema for the JHdatabase and currently holds dummy information for testing purposes.
+
 -- Drop the database if it exists
 DROP DATABASE IF EXISTS JHdatabase;
 
@@ -83,6 +90,7 @@ CREATE TABLE PTO (
     FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) ON DELETE CASCADE
 );
 
+-- Insert Dummy Data into Tables
 -- Insert random data into Department
 INSERT INTO Department (DepartmentID, Name) VALUES 
     (UUID(), 'Research & Development'),

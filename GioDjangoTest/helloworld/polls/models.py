@@ -1,3 +1,10 @@
+# Models used in the Django application
+# Created by: Giovanni Cascone
+# Created: October 2024
+# Modified by: Ryan Medlin & Joshua Freeman
+# Last Modified: February 2025
+# This program stores the models for the Django application. The models are used to create the database tables for the application.
+
 from django.db import models
 import random
 import uuid

@@ -1,3 +1,6 @@
+# This file is used to register models to the admin site
+# Created by: Giovanni Cascone
+# Created: October 2024
 from django.contrib import admin
 
 # Register your models here.

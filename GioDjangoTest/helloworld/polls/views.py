@@ -1,3 +1,10 @@
+# This file contains the views for the Django application.
+# Created by: Giovanni Cascone
+# Created: October 2024
+# Modified by: Ryan Medlin & Joshua Freeman
+# Last Modified: February 2025
+# This program stores the views for the Django application. The views are used to create the pages for the application.
+
 import csv
 import uuid
 from django.core.cache import cache
