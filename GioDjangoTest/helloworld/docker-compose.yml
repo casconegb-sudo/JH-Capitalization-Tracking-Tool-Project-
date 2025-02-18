@@ -1,16 +1,14 @@
-version: '3.8'
-
 services:
   db:
     image: mysql:8.0
     restart: always
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-default_database}
+      MYSQL_USER: ${MYSQL_USER:-default_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-default_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-default_root_password}
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
 
@@ -22,7 +20,7 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - localhost
+      - db
 
 volumes:
   mysql_data:
