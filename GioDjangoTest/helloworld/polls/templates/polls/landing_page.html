@@ -39,25 +39,33 @@
         </div>
     </div>
 
-    <!-- Search Bar (Positioned outside of top-bar) -->
-    <div class="search-bar-container">
-        <form method="get" action="{% url 'search_employee' %}" class="search-bar">
-            <input type="text" name="query" placeholder="Search Employee by First or Last Name">
-            <button type="submit">Search</button>
-        </form>
-    </div>
+ <!-- ✅ Filter Section Now Below the Table -->
+ <div class="filter-container">
+    <form method="GET" action="{% url 'landing_page' %}">
+        <label for="team">Filter by Team:</label>
+        <select name="team" id="team">
+            <option value="">All Teams</option>
+            {% for team in teams %}
+                <option value="{{ team.team_id }}" {% if team.team_id == team_filter %}selected{% endif %}>
+                    {{ team.team_name }}
+                </option>
+            {% endfor %}
+        </select>
 
-    <!-- Collapsible Sidebar for Small Screens (appears on the right) -->
-    <div class="sidebar" id="sidebar">
-        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
-        <a href="{% url 'employee_list' %}">Employees</a>
-        <a href="{% url 'department_list' %}">Departments</a>
-        <a href="{% url 'team_list' %}">Teams</a>
-        <a href="{% url 'project_list' %}">Projects</a>
-        <a href="{% url 'workhours_list' %}">Work Hours</a>
-        <a href="{% url 'pto_list' %}">PTO</a>
-        <a href="{% url 'account_list' %}">Accounts</a>
-    </div>
+        <label for="department">Filter by Department:</label>
+        <select name="department" id="department">
+            <option value="">All Departments</option>
+            {% for department in departments %}
+                <option value="{{ department.department_id }}" {% if department.department_id == department_filter %}selected{% endif %}>
+                    {{ department.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Apply Filters</button>
+        <a href="{% url 'landing_page' %}" class="reset-filter">Reset</a>
+    </form>
+</div>
 
     <!-- Main Content Area -->
     <div class="content">
@@ -119,8 +127,11 @@
                     </tr>
                     {% endfor %}
                 </tbody>
-                
+            </table>
+        </div>
+    </div>
 
+   
 
     <script>
         function toggleSidebar() {
@@ -128,5 +139,6 @@
             sidebar.classList.toggle("active");
         }
     </script>
+
 </body>
 </html>

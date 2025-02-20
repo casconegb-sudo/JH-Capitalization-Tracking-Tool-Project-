@@ -44,6 +44,9 @@ def login_view(request):
     return render(request, 'polls/login.html', {'form': form})
 
 def landing_page(request):
+    team_filter = request.GET.get('team', '')
+    department_filter = request.GET.get('department', '')
+
     employees = Employee.objects.select_related(
         'team', 'department'
     ).prefetch_related(
@@ -51,10 +54,24 @@ def landing_page(request):
         'pto_set'  # Fetch PTO data
     )
 
-    return render(request, 'polls/landing_page.html', {'employees': employees})
+    # Apply filters if selected
+    if team_filter:
+        employees = employees.filter(team__team_id=team_filter)
+    if department_filter:
+        employees = employees.filter(department__department_id=department_filter)
 
+    teams = Team.objects.all()
+    departments = Department.objects.all()
 
-    return render(request, 'polls/landing_page.html', {'employees': employees})
+    context = {
+        'employees': employees,
+        'teams': teams,
+        'departments': departments,
+        'team_filter': team_filter,
+        'department_filter': department_filter,
+    }
+    return render(request, 'polls/landing_page.html', context)
+
 
 def search_employee(request):
     query = request.GET.get('query', '')
