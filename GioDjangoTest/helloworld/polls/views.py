@@ -72,6 +72,25 @@ def landing_page(request):
     }
     return render(request, 'polls/landing_page.html', context)
 
+# Submit user input to calculate remaining information
+def calculate_data(request):
+    if request.method == 'POST':
+        for employee in Employee.objects.all():
+            pto_forecast = request.POST.get(f'pto_forecast_{employee.employee_id}')
+            percent = request.POST.get(f'percent_{employee.employee_id}')
+            
+            # Calculations and updates are performed here
+            if pto_forecast and percent:
+                employee.hours_forecasted = HoursForcast(employee.hours_worked, percent, pto_forecast)
+                employee.pto_actual_days = PTOactual(employee.hours_worked)
+                employee.hours_actual = ActualHours(employee.hours_worked, percent)
+                employee.percent_diff = PercentDifference(ActualHours(employee.hours_worked, percent), HoursForcast(employee.hours_worked, percent, pto_forecast))
+                employee.save()
+        
+        return redirect('landing_page')
+    else:
+        return redirect('landing_page')
+
 
 def search_employee(request):
     query = request.GET.get('query', '')

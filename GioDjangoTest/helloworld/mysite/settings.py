@@ -81,17 +81,6 @@ DATABASES = {
     }
 }
 
-# settings.py
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'JHdatabase',
-        'USER': 'root',
-        'PASSWORD': 'JackHenry1!',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
-}
 
 
 # Password validation

@@ -11,6 +11,7 @@ from .views import export_all_tables_csv, landing_page, login_view
 urlpatterns = [
     path('', login_view, name='login'),
     path('landing/', landing_page, name='landing_page'),
+    path('calculate_data/', views.calculate_data, name='calculate_data'),
     path('search_employee/', views.search_employee, name='search_employee'),
 
     path('employees/', views.employee_list, name='employee_list'),
