@@ -9,10 +9,9 @@ def CAPallocation(hoursworked):
 
 #This calculates the hours forcasted for the month. It utilzes the hours worked of the previous month, so be sure to call for the previous month's hours worked in the display form.
 def HoursForcast(hoursworked, percentage, PTOforecast):
-    if ((hoursworked * percentage) - (PTOforecast * 8) > 0):
-        return (hoursworked * percentage) - (PTOforecast * 8)
-    else:
-        return 0
+    result = (hoursworked * percentage) - (PTOforecast * 8)
+    return max(result, 1)  # Ensure at least 1 hour for calculations
+
 
 #This calculates the actual Paid Time Off
 def PTOactual (hoursworked):

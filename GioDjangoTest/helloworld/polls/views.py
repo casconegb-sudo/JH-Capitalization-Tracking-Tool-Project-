@@ -9,6 +9,7 @@ import csv
 import uuid
 from django.core.cache import cache
 from pyexpat.errors import messages
+from decimal import Decimal
 from django.contrib import messages # type: ignore
 from django.shortcuts import render, redirect, get_object_or_404 # type: ignore
 from django.contrib.auth import authenticate, login # type: ignore
@@ -18,7 +19,10 @@ from django.core.exceptions import ValidationError # type: ignore
 from django.db import IntegrityError   # type: ignore
 from django.urls import reverse # type: ignore
 import pandas as pd # type: ignore
+from django.http import JsonResponse
+from polls.Math_Functions import CAPallocation, HoursForcast, PTOactual, ActualHours, PercentDifference
 import io
+from datetime import date
 from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
@@ -50,11 +54,10 @@ def landing_page(request):
     employees = Employee.objects.select_related(
         'team', 'department'
     ).prefetch_related(
-        'workhours_set__project_id',  # Fetch projects via work hours
-        'pto_set'  # Fetch PTO data
+        'workhours_set__project_id',
+        'pto_set'
     )
 
-    # Apply filters if selected
     if team_filter:
         employees = employees.filter(team__team_id=team_filter)
     if department_filter:
@@ -62,6 +65,11 @@ def landing_page(request):
 
     teams = Team.objects.all()
     departments = Department.objects.all()
+
+    # Debugging: Print out fetched employees
+    print("Employees count:", employees.count())
+    for emp in employees:
+        print("Employee:", emp.first_name, emp.last_name, emp.department, emp.team)
 
     context = {
         'employees': employees,
@@ -72,46 +80,72 @@ def landing_page(request):
     }
     return render(request, 'polls/landing_page.html', context)
 
-# Submit user input to calculate remaining information
+
 def calculate_data(request):
     if request.method == 'POST':
+        response_data = {}
+        print("Received POST request with data:", request.POST)
+
         for employee in Employee.objects.all():
             pto_forecast = request.POST.get(f'pto_forecast_{employee.employee_id}')
             percent = request.POST.get(f'percent_{employee.employee_id}')
-            
+
             if pto_forecast and percent:
                 try:
-                    pto_forecast = float(pto_forecast)
-                    percent = float(percent)
-            
+                    # ✅ Ensure Decimal conversions
+                    pto_forecast = Decimal(str(pto_forecast))  
+                    percent = Decimal(str(percent)) / Decimal("100")
+
+                    print(f"Processing Employee {employee.jh_id}: PTO={pto_forecast}, Percent={percent}")
+
+                    # Get or update PTO entry
+                    pto_entry, created = PTO.objects.update_or_create(
+                        employee=employee,
+                        year_month=date.today().replace(day=1),
+                        defaults={"pto_forecast": pto_forecast}
+                    )
+
+                    # Get WorkHours for employee
                     workhours = WorkHours.objects.filter(employee_id=employee).first()
 
-                    # Calculations and updates are performed here
                     if workhours:
-                        hours_worked = workhours.hours_worked
-                        
-                        hours_forecasted = HoursForcast(hours_worked, percent, pto_forecast)
-                        pto_actual_days = PTOactual(hours_worked)
-                        hours_actual = ActualHours(hours_worked, percent)
-                        percent_diff = PercentDifference(hours_actual, hours_forecasted)
+                        print(f"Found WorkHours entry: Estimated Hours={workhours.estimated_hours}, Actual Hours={workhours.actual_hours}")
 
-                        # Save the calculated values to the PTO model
-                        pto, created = PTO.objects.get_or_create(employee=employee, year_month=workhours.year_month)
-                        pto.pto_forecast = pto_forecast
-                        pto.actual_pto = pto_actual_days
-                        pto.hours_forecasted = hours_forecasted
-                        pto.pto_actual_days = pto_actual_days
-                        pto.hours_actual = hours_actual
-                        pto.percent_diff = percent_diff
-                        pto.save()
-                        
-                except ValueError:
-                    # This must be in place to prevent the server from crashing if the user inputs a string
-                    continue
+                        # ✅ Convert values to Decimal for accurate calculations
+                        estimated_hours = Decimal(str(workhours.estimated_hours))
+                        actual_hours_value = Decimal(str(workhours.actual_hours))
 
-        return redirect('landing_page')
-    else:
-        return redirect('landing_page')
+                        # ✅ Use `Math_Functions.py` with correct Decimal values
+                        hours_forecasted = round(HoursForcast(estimated_hours, percent, pto_forecast), 2)
+                        actual_hours = round(ActualHours(actual_hours_value, percent), 2)
+                        percent_diff = round(PercentDifference(actual_hours, hours_forecasted) * 100, 2)
+
+                    else:
+                        print(f"❌ No WorkHours found for Employee {employee.jh_id}")
+                        hours_forecasted, actual_hours, percent_diff = Decimal(0), Decimal(0), "N/A"
+
+                    # ✅ Always update actual PTO
+                    pto_entry.actual_pto = PTOactual(actual_hours)  
+                    pto_entry.save()
+
+                    response_data[str(employee.employee_id)] = {  # ✅ Ensure JSON-compatible response
+                        "hours_forecasted": float(hours_forecasted),  
+                        "pto_actual": float(pto_entry.actual_pto) if pto_entry.actual_pto is not None else "N/A",
+                        "actual_hours": float(actual_hours),
+                        "percent_diff": percent_diff if isinstance(percent_diff, str) else float(percent_diff)
+                    }
+
+                    print(f"✅ Updated values: {response_data[str(employee.employee_id)]}")
+
+                except (ValueError, TypeError, decimal.InvalidOperation) as e:
+                    print(f"❌ Error processing employee {employee.jh_id}: {e}")
+
+        print("📌 Final response data:", response_data)
+        return JsonResponse(response_data)
+
+    return redirect('landing_page')
+
+
 
 
 def search_employee(request):
@@ -421,75 +455,54 @@ def delete_department(request, department_id):
 def export_all_tables_csv(request):
     # Create the HttpResponse object with the appropriate CSV header.
     response = HttpResponse(content_type='text/csv')
-    response['Content-Disposition'] = 'attachment; filename="all_tables.csv"'
+    response['Content-Disposition'] = 'attachment; filename="landing_page_data.csv"'
 
     writer = csv.writer(response)
 
-    # Export Department Table
-    writer.writerow(['Department Table'])
-    writer.writerow(['ID', 'Name'])
-    departments = Department.objects.all().values_list('department_id', 'name')
-    for department in departments:
-        writer.writerow(department)
-    writer.writerow([])  # Add an empty row for separation
+    # Write CSV header
+    writer.writerow([
+        'JH ID', 'First Name', 'Last Name', 'Team', 'Project', 'Department',
+        'PTO Forecast', 'Percent', 'EOM Approval', 'Hours Forecasted',
+        'PTO Actual', 'Actual Hours', 'Percent Diff'
+    ])
 
-    # Export Employee Table
-    writer.writerow(['Employee Table'])
-    writer.writerow(['ID', 'First Name', 'Last Name', 'Email', 'Department', 'Team'])
-    employees = Employee.objects.select_related('department', 'team').values_list(
-        'employee_id', 'first_name', 'last_name', 'email', 'department__name', 'team__team_name'
-    )
-    for employee in employees:
-        writer.writerow(employee)
-    writer.writerow([])
+    # Query all employees
+    for employee in Employee.objects.select_related('department', 'team'):
+        workhours = WorkHours.objects.filter(employee_id=employee).first()
+        pto_entry = PTO.objects.filter(employee=employee).first()
 
-    # Export Team Table
-    writer.writerow(['Team Table'])
-    writer.writerow(['ID', 'Name', 'Manager'])
-    teams = Team.objects.select_related('team_manager').values_list(
-        'team_id', 'team_name', 'team_manager__first_name'
-    )
-    for team in teams:
-        writer.writerow(team)
-    writer.writerow([])
+        # Fetch related fields
+        jh_id = employee.jh_id
+        first_name = employee.first_name
+        last_name = employee.last_name
+        team_name = employee.team.team_name if employee.team else "No Team"
+        department_name = employee.department.name if employee.department else "No Department"
+        project_name = workhours.project_id.project_name if workhours and workhours.project_id else "No Project"
 
-    # Export Account Table
-    writer.writerow(['Account Table'])
-    writer.writerow(['ID', 'Name'])
-    accounts = Account.objects.all().values_list('account_id', 'account_name')
-    for account in accounts:
-        writer.writerow(account)
-    writer.writerow([])
+        # PTO and Percent Values
+        pto_forecast = pto_entry.pto_forecast if pto_entry else "N/A"
+        percent = workhours.project_id.percentile if workhours and workhours.project_id else "N/A"
 
-    # Export Project Table
-    writer.writerow(['Project Table'])
-    writer.writerow(['ID', 'Name', 'Account'])
-    projects = Project.objects.select_related('account').values_list(
-        'project_id', 'project_name', 'account__account_name'
-    )
-    for project in projects:
-        writer.writerow(project)
-    writer.writerow([])
+        # End of Month Approval
+        eom_approval = "Approved" if workhours and workhours.end_of_month_approval else "Not Approved"
 
-    # Export WorkHours Table
-    writer.writerow(['WorkHours Table'])
-    writer.writerow(['ID', 'Employee', 'Project', 'Year-Month', 'Days Worked', 'Hours Worked', 'Actual Hours', 'Estimated Hours', 'Approval'])
-    work_hours = WorkHours.objects.select_related('employee_id', 'project_id').values_list(
-        'entry_id', 'employee_id__first_name', 'project_id__project_name', 'year_month',
-        'days_worked', 'hours_worked', 'actual_hours', 'estimated_hours', 'end_of_month_approval'
-    )
-    for work_hour in work_hours:
-        writer.writerow(work_hour)
-    writer.writerow([])
+        # Calculated Fields (Ensure safe calculations)
+        if workhours:
+            hours_forecasted = workhours.estimated_hours if workhours.estimated_hours else 0
+            actual_hours = workhours.actual_hours if workhours.actual_hours else 0
+            percent_diff = round(((actual_hours - hours_forecasted) / hours_forecasted) * 100, 2) if hours_forecasted else "N/A"
+        else:
+            hours_forecasted, actual_hours, percent_diff = "N/A", "N/A", "N/A"
 
-    # Export PTO Table
-    writer.writerow(['PTO Table'])
-    writer.writerow(['ID', 'Employee', 'Year-Month', 'PTO Forecast', 'Actual PTO'])
-    pto_records = PTO.objects.select_related('employee').values_list(
-        'pto_id', 'employee__first_name', 'year_month', 'pto_forecast', 'actual_pto'
-    )
-    for pto in pto_records:
-        writer.writerow(pto)
+        # PTO Actual (Use function for calculation)
+        pto_actual = pto_entry.actual_pto if pto_entry else "N/A"
+
+        # Write row to CSV
+        writer.writerow([
+            jh_id, first_name, last_name, team_name, project_name, department_name,
+            pto_forecast, percent, eom_approval, hours_forecasted,
+            pto_actual, actual_hours, percent_diff
+        ])
 
     return response
 

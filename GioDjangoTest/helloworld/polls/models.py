@@ -104,17 +104,23 @@ class Project(models.Model):
 
 class WorkHours(models.Model):
     entry_id = models.CharField(db_column='EntryID', max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
-    employee_id = models.ForeignKey('Employee', db_column='EmployeeID', on_delete=models.CASCADE)  # ForeignKey to Employee
-    project_id = models.ForeignKey('Project', db_column='ProjectID', on_delete=models.CASCADE)    # ForeignKey to Project
+    employee_id = models.ForeignKey('Employee', db_column='EmployeeID', on_delete=models.CASCADE)
+    project_id = models.ForeignKey('Project', db_column='ProjectID', on_delete=models.CASCADE, null=True, blank=True)
     year_month = models.DateField(db_column='YearMonth')
     days_worked = models.IntegerField(db_column='DaysWorked')
     hours_worked = models.IntegerField(db_column='HoursWorked')
-    actual_hours = models.DecimalField(db_column='ActualHours', max_digits=5, decimal_places=2)
-    estimated_hours = models.DecimalField(db_column='EstimatedHours', max_digits=5, decimal_places=2)
+    actual_hours = models.DecimalField(db_column='ActualHours', max_digits=5, decimal_places=2, null=True, blank=True)
+    estimated_hours = models.DecimalField(db_column='EstimatedHours', max_digits=5, decimal_places=2, null=True, blank=True)
     end_of_month_approval = models.BooleanField(db_column='EndOfMonthApproval', default=False)
+    
+    # ADD CALCULATED FIELDS
+    hours_forecasted = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    pto_actual_days = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    percent_diff = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
 
     class Meta:
         db_table = 'WorkHours'
+
 
 class PTO(models.Model):
     pto_id = models.CharField(
@@ -128,10 +134,6 @@ class PTO(models.Model):
     year_month = models.DateField(db_column='YearMonth')
     pto_forecast = models.DecimalField(db_column='PTOForecast', max_digits=5, decimal_places=2, null=True, blank=True)
     actual_pto = models.DecimalField(db_column='ActualPTO', max_digits=5, decimal_places=2, null=True, blank=True)
-    hours_forecasted = models.DecimalField(db_column='HoursForecasted', max_digits=5, decimal_places=2, null=True, blank=True)
-    pto_actual_days = models.DecimalField(db_column='PTOActualDays', max_digits=5, decimal_places=2, null=True, blank=True)
-    hours_actual = models.DecimalField(db_column='HoursActual', max_digits=5, decimal_places=2, null=True, blank=True)
-    percent_diff = models.DecimalField(db_column='PercentDifference', max_digits=5, decimal_places=2, null=True, blank=True)
 
     class Meta:
         db_table = 'PTO'
