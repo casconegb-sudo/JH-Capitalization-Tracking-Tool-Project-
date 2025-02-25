@@ -113,12 +113,10 @@ def calculate_data(request):
 
                         # ✅ Convert values to Decimal for accurate calculations
                         hours_worked = Decimal(str(workhours.hours_worked))
-                        actual_hours_value = Decimal(str(workhours.actual_hours))
-                        print(f"What is Actual_Hours_Value? ={workhours.actual_hours}") #Debugging
 
                         # ✅ Use `Math_Functions.py` with correct Decimal values
                         hours_forecasted = round(HoursForcast(hours_worked, percent, pto_forecast), 2)
-                        actual_hours = round(ActualHours(hours_worked, percent), 2)
+                        actual_hours = round(ActualHours(percent), 2)
                         percent_diff = round(PercentDifference(actual_hours, hours_forecasted) * 100, 2)
 
                     else:

@@ -16,14 +16,14 @@ def HoursForcast(hoursworked, percentage, PTOforecast):
 
 #This calculates the actual Paid Time Off
 def PTOactual (hoursworked):
-    return (176 - hoursworked) / 8
+    return (hoursworked - 120) / 8
 
 #This calculates the actual hours worked that month, uses the percentage of hours worked and the hours worked of the previous month
-def ActualHours (hoursworked, percentage):
-    if (hoursworked * percentage < 173.33):
-        return hoursworked * percentage
+def ActualHours (percentage):
+    if ((120 * percentage) < 173.33):
+        return 120 * percentage
     else:
-        return hoursworked
+        return 173.33
 
 #This calculates the difference between the predicted hours and the actual hours
 def PercentDifference(actualhours, hoursforecasted):
