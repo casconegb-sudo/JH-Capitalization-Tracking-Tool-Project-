@@ -79,12 +79,18 @@ def calculate_data(request):
             pto_forecast = request.POST.get(f'pto_forecast_{employee.employee_id}')
             percent = request.POST.get(f'percent_{employee.employee_id}')
             
+            workhours = WorkHours.objects.filter(employee_id=employee).first()
+
             # Calculations and updates are performed here
-            if pto_forecast and percent:
-                employee.hours_forecasted = HoursForcast(employee.hours_worked, percent, pto_forecast)
-                employee.pto_actual_days = PTOactual(employee.hours_worked)
-                employee.hours_actual = ActualHours(employee.hours_worked, percent)
-                employee.percent_diff = PercentDifference(ActualHours(employee.hours_worked, percent), HoursForcast(employee.hours_worked, percent, pto_forecast))
+            if workhours and pto_forecast and percent:
+                pto_forecast = float(pto_forecast)
+                percent = float(percent)
+                hours_worked = workhours.hours_worked
+                
+                employee.hours_forecasted = HoursForcast(hours_worked, percent, pto_forecast)
+                employee.pto_actual_days = PTOactual(hours_worked)
+                employee.hours_actual = ActualHours(hours_worked, percent)
+                employee.percent_diff = PercentDifference(employee.hours_actual, employee.hours_forecasted)
                 employee.save()
         
         return redirect('landing_page')
