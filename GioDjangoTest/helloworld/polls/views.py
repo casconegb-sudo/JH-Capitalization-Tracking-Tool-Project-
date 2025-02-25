@@ -94,7 +94,7 @@ def calculate_data(request):
                 try:
                     # ✅ Ensure Decimal conversions
                     pto_forecast = Decimal(str(pto_forecast))  
-                    percent = Decimal(str(percent)) / Decimal("100")
+                    percent = Decimal(str(percent))
 
                     print(f"Processing Employee {employee.jh_id}: PTO={pto_forecast}, Percent={percent}")
 
@@ -109,15 +109,16 @@ def calculate_data(request):
                     workhours = WorkHours.objects.filter(employee_id=employee).first()
 
                     if workhours:
-                        print(f"Found WorkHours entry: Estimated Hours={workhours.estimated_hours}, Actual Hours={workhours.actual_hours}")
+                        print(f"Found WorkHours entry: Estimated Hours={workhours.estimated_hours}, Actual Hours={workhours.actual_hours}") #Debugging
 
                         # ✅ Convert values to Decimal for accurate calculations
-                        estimated_hours = Decimal(str(workhours.estimated_hours))
+                        hours_worked = Decimal(str(workhours.hours_worked))
                         actual_hours_value = Decimal(str(workhours.actual_hours))
+                        print(f"What is Actual_Hours_Value? ={workhours.actual_hours}") #Debugging
 
                         # ✅ Use `Math_Functions.py` with correct Decimal values
-                        hours_forecasted = round(HoursForcast(estimated_hours, percent, pto_forecast), 2)
-                        actual_hours = round(ActualHours(actual_hours_value, percent), 2)
+                        hours_forecasted = round(HoursForcast(hours_worked, percent, pto_forecast), 2)
+                        actual_hours = round(ActualHours(hours_worked, percent), 2)
                         percent_diff = round(PercentDifference(actual_hours, hours_forecasted) * 100, 2)
 
                     else:
@@ -125,7 +126,7 @@ def calculate_data(request):
                         hours_forecasted, actual_hours, percent_diff = Decimal(0), Decimal(0), "N/A"
 
                     # ✅ Always update actual PTO
-                    pto_entry.actual_pto = PTOactual(actual_hours)  
+                    pto_entry.actual_pto = PTOactual(Decimal(str(workhours.hours_worked)))  
                     pto_entry.save()
 
                     response_data[str(employee.employee_id)] = {  # ✅ Ensure JSON-compatible response

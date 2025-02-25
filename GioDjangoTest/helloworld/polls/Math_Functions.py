@@ -9,6 +9,7 @@ def CAPallocation(hoursworked):
 
 #This calculates the hours forcasted for the month. It utilzes the hours worked of the previous month, so be sure to call for the previous month's hours worked in the display form.
 def HoursForcast(hoursworked, percentage, PTOforecast):
+    #print(f"hoursworked: {hoursworked}, PERCENTAGE: {percentage}, PTOforecast: {PTOforecast}") #DEBUGGING
     result = (hoursworked * percentage) - (PTOforecast * 8)
     return max(result, 1)  # Ensure at least 1 hour for calculations
 
