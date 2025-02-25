@@ -128,6 +128,10 @@ class PTO(models.Model):
     year_month = models.DateField(db_column='YearMonth')
     pto_forecast = models.DecimalField(db_column='PTOForecast', max_digits=5, decimal_places=2, null=True, blank=True)
     actual_pto = models.DecimalField(db_column='ActualPTO', max_digits=5, decimal_places=2, null=True, blank=True)
+    hours_forecasted = models.DecimalField(db_column='HoursForecasted', max_digits=5, decimal_places=2, null=True, blank=True)
+    pto_actual_days = models.DecimalField(db_column='PTOActualDays', max_digits=5, decimal_places=2, null=True, blank=True)
+    hours_actual = models.DecimalField(db_column='HoursActual', max_digits=5, decimal_places=2, null=True, blank=True)
+    percent_diff = models.DecimalField(db_column='PercentDifference', max_digits=5, decimal_places=2, null=True, blank=True)
 
     class Meta:
         db_table = 'PTO'

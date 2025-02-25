@@ -79,20 +79,36 @@ def calculate_data(request):
             pto_forecast = request.POST.get(f'pto_forecast_{employee.employee_id}')
             percent = request.POST.get(f'percent_{employee.employee_id}')
             
-            workhours = WorkHours.objects.filter(employee_id=employee).first()
+            if pto_forecast and percent:
+                try:
+                    pto_forecast = float(pto_forecast)
+                    percent = float(percent)
+            
+                    workhours = WorkHours.objects.filter(employee_id=employee).first()
 
-            # Calculations and updates are performed here
-            if workhours and pto_forecast and percent:
-                pto_forecast = float(pto_forecast)
-                percent = float(percent)
-                hours_worked = workhours.hours_worked
-                
-                employee.hours_forecasted = HoursForcast(hours_worked, percent, pto_forecast)
-                employee.pto_actual_days = PTOactual(hours_worked)
-                employee.hours_actual = ActualHours(hours_worked, percent)
-                employee.percent_diff = PercentDifference(employee.hours_actual, employee.hours_forecasted)
-                employee.save()
-        
+                    # Calculations and updates are performed here
+                    if workhours:
+                        hours_worked = workhours.hours_worked
+                        
+                        hours_forecasted = HoursForcast(hours_worked, percent, pto_forecast)
+                        pto_actual_days = PTOactual(hours_worked)
+                        hours_actual = ActualHours(hours_worked, percent)
+                        percent_diff = PercentDifference(hours_actual, hours_forecasted)
+
+                        # Save the calculated values to the PTO model
+                        pto, created = PTO.objects.get_or_create(employee=employee, year_month=workhours.year_month)
+                        pto.pto_forecast = pto_forecast
+                        pto.actual_pto = pto_actual_days
+                        pto.hours_forecasted = hours_forecasted
+                        pto.pto_actual_days = pto_actual_days
+                        pto.hours_actual = hours_actual
+                        pto.percent_diff = percent_diff
+                        pto.save()
+                        
+                except ValueError:
+                    # This must be in place to prevent the server from crashing if the user inputs a string
+                    continue
+
         return redirect('landing_page')
     else:
         return redirect('landing_page')

@@ -67,7 +67,7 @@
     </form>
 </div>
 
-    <!-- Main Content Area -->
+   <!-- Main Content Area -->
     <div class="content">
         <form method="POST" action="{% url 'calculate_data' %}">
             {% csrf_token %}
@@ -114,10 +114,10 @@
                                 <input type="number" name="percent_{{ employee.employee_id }}" step="0.01" value="{% with employee.workhours_set.all|first as workhour %}{% if workhour and workhour.project_id %}{{ workhour.project_id.percentile|default:"N/A" }}{% else %}N/A{% endif %}{% endwith %}">
                             </td>
                             <td>{% with employee.workhours_set.all|first as workhour %}{{ workhour.end_of_month_approval|yesno:"Approved,Not Approved" }}{% endwith %}</td>
-                            <td>{{ employee.hours_forecasted|default:"N/A" }}</td>
-                            <td>{{ employee.pto_actual_days|default:"N/A" }}</td>
-                            <td>{{ employee.hours_actual|default:"N/A" }}</td>
-                            <td>{{ employee.percent_diff|default:"N/A" }}</td>
+                            <td>{% with employee.pto_set.all|first as pto %}{{ pto.hours_forecasted|default:"N/A" }}{% endwith %}</td>
+                            <td>{% with employee.pto_set.all|first as pto %}{{ pto.pto_actual_days|default:"N/A" }}{% endwith %}</td>
+                            <td>{% with employee.pto_set.all|first as pto %}{{ pto.hours_actual|default:"N/A" }}{% endwith %}</td>
+                            <td>{% with employee.pto_set.all|first as pto %}{{ pto.percent_diff|default:"N/A" }}{% endwith %}</td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -130,8 +130,6 @@
             <button type="submit">Submit</button>
         </form>
     </div>
-
-   
 
     <script>
         function toggleSidebar() {
