@@ -12,7 +12,6 @@
     <title>Employee Table</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-
 </head>
 <body>
     <!-- Top Navigation Bar -->
@@ -30,6 +29,7 @@
             <a href="{% url 'workhours_list' %}">Work Hours</a>
             <a href="{% url 'pto_list' %}">PTO</a>
             <a href="{% url 'account_list' %}">Accounts</a>
+            <a href="{% url 'export_all_tables_csv' %}" class="export-csv">Export CSV</a>
         </div>
         <div class="welcome-message">
             Welcome, Admin
@@ -62,9 +62,7 @@
 
             <button type="submit">Apply Filters</button>
             <a href="{% url 'landing_page' %}" class="reset-filter">Clear Filters</a>
-            <a href="{% url 'export_all_tables_csv' %}">
-                <button type="button">Export CSV</button>
-            </a>
+
         </form>
     </div>
 

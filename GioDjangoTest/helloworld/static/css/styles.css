@@ -308,5 +308,27 @@ tr:hover {
     border: none;
     font-weight: bold;
     padding: 10px;
+    transition: background-color 0.3s;
+    
 }
+
+.export-csv {
+    background-color: #007bff; /* Matches Apply and Clear Filters buttons */
+    color: white;
+    border: none;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: inline-block;
+    margin-left: 10px; /* Spacing between buttons */
+}
+
+.export-csv:hover {
+    background-color: #0056b3; /* Darker shade on hover to match filter buttons */
+}
+
+
 
