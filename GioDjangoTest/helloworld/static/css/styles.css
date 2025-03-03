@@ -303,7 +303,9 @@ tr:hover {
 
 .filter-container .reset-filter {
     text-decoration: none;
-    color: red;
+    color: white;
+    background-color: #007bff;
+    border: none;
     font-weight: bold;
     padding: 10px;
 }

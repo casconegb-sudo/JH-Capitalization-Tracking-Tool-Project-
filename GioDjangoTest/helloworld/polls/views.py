@@ -81,6 +81,8 @@ def landing_page(request):
     return render(request, 'polls/landing_page.html', context)
 
 
+
+
 def calculate_data(request):
     if request.method == 'POST':
         response_data = {}
@@ -109,7 +111,7 @@ def calculate_data(request):
                     workhours = WorkHours.objects.filter(employee_id=employee).first()
 
                     if workhours:
-                        print(f"Found WorkHours entry: Estimated Hours={workhours.estimated_hours}, Actual Hours={workhours.actual_hours}") #Debugging
+                        print(f"Found WorkHours entry: Estimated Hours={workhours.estimated_hours}, Actual Hours={workhours.actual_hours}") # Debugging
 
                         # ✅ Convert values to Decimal for accurate calculations
                         hours_worked = Decimal(str(workhours.hours_worked))
@@ -119,12 +121,17 @@ def calculate_data(request):
                         actual_hours = round(ActualHours(percent), 2)
                         percent_diff = round(PercentDifference(actual_hours, hours_forecasted) * 100, 2)
 
+                        # ✅ Save calculated values to WorkHours model
+                        workhours.estimated_hours = hours_forecasted
+                        workhours.actual_hours = actual_hours
+                        workhours.percent_diff = percent_diff  # Assuming you add a percent_diff field
+                        workhours.save()
                     else:
                         print(f"❌ No WorkHours found for Employee {employee.jh_id}")
                         hours_forecasted, actual_hours, percent_diff = Decimal(0), Decimal(0), "N/A"
 
                     # ✅ Always update actual PTO
-                    pto_entry.actual_pto = PTOactual(Decimal(str(workhours.hours_worked)))  
+                    pto_entry.actual_pto = PTOactual(Decimal(str(workhours.hours_worked)))
                     pto_entry.save()
 
                     response_data[str(employee.employee_id)] = {  # ✅ Ensure JSON-compatible response
@@ -143,6 +150,9 @@ def calculate_data(request):
         return JsonResponse(response_data)
 
     return redirect('landing_page')
+
+
+
 
 
 
