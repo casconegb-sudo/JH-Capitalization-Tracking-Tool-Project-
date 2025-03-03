@@ -33,8 +33,22 @@
         </div>
         <div class="welcome-message">
             Welcome, Admin
+            <a href="{% url 'login' %}" class="logout-button">Logout</a>
         </div>
+
         <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
+    </div>
+
+    <!-- Sidebar for Small Screens (Right Side) -->
+    <div id="sidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
     </div>
 
     <!-- Filter Section -->
@@ -164,6 +178,12 @@
     </div>
 
     <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
+
+    <script>
         // ✅ Function to update a row based on input changes
         function updateRow(input, employeeId) {
             let form = document.getElementById("dataForm");
@@ -203,6 +223,8 @@
             });
         });
     </script>
+
+
     
     
     

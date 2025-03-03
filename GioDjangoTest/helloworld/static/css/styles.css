@@ -334,6 +334,20 @@ tr:hover {
 }
 
 
+/* Smaller Logout Button */
+.logout-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 5px 10px;  /* Reduced padding for a smaller size */
+    border-radius: 3px;  /* Slightly rounded corners */
+    font-size: 12px;     /* Smaller font size */
+    text-decoration: none;
+    transition: background-color 0.3s;
+    margin-left: 10px;   /* Spacing from Welcome message */
+}
 
-
+.logout-button:hover {
+    background-color: #0056b3;  /* Darker shade on hover */
+}
 
