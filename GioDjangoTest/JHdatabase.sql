@@ -65,20 +65,24 @@ CREATE TABLE Project (
     FOREIGN KEY (AccountID) REFERENCES Account(AccountID) ON DELETE SET NULL
 );
 
--- 6. WorkHours Table
+-- 6. WorkHours Table (UPDATED)
 CREATE TABLE WorkHours (
     EntryID CHAR(36) PRIMARY KEY,
     EmployeeID CHAR(36) NOT NULL,
-    ProjectID CHAR(36) NOT NULL,
+    ProjectID CHAR(36),
     YearMonth DATE NOT NULL,
     DaysWorked INT CHECK (DaysWorked BETWEEN 0 AND 31),
     HoursWorked INT CHECK (HoursWorked >= 0),
     ActualHours DECIMAL(5, 2) CHECK (ActualHours >= 0),
     EstimatedHours DECIMAL(5, 2) CHECK (EstimatedHours >= 0),
     EndOfMonthApproval BOOLEAN DEFAULT FALSE,
+    Hours_Forecasted DECIMAL(5, 2) DEFAULT 0.00,
+    PTO_Actual_Days DECIMAL(5, 2) DEFAULT 0.00,
+    Percent_Diff DECIMAL(5, 2) DEFAULT 0.00,
     FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) ON DELETE CASCADE,
-    FOREIGN KEY (ProjectID) REFERENCES Project(ProjectID) ON DELETE CASCADE
+    FOREIGN KEY (ProjectID) REFERENCES Project(ProjectID) ON DELETE SET NULL
 );
+
 
 -- 7. PTO (Paid Time Off) Table
 CREATE TABLE PTO (

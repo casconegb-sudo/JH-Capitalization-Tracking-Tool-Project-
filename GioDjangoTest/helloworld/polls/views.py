@@ -7,9 +7,10 @@
 
 import csv
 import uuid
+import decimal
 from django.core.cache import cache
 from pyexpat.errors import messages
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from django.contrib import messages # type: ignore
 from django.shortcuts import render, redirect, get_object_or_404 # type: ignore
 from django.contrib.auth import authenticate, login # type: ignore
@@ -83,73 +84,76 @@ def landing_page(request):
 
 
 
+@require_POST
 def calculate_data(request):
-    if request.method == 'POST':
-        response_data = {}
-        print("Received POST request with data:", request.POST)
+    response_data = {}
+    print("📥 Received POST request:", request.POST)
 
-        for employee in Employee.objects.all():
-            pto_forecast = request.POST.get(f'pto_forecast_{employee.employee_id}')
-            percent = request.POST.get(f'percent_{employee.employee_id}')
+    today_month = date.today().replace(day=1)
 
-            if pto_forecast and percent:
-                try:
-                    # ✅ Ensure Decimal conversions
-                    pto_forecast = Decimal(str(pto_forecast))  
-                    percent = Decimal(str(percent))
+    for employee in Employee.objects.all():
+        pto_raw = request.POST.get(f'pto_forecast_{employee.employee_id}', '0')
+        percent_raw = request.POST.get(f'percent_{employee.employee_id}', '0.7')
 
-                    print(f"Processing Employee {employee.jh_id}: PTO={pto_forecast}, Percent={percent}")
+        try:
+            # Normalize input for European-style decimals (e.g., 5,50)
+            pto_forecast = Decimal(pto_raw.replace(',', '.'))
+            percent = Decimal(percent_raw.replace(',', '.'))
 
-                    # Get or update PTO entry
-                    pto_entry, created = PTO.objects.update_or_create(
-                        employee=employee,
-                        year_month=date.today().replace(day=1),
-                        defaults={"pto_forecast": pto_forecast}
-                    )
+            # Default percent fallback
+            if percent == 0:
+                percent = Decimal('0.7')
 
-                    # Get WorkHours for employee
-                    workhours = WorkHours.objects.filter(employee_id=employee).first()
+            # Safely get or create PTO entry
+            pto_entry = PTO.objects.filter(employee=employee, year_month=today_month).first()
+            if not pto_entry:
+                pto_entry = PTO.objects.create(
+                    employee=employee,
+                    year_month=today_month,
+                    pto_forecast=pto_forecast
+                )
+            else:
+                pto_entry.pto_forecast = pto_forecast
+                pto_entry.save()
 
-                    if workhours:
-                        print(f"Found WorkHours entry: Estimated Hours={workhours.estimated_hours}, Actual Hours={workhours.actual_hours}") # Debugging
+            # Safely get WorkHours entry
+            workhours = WorkHours.objects.filter(employee_id=employee).first()
+            if not workhours:
+                print(f"⚠️ No WorkHours for {employee.jh_id}, skipping.")
+                continue
 
-                        # ✅ Convert values to Decimal for accurate calculations
-                        hours_worked = Decimal(str(workhours.hours_worked))
+            hours_worked = Decimal(str(workhours.hours_worked or 0))
 
-                        # ✅ Use `Math_Functions.py` with correct Decimal values
-                        hours_forecasted = round(HoursForcast(hours_worked, percent, pto_forecast), 2)
-                        actual_hours = round(ActualHours(percent), 2)
-                        percent_diff = round(PercentDifference(actual_hours, hours_forecasted) * 100, 2)
+            # Perform calculations
+            hours_forecasted = round(HoursForcast(hours_worked, percent, pto_forecast), 2)
+            actual_hours = round(ActualHours(percent), 2)
+            percent_diff = round(PercentDifference(actual_hours, hours_forecasted) * 100, 2)
+            pto_actual = round(PTOactual(hours_worked), 2)
 
-                        # ✅ Save calculated values to WorkHours model
-                        workhours.estimated_hours = hours_forecasted
-                        workhours.actual_hours = actual_hours
-                        workhours.percent_diff = percent_diff  # Assuming you add a percent_diff field
-                        workhours.save()
-                    else:
-                        print(f"❌ No WorkHours found for Employee {employee.jh_id}")
-                        hours_forecasted, actual_hours, percent_diff = Decimal(0), Decimal(0), "N/A"
+            # Save results
+            workhours.estimated_hours = hours_forecasted
+            workhours.actual_hours = actual_hours
+            workhours.percent_diff = percent_diff
+            workhours.save()
 
-                    # ✅ Always update actual PTO
-                    pto_entry.actual_pto = PTOactual(Decimal(str(workhours.hours_worked)))
-                    pto_entry.save()
+            pto_entry.actual_pto = pto_actual
+            pto_entry.save()
 
-                    response_data[str(employee.employee_id)] = {  # ✅ Ensure JSON-compatible response
-                        "hours_forecasted": float(hours_forecasted),  
-                        "pto_actual": float(pto_entry.actual_pto) if pto_entry.actual_pto is not None else "N/A",
-                        "actual_hours": float(actual_hours),
-                        "percent_diff": percent_diff if isinstance(percent_diff, str) else float(percent_diff)
-                    }
+            # Add to response
+            response_data[str(employee.employee_id)] = {
+                "hours_forecasted": float(hours_forecasted),
+                "actual_hours": float(actual_hours),
+                "pto_actual": float(pto_actual),
+                "percent_diff": float(percent_diff)
+            }
 
-                    print(f"✅ Updated values: {response_data[str(employee.employee_id)]}")
+            print(f"✅ Processed {employee.jh_id} →", response_data[str(employee.employee_id)])
 
-                except (ValueError, TypeError, decimal.InvalidOperation) as e:
-                    print(f"❌ Error processing employee {employee.jh_id}: {e}")
+        except (ValueError, TypeError, InvalidOperation) as e:
+            print(f"❌ Error processing {employee.jh_id}: {e}")
 
-        print("📌 Final response data:", response_data)
-        return JsonResponse(response_data)
-
-    return redirect('landing_page')
+    print("📌 Final response data:", response_data)
+    return JsonResponse(response_data)
 
 
 
