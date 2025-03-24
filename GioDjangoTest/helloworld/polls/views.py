@@ -9,11 +9,12 @@ import csv
 import uuid
 import decimal
 from django.core.cache import cache
+from django.views.decorators.cache import never_cache
 from pyexpat.errors import messages
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages # type: ignore
 from django.shortcuts import render, redirect, get_object_or_404 # type: ignore
-from django.contrib.auth import authenticate, login # type: ignore
+from django.contrib.auth import authenticate, login, logout # type: ignore
 from django.contrib.auth.decorators import login_required # type: ignore
 from django.http import HttpResponse # type: ignore
 from django.core.exceptions import ValidationError # type: ignore
@@ -29,7 +30,6 @@ from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
 from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
-
 
 def login_view(request):
     if request.method == 'POST':
@@ -48,6 +48,15 @@ def login_view(request):
     
     return render(request, 'polls/login.html', {'form': form})
 
+@login_required
+@never_cache
+def logout_view(request):
+    logout(request)
+    messages.success(request, "You have been logged out.")
+    return redirect('login')
+
+@login_required
+@never_cache
 def landing_page(request):
     team_filter = request.GET.get('team', '')
     department_filter = request.GET.get('department', '')
@@ -83,7 +92,8 @@ def landing_page(request):
 
 
 
-
+@login_required
+@never_cache
 @require_POST
 def calculate_data(request):
     response_data = {}
@@ -160,7 +170,8 @@ def calculate_data(request):
 
 
 
-
+@login_required
+@never_cache
 def search_employee(request):
     query = request.GET.get('query', '')
 
@@ -181,11 +192,14 @@ def search_employee(request):
 
     return render(request, 'polls/employee_list.html', context)
 
-
+@login_required
+@never_cache
 def employee_list(request):
     employees = Employee.objects.select_related('department', 'team').all()
     return render(request, 'polls/employee_list.html', {'employees': employees})
 
+@login_required
+@never_cache
 def add_employee(request):
     if request.method == 'POST':
         form = EmployeeForm(request.POST)
@@ -204,7 +218,8 @@ def add_employee(request):
         'teams': teams,
     })
 
-
+@login_required
+@never_cache
 def edit_employee(request, employee_id):
     employee = get_object_or_404(Employee, employee_id=employee_id)
     if request.method == 'POST':
@@ -216,6 +231,8 @@ def edit_employee(request, employee_id):
         form = EmployeeForm(instance=employee)
     return render(request, 'polls/edit_employee.html', {'form': form, 'employee': employee})
 
+@login_required
+@never_cache
 def delete_employee(request, employee_id):
     employee = get_object_or_404(Employee, employee_id=employee_id)
     if request.method == 'POST':
@@ -224,6 +241,8 @@ def delete_employee(request, employee_id):
     return render(request, 'polls/confirm_delete_employee.html', {'employee': employee})
 
 #defines the desplay table for the home page. May need some revision as we iron out the forms. Keep this section in mind.
+@login_required
+@never_cache
 def display_table(request):
     employees = Employee.objects.select_related('department', 'team', 'project').all()
     ptos = PTO.objects.all()
@@ -253,11 +272,14 @@ def display_table(request):
     return render(request, 'polls/display_table.html', context)
 
 
-
+@login_required
+@never_cache
 def team_list(request):
     teams = Team.objects.all()
     return render(request, 'polls/team_list1.html', {'teams': teams})
 
+@login_required
+@never_cache
 def add_team(request):
     # Clear the cache to ensure fresh data
     cache.clear()
@@ -285,6 +307,8 @@ def add_team(request):
     managers = Employee.objects.all()
     return render(request, 'polls/add_team.html', {'form': form, 'managers': managers})
 
+@login_required
+@never_cache
 def edit_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
     employees = Employee.objects.all()  # Fetch all employees
@@ -302,18 +326,23 @@ def edit_team(request, team_id):
 
     return render(request, 'polls/edit_team.html', {'team': team, 'employees': employees})
 
+@login_required
+@never_cache
 def delete_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
     team.delete()
     messages.success(request, 'Team deleted successfully!')
     return redirect('team_list')  # Use the named URL here
 
+@login_required
+@never_cache
 def generate_unique_id():
     import uuid
     return str(uuid.uuid4())
 
 
-
+@login_required
+@never_cache
 def project_list(request):
     projects = Project.objects.all().values(
         'project_id', 
@@ -323,6 +352,8 @@ def project_list(request):
     )
     return render(request, 'polls/project_list.html', {'projects': projects})
 
+@login_required
+@never_cache
 def add_project(request):
     if request.method == 'POST':
         form = ProjectForm(request.POST)
@@ -341,6 +372,8 @@ def add_project(request):
 
     return render(request, 'polls/add_project.html', {'form': form})
 
+@login_required
+@never_cache
 def edit_project(request, project_id):
     project = get_object_or_404(Project, project_id=project_id)
 
@@ -359,7 +392,8 @@ def edit_project(request, project_id):
 
     return render(request, 'polls/edit_project1.html', {'form': form, 'project': project})
 
-
+@login_required
+@never_cache
 def delete_project(request, project_id):
     project = get_object_or_404(Project, project_id=project_id)  # Use project_id instead of id
     if request.method == 'POST':
@@ -368,12 +402,15 @@ def delete_project(request, project_id):
         return redirect('project_list')  # Redirect to the project list page
     return render(request, 'polls/delete_project.html', {'project': project})
 
-
+@login_required
+@never_cache
 def workhours_list(request):
     workhours = WorkHours.objects.all()
     return render(request, 'polls/workhours_list.html', {'workhours': workhours})
 
 # Add Work Hours
+@login_required
+@never_cache
 def add_workhours(request):
     cache.clear()  # Clear the cache at the beginning of this view
     if request.method == 'POST':
@@ -386,6 +423,8 @@ def add_workhours(request):
     return render(request, 'polls/add_workhours.html', {'form': form})
 
 # Edit Work Hours
+@login_required
+@never_cache
 def edit_workhours(request, entry_id):
     workhour = get_object_or_404(WorkHours, entry_id=entry_id)
     if request.method == 'POST':
@@ -398,6 +437,8 @@ def edit_workhours(request, entry_id):
     return render(request, 'polls/edit_workhours.html', {'form': form, 'workhour': workhour})
 
 # Delete Work Hours
+@login_required
+@never_cache
 def delete_workhours(request, entry_id):
     workhour = get_object_or_404(WorkHours, entry_id=entry_id)
     if request.method == 'POST':
@@ -407,11 +448,14 @@ def delete_workhours(request, entry_id):
 
 
 # Department views
+@login_required
+@never_cache
 def department_list(request):
     departments = Department.objects.all()
     return render(request, 'polls/department_list.html', {'departments': departments})
 
-
+@login_required
+@never_cache
 def add_department(request):
     if request.method == 'POST':
         form = DepartmentForm(request.POST)
@@ -422,6 +466,8 @@ def add_department(request):
         form = DepartmentForm()
     return render(request, 'polls/add_department.html', {'form': form})
 
+@login_required
+@never_cache
 def edit_department(request, department_id):
     # Get the current department or return a 404 if not found
     department = get_object_or_404(Department, department_id=department_id)
@@ -456,6 +502,8 @@ def edit_department(request, department_id):
     # Render the edit department template with the current department data
     return render(request, 'polls/edit_department.html', {'department': department})
 
+@login_required
+@never_cache
 def delete_department(request, department_id):
     department = get_object_or_404(Department, department_id=department_id)
 
@@ -465,6 +513,8 @@ def delete_department(request, department_id):
 
     return render(request, 'polls/confirm_delete.html', {'department': department})  # Optional: show a confirmation page
 
+@login_required
+@never_cache
 def export_all_tables_csv(request):
     # Create the HttpResponse object with the appropriate CSV header.
     response = HttpResponse(content_type='text/csv')
@@ -520,7 +570,8 @@ def export_all_tables_csv(request):
     return response
 
 
-
+@login_required
+@never_cache
 def upload_departments_csv(request):
     if request.method == 'POST':
         form = UploadCSVForm(request.POST, request.FILES)
@@ -575,11 +626,15 @@ def upload_departments_csv(request):
 
     return render(request, 'polls/upload_departments_csv.html', {'form': form})
 
+@login_required
+@never_cache
 def pto_list(request):
     pto_records = PTO.objects.all()
     pto_records = PTO.objects.exclude(pto_id=None).exclude(pto_id='')  
     return render(request, 'polls/pto_list.html', {'pto': pto_records})
 
+@login_required
+@never_cache
 def add_pto(request):
     if request.method == 'POST':
         print("POST data:", request.POST)
@@ -596,7 +651,8 @@ def add_pto(request):
 
 
 
-
+@login_required
+@never_cache
 def edit_pto(request, pto_id):
     pto_record = get_object_or_404(PTO, pto_id=pto_id)
     if request.method == 'POST':
@@ -608,6 +664,8 @@ def edit_pto(request, pto_id):
         form = PTOForm(instance=pto_record)
     return render(request, 'polls/edit_pto.html', {'form': form})
 
+@login_required
+@never_cache
 def delete_pto(request, pto_id):
     pto_record = get_object_or_404(PTO, pto_id=pto_id)
     if request.method == 'POST':
@@ -616,11 +674,14 @@ def delete_pto(request, pto_id):
     return render(request, 'polls/pto_confirm_delete.html', {'pto_record': pto_record})
 
 
-
+@login_required
+@never_cache
 def account_list(request):
     accounts = Account.objects.all()
     return render(request, 'polls/account_list.html', {'accounts': accounts})
 
+@login_required
+@never_cache
 def add_account(request):
     if request.method == 'POST':
         form = AccountForm(request.POST)
@@ -631,6 +692,8 @@ def add_account(request):
         form = AccountForm()
     return render(request, 'polls/add_account.html', {'form': form})
 
+@login_required
+@never_cache
 def edit_account(request, account_id):
     account = get_object_or_404(Account, pk=account_id)
     if request.method == 'POST':
@@ -642,6 +705,8 @@ def edit_account(request, account_id):
         form = AccountForm(instance=account)
     return render(request, 'polls/edit_account.html', {'form': form, 'account': account})
 
+@login_required
+@never_cache
 def delete_account(request, account_id):
     account = get_object_or_404(Account, pk=account_id)
     if request.method == 'POST':
