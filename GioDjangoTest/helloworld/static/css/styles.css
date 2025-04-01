@@ -316,18 +316,17 @@ tr:hover {
 }
 
 .export-csv {
-    background-color: #007bff; /* Matches Apply and Clear Filters buttons */
+    background-color: #007bff;
     color: white;
-    border: none;
     font-weight: bold;
-    padding: 10px 20px;
-    border-radius: 5px;
+    padding: 8px 14px;
+    border-radius: 6px;
     text-decoration: none;
     cursor: pointer;
     transition: background-color 0.3s;
-    display: inline-block;
-    margin-left: 10px; /* Spacing between buttons */
+    white-space: nowrap;
 }
+
 
 .export-csv:hover {
     background-color: #0056b3; /* Darker shade on hover to match filter buttons */
@@ -351,3 +350,47 @@ tr:hover {
     background-color: #0056b3;  /* Darker shade on hover */
 }
 
+
+.input-small {
+    width: 80px; /* Adjust as needed */
+    padding: 1px;
+    font-size: 0.9em;
+    text-align: center;
+}
+
+.csv-upload-form {
+    display: inline-block;
+    margin-left: 10px;
+}
+
+.upload-label {
+    background-color: #007bff;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.3s ease;
+}
+
+.upload-label:hover {
+    background-color: #0056b3;
+}
+
+.csv-upload-form input[type="file"] {
+    display: none;
+}
+
+.top-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 15px;
+}
+
+@media (max-width: 768px) {
+    .top-bar-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -78,7 +78,7 @@ CREATE TABLE WorkHours (
     EndOfMonthApproval BOOLEAN DEFAULT FALSE,
     Hours_Forecasted DECIMAL(5, 2) DEFAULT 0.00,
     PTO_Actual_Days DECIMAL(5, 2) DEFAULT 0.00,
-    Percent_Diff DECIMAL(5, 2) DEFAULT 0.00,
+    Percent_Diff DECIMAL(7, 2) DEFAULT 0.00,
     FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) ON DELETE CASCADE,
     FOREIGN KEY (ProjectID) REFERENCES Project(ProjectID) ON DELETE SET NULL
 );
@@ -150,16 +150,16 @@ INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES
 -- Insert random data into WorkHours
 INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, HoursWorked, ActualHours, EstimatedHours, EndOfMonthApproval) VALUES 
     (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Alpha' LIMIT 1), '2024-10-01', 20, 160, 155.5, 160, TRUE),
+     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Alpha' LIMIT 1), '2025-04-01', 20, 160, 155.5, 160, TRUE),
      
     (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Beta' LIMIT 1), '2024-10-01', 22, 170, 165.2, 170, TRUE),
+     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Beta' LIMIT 1), '2025-04-01', 22, 170, 165.2, 170, TRUE),
      
     (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Gamma' LIMIT 1), '2024-10-01', 18, 144, 140, 150, FALSE);
+     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Gamma' LIMIT 1), '2025-04-01', 18, 144, 140, 150, FALSE);
 
 -- Insert random data into PTO
 INSERT INTO PTO (PTOID, EmployeeID, YearMonth, PTOForecast, ActualPTO) VALUES 
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), '2024-10-01', 5.5, 4),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), '2024-10-01', 6, 6),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), '2024-10-01', 4.5, 4.8);
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), '2025-04-01', 5.5, 4),
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), '2025-04-01', 6, 6),
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), '2025-04-01', 4.5, 4.8);

@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Table</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/styles1.css' %}">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body>
     <!-- Top Navigation Bar -->
@@ -21,6 +21,7 @@
                 <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
             </div>
         </a>
+    
         <div class="nav-links" id="nav-links">
             <a href="{% url 'employee_list' %}">Employees</a>
             <a href="{% url 'department_list' %}">Departments</a>
@@ -29,17 +30,29 @@
             <a href="{% url 'workhours_list' %}">Work Hours</a>
             <a href="{% url 'pto_list' %}">PTO</a>
             <a href="{% url 'account_list' %}">Accounts</a>
+        </div>
+    
+        <!-- Right-side action buttons (aligned) -->
+        <div class="top-bar-actions">
             <a href="{% url 'export_all_tables_csv' %}" class="export-csv">Export CSV</a>
+        
+            <form method="POST" action="{% url 'upload_monthly_csv' %}" enctype="multipart/form-data" class="csv-upload-form">
+                {% csrf_token %}
+                <label for="csv-upload" class="upload-label">📂 Upload Month</label>
+                <input id="csv-upload" type="file" name="csv_file" accept=".csv" required onchange="this.form.submit()">
+                <input type="month" name="month" value="{{ selected_month }}" required hidden>
+            </form>
+        
+            <span class="welcome-message">Welcome, Admin</span>
+            <a href="{% url 'login' %}" class="logout-button">Logout</a>
         </div>
-        <div class="welcome-message">
-            Welcome, Admin
-            <a href="{% url 'logout' %}" class="logout-button">Logout</a>
-        </div>
-
+        
+    
         <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
     </div>
+    
 
-    <!-- Sidebar for Small Screens (Right Side) -->
+    <!-- Sidebar for Small Screens -->
     <div id="sidebar" class="sidebar">
         <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
         <a href="{% url 'employee_list' %}">Employees</a>
@@ -74,9 +87,11 @@
                 {% endfor %}
             </select>
 
+            <label for="month">Select Month:</label>
+            <input type="month" id="month" name="month" value="{{ selected_month }}">
+
             <button type="submit">Apply Filters</button>
             <a href="{% url 'landing_page' %}" class="reset-filter">Clear Filters</a>
-
         </form>
     </div>
 
@@ -84,6 +99,7 @@
     <div class="content">
         <form method="POST" action="{% url 'calculate_data' %}" id="dataForm">
             {% csrf_token %}
+            <input type="hidden" name="month" value="{{ selected_month }}">
             <div class="table-container">
                 <table>
                     <thead>
@@ -106,57 +122,52 @@
                     <tbody>
                         {% for employee in employees %}
                         <tr>
-                            <!-- Employee Info -->
                             <td>{{ employee.jh_id }}</td>
                             <td>{{ employee.first_name }}</td>
                             <td>{{ employee.last_name }}</td>
-                            <td>{% if employee.team %}{{ employee.team.team_name }}{% else %}No Team{% endif %}</td>
+                            <td>{{ employee.team.team_name|default:"No Team" }}</td>
                             <td>
-                                {% with employee.workhours_set.all|first as workhour %}
-                                    {% if workhour and workhour.project_id %}
-                                        {{ workhour.project_id.project_name }}
-                                    {% else %}
-                                        No Project
-                                    {% endif %}
+                                {% with employee.filtered_workhours as workhour %}
+                                    {{ workhour.project_id.project_name|default:"No Project" }}
                                 {% endwith %}
                             </td>
-                            <td>{% if employee.department %}{{ employee.department.name }}{% else %}No Department{% endif %}</td>
-                    
-                            <!-- PTO Forecast (Loaded from DB) -->
+                            <td>{{ employee.department.name|default:"No Department" }}</td>
+    
                             <td>
-                                <input type="number" name="pto_forecast_{{ employee.employee_id }}" step="0.01"
-                                    value="{% with employee.pto_set.all|first as pto %}{{ pto.pto_forecast|floatformat:2|default:"0.00" }}{% endwith %}"
+                                <input type="number" name="pto_forecast_{{ employee.employee_id }}" step="0.01" class="input-small"
+                                    value="{% with employee.filtered_pto as pto %}{{ pto.pto_forecast|floatformat:2|default:'0.00' }}{% endwith %}"
                                     oninput="updateRow(this, '{{ employee.employee_id }}')">
                             </td>
-                    
-                            <!-- Percent (Loaded from DB) -->
+    
                             <td>
-                                <input type="number" name="percent_{{ employee.employee_id }}" step="0.01"
-                                    value="{% with employee.workhours_set.all|first as workhour %}{% if workhour and workhour.project_id %}{{ workhour.project_id.percentile|floatformat:2|default:"0.00" }}{% else %}0.00{% endif %}{% endwith %}"
+                                <input type="number" name="percent_{{ employee.employee_id }}" step="0.01" class="input-small"
+                                    value="{% with employee.filtered_workhours as workhour %}{{ workhour.project_id.percentile|floatformat:2|default:'0.00' }}{% endwith %}"
                                     oninput="updateRow(this, '{{ employee.employee_id }}')">
                             </td>
-                    
-                            <!-- End of Month Approval -->
-                            <td>{% with employee.workhours_set.all|first as workhour %}{{ workhour.end_of_month_approval|yesno:"Approved,Not Approved,N/A" }}{% endwith %}</td>
-                    
-                            <!-- Calculated Values (Loaded from DB) -->
+    
+                            <td>
+                                {% with employee.filtered_workhours as workhour %}
+                                    {{ workhour.end_of_month_approval|yesno:"Approved,Not Approved,N/A" }}
+                                {% endwith %}
+                            </td>
+    
                             <td id="hours_forecasted_{{ employee.employee_id }}">
-                                {% with employee.workhours_set.all|first as workhour %}
+                                {% with employee.filtered_workhours as workhour %}
                                     {{ workhour.estimated_hours|floatformat:2|default:"N/A" }}
                                 {% endwith %}
                             </td>
                             <td id="pto_actual_{{ employee.employee_id }}">
-                                {% with employee.pto_set.all|first as pto %}
+                                {% with employee.filtered_pto as pto %}
                                     {{ pto.actual_pto|floatformat:2|default:"N/A" }}
                                 {% endwith %}
                             </td>
                             <td id="actual_hours_{{ employee.employee_id }}">
-                                {% with employee.workhours_set.all|first as workhour %}
+                                {% with employee.filtered_workhours as workhour %}
                                     {{ workhour.actual_hours|floatformat:2|default:"N/A" }}
                                 {% endwith %}
                             </td>
                             <td id="percent_diff_{{ employee.employee_id }}">
-                                {% with employee.workhours_set.all|first as workhour %}
+                                {% with employee.filtered_workhours as workhour %}
                                     {% if workhour.percent_diff %}
                                         {{ workhour.percent_diff|floatformat:2 }}%
                                     {% else %}
@@ -166,12 +177,9 @@
                             </td>
                         </tr>
                         {% empty %}
-                        <tr>
-                            <td colspan="13">No employee data found.</td>
-                        </tr>
+                        <tr><td colspan="13">No employee data found.</td></tr>
                         {% endfor %}
                     </tbody>
-                    
                 </table>
             </div>
         </form>

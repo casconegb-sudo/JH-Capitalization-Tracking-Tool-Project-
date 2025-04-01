@@ -6,7 +6,7 @@
 
 from django.urls import path # type: ignore
 from . import views
-from .views import export_all_tables_csv, landing_page, login_view, calculate_data
+from .views import export_all_tables_csv, landing_page, login_view, calculate_data, upload_monthly_csv
 from django.contrib.auth.decorators import login_required
 
 urlpatterns = [
@@ -14,6 +14,7 @@ urlpatterns = [
     path('logout/', login_required(views.logout_view), name='logout'),
     path('landing/', login_required(landing_page), name='landing_page'),
     path('calculate_data/', login_required(calculate_data), name='calculate_data'),
+    path('upload_monthly_csv/', views.upload_monthly_csv, name='upload_monthly_csv'),
     path('search_employee/', login_required(views.search_employee), name='search_employee'),
 
     path('employees/', login_required(views.employee_list), name='employee_list'),

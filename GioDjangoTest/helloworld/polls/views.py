@@ -11,7 +11,7 @@ import decimal
 from django.core.cache import cache
 from django.views.decorators.cache import never_cache
 from pyexpat.errors import messages
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from django.contrib import messages # type: ignore
 from django.shortcuts import render, redirect, get_object_or_404 # type: ignore
 from django.contrib.auth import authenticate, login, logout # type: ignore
@@ -24,7 +24,7 @@ import pandas as pd # type: ignore
 from django.http import JsonResponse
 from polls.Math_Functions import CAPallocation, HoursForcast, PTOactual, ActualHours, PercentDifference
 import io
-from datetime import date
+from datetime import date, datetime
 from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
@@ -60,36 +60,122 @@ def logout_view(request):
 def landing_page(request):
     team_filter = request.GET.get('team', '')
     department_filter = request.GET.get('department', '')
+    selected_month = request.GET.get('month', date.today().strftime('%Y-%m'))
 
-    employees = Employee.objects.select_related(
-        'team', 'department'
-    ).prefetch_related(
-        'workhours_set__project_id',
-        'pto_set'
-    )
+    # Convert selected month string to a date object (YYYY-MM-DD)
+    try:
+        selected_date = datetime.strptime(selected_month, '%Y-%m').date().replace(day=1)
+    except ValueError:
+        selected_date = date.today().replace(day=1)
+
+    employees = Employee.objects.select_related('team', 'department')
 
     if team_filter:
         employees = employees.filter(team__team_id=team_filter)
     if department_filter:
         employees = employees.filter(department__department_id=department_filter)
 
-    teams = Team.objects.all()
-    departments = Department.objects.all()
-
-    # Debugging: Print out fetched employees
-    print("Employees count:", employees.count())
-    for emp in employees:
-        print("Employee:", emp.first_name, emp.last_name, emp.department, emp.team)
+    # Preload monthly data for the selected month
+    for employee in employees:
+        employee.filtered_workhours = WorkHours.objects.filter(employee_id=employee, year_month=selected_date).first()
+        employee.filtered_pto = PTO.objects.filter(employee=employee, year_month=selected_date).first()
 
     context = {
         'employees': employees,
-        'teams': teams,
-        'departments': departments,
+        'teams': Team.objects.all(),
+        'departments': Department.objects.all(),
         'team_filter': team_filter,
         'department_filter': department_filter,
+        'selected_month': selected_month,
     }
     return render(request, 'polls/landing_page.html', context)
 
+@login_required
+@never_cache
+@require_POST
+def upload_monthly_csv(request):
+    csv_file = request.FILES.get('csv_file')
+    month_str = request.POST.get('month')
+    selected_month = datetime.strptime(month_str, "%Y-%m").date().replace(day=1)
+
+    if not csv_file.name.endswith('.csv'):
+        messages.error(request, "Please upload a valid CSV file.")
+        return redirect('landing_page')
+
+    decoded_file = csv_file.read().decode('utf-8').splitlines()
+    reader = csv.DictReader(decoded_file)
+
+    inserted = 0
+    skipped = 0
+
+    for row in reader:
+        print(f"📄 Processing row for JH ID: {row.get('jh_id')} and Project: {row.get('project')}")
+
+        jh_id = row.get('jh_id')
+        try:
+            employee = Employee.objects.get(jh_id=jh_id)
+        except Employee.DoesNotExist:
+            skipped += 1
+            continue
+
+        if WorkHours.objects.filter(employee_id=employee, year_month=selected_month).exists():
+            skipped += 1
+            continue
+
+        project_name = row.get('project', '').strip()
+        project = Project.objects.filter(project_name__iexact=project_name).first() if project_name else None
+        print(f"🧪 Linking project: '{project_name}' → found: {project}")
+
+        # Safely parse and sanitize all fields
+        try:
+            hours_worked = Decimal(row.get('hours_worked', 0))
+            estimated_hours = Decimal(row.get('hours_forecasted', 0))
+            actual_hours = Decimal(row.get('actual_hours', 0))
+            pto_actual = Decimal(row.get('pto_actual', 0))
+            pto_forecast = Decimal(row.get('pto_forecast', 0))
+        except Exception as e:
+            print(f"⚠️ Decimal conversion error: {e}")
+            skipped += 1
+            continue
+
+        # Guard against bad inputs
+        if estimated_hours < 1:
+            estimated_hours = Decimal(1)
+        if pto_actual < 0:
+            pto_actual = Decimal(0)
+
+        # Recalculate percent difference
+        percent_diff = ((actual_hours - estimated_hours) / estimated_hours) * 100
+
+        # Insert into WorkHours
+        WorkHours.objects.create(
+            entry_id=uuid.uuid4(),
+            employee_id=employee,
+            year_month=selected_month,
+            hours_worked=hours_worked,
+            estimated_hours=estimated_hours,
+            actual_hours=actual_hours,
+            percent_diff=percent_diff,
+            hours_forecasted=estimated_hours,
+            pto_actual_days=pto_actual,
+            end_of_month_approval=False,
+            project_id=project
+        )
+
+        # Insert or update into PTO
+        PTO.objects.update_or_create(
+            employee=employee,
+            year_month=selected_month,
+            defaults={
+                'pto_forecast': pto_forecast,
+                'actual_pto': pto_actual
+            }
+        )
+
+        inserted += 1
+
+    messages.success(request, f"Upload complete. Inserted: {inserted}, Skipped: {skipped}.")
+    return redirect('landing_page')
 
 
 @login_required
@@ -106,50 +192,57 @@ def calculate_data(request):
         percent_raw = request.POST.get(f'percent_{employee.employee_id}', '0.7')
 
         try:
-            # Normalize input for European-style decimals (e.g., 5,50)
-            pto_forecast = Decimal(pto_raw.replace(',', '.'))
-            percent = Decimal(percent_raw.replace(',', '.'))
+            # Normalize and convert input
+            pto_forecast = Decimal(pto_raw.replace(',', '.')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+            percent = Decimal(percent_raw.replace(',', '.')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
-            # Default percent fallback
-            if percent == 0:
+            # Sanitize values
+            if percent <= 0:
                 percent = Decimal('0.7')
+            if pto_forecast < 0:
+                pto_forecast = Decimal('0.00')
 
-            # Safely get or create PTO entry
-            pto_entry = PTO.objects.filter(employee=employee, year_month=today_month).first()
-            if not pto_entry:
-                pto_entry = PTO.objects.create(
-                    employee=employee,
-                    year_month=today_month,
-                    pto_forecast=pto_forecast
-                )
-            else:
-                pto_entry.pto_forecast = pto_forecast
-                pto_entry.save()
+            # Get or create PTO entry
+            pto_entry, _ = PTO.objects.get_or_create(
+                employee=employee,
+                year_month=today_month,
+                defaults={'pto_forecast': pto_forecast}
+            )
+            pto_entry.pto_forecast = pto_forecast
 
-            # Safely get WorkHours entry
-            workhours = WorkHours.objects.filter(employee_id=employee).first()
+            # WorkHours
+            workhours = WorkHours.objects.filter(employee_id=employee, year_month=today_month).first()
             if not workhours:
                 print(f"⚠️ No WorkHours for {employee.jh_id}, skipping.")
                 continue
 
             hours_worked = Decimal(str(workhours.hours_worked or 0))
 
-            # Perform calculations
+            # Run calculations
             hours_forecasted = round(HoursForcast(hours_worked, percent, pto_forecast), 2)
             actual_hours = round(ActualHours(percent), 2)
-            percent_diff = round(PercentDifference(actual_hours, hours_forecasted) * 100, 2)
             pto_actual = round(PTOactual(hours_worked), 2)
 
-            # Save results
+            # Ensure forecasted hours > 0 before division
+            if hours_forecasted == 0:
+                percent_diff = Decimal('0.00')
+            else:
+                percent_diff = round(((actual_hours - hours_forecasted) / hours_forecasted) * 100, 2)
+
+            # Cap percent_diff to avoid DB error
+            percent_diff = min(max(percent_diff, Decimal('-99999.99')), Decimal('99999.99'))
+
+            # Update models
             workhours.estimated_hours = hours_forecasted
             workhours.actual_hours = actual_hours
+            workhours.hours_forecasted = hours_forecasted
+            workhours.pto_actual_days = pto_actual
             workhours.percent_diff = percent_diff
             workhours.save()
 
             pto_entry.actual_pto = pto_actual
             pto_entry.save()
 
-            # Add to response
             response_data[str(employee.employee_id)] = {
                 "hours_forecasted": float(hours_forecasted),
                 "actual_hours": float(actual_hours),
