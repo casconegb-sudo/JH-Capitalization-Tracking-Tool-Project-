@@ -15,7 +15,7 @@ CREATE DATABASE JHdatabase;
 USE JHdatabase;
 
 -- Drop tables if they exist
-DROP TABLE IF EXISTS Employee, Department, Team, Project, Account, WorkHours, PTO;
+DROP TABLE IF EXISTS Employee, Department, Team, Project, Account, WorkHours, DisplayValues;
 
 -- 1. Department Table
 CREATE TABLE Department (
@@ -31,9 +31,6 @@ CREATE TABLE Employee (
     LastName VARCHAR(50) NOT NULL,
     Email VARCHAR(100) UNIQUE NOT NULL,
     Password VARCHAR(100) NOT NULL,
-    DepartmentID CHAR(36),
-    TeamID CHAR(36),
-    FOREIGN KEY (DepartmentID) REFERENCES Department(DepartmentID) ON DELETE SET NULL
 );
 
 -- 3. Team Table (without TeamManager foreign key initially)
@@ -42,12 +39,11 @@ CREATE TABLE Team (
     TeamName VARCHAR(100) NOT NULL
 );
 
--- Alter Employee and Team Tables to Add Foreign Key Constraints
-ALTER TABLE Employee
-ADD FOREIGN KEY (TeamID) REFERENCES Team(TeamID) ON DELETE SET NULL;
 
 ALTER TABLE Team
-ADD TeamManager CHAR(36),
+ADD TeamManager CHAR(36);
+
+ALTER TABLE Team
 ADD FOREIGN KEY (TeamManager) REFERENCES Employee(EmployeeID) ON DELETE SET NULL;
 
 -- 4. Account Table
@@ -61,37 +57,35 @@ CREATE TABLE Project (
     ProjectID CHAR(36) PRIMARY KEY,
     ProjectName VARCHAR(100) NOT NULL,
     AccountID CHAR(36),
-    Percentile DECIMAL(5, 2) DEFAULT 0.00,
     FOREIGN KEY (AccountID) REFERENCES Account(AccountID) ON DELETE SET NULL
 );
 
 -- 6. WorkHours Table (UPDATED)
 CREATE TABLE WorkHours (
-    EntryID CHAR(36) PRIMARY KEY,
-    EmployeeID CHAR(36) NOT NULL,
-    ProjectID CHAR(36),
-    YearMonth DATE NOT NULL,
-    DaysWorked INT CHECK (DaysWorked BETWEEN 0 AND 31),
-    HoursWorked INT CHECK (HoursWorked >= 0),
-    ActualHours DECIMAL(5, 2) CHECK (ActualHours >= 0),
-    EstimatedHours DECIMAL(5, 2) CHECK (EstimatedHours >= 0),
-    EndOfMonthApproval BOOLEAN DEFAULT FALSE,
-    Hours_Forecasted DECIMAL(5, 2) DEFAULT 0.00,
-    PTO_Actual_Days DECIMAL(5, 2) DEFAULT 0.00,
-    Percent_Diff DECIMAL(5, 2) DEFAULT 0.00,
-    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) ON DELETE CASCADE,
-    FOREIGN KEY (ProjectID) REFERENCES Project(ProjectID) ON DELETE SET NULL
+    YearMonth DATE NOT NULL PRIMARY KEY,
+    MonthHours INT CHECK (MonthHours >= 0),
+    MonthDays INT AS (MonthHours / 8) STORED
 );
 
 
--- 7. PTO (Paid Time Off) Table
-CREATE TABLE PTO (
-    PTOID CHAR(36) PRIMARY KEY,
-    EmployeeID CHAR(36) NOT NULL,
+-- Table used to store values for display purposes and CSV generation
+CREATE TABLE DisplayValues (
+    EntryID CHAR(36) PRIMARY KEY,
+    JHID CHAR(6) NOT NULL,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    TeamName VARCHAR(100),
+    ProjectName VARCHAR(100),
+    DepartmentName VARCHAR(100),
+    PTOForecast DECIMAL(5, 2) DEFAULT 0.00,
+    Percent DECIMAL(5, 2) DEFAULT 0.00,
+    EOMApproval BOOLEAN DEFAULT FALSE,
+    HoursForecasted DECIMAL(5, 2) DEFAULT 0.00,
+    PTOActual DECIMAL(5, 2) DEFAULT 0.00,
+    ActualHours DECIMAL(5, 2) DEFAULT 0.00,
+    PercentDifference DECIMAL(5, 2) DEFAULT 0.00,
     YearMonth DATE NOT NULL,
-    PTOForecast DECIMAL(5, 2) CHECK (PTOForecast >= 0),
-    ActualPTO DECIMAL(5, 2) CHECK (ActualPTO >= 0),
-    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) ON DELETE CASCADE
+    FOREIGN KEY (YearMonth) REFERENCES WorkHours(YearMonth) ON DELETE CASCADE
 );
 
 -- Insert Dummy Data into Tables
@@ -116,22 +110,15 @@ INSERT INTO Team (TeamID, TeamName) VALUES
 
 -- Insert random data into Employee
 -- Example JH IDs generated manually. In production, generate dynamically.
-INSERT INTO Employee (EmployeeID, JHID, FirstName, LastName, Email, Password, DepartmentID, TeamID) VALUES 
-    (UUID(), '100001', 'Alice', 'Johnson', 'alice.johnson@example.com', 'password123', 
-     (SELECT DepartmentID FROM Department WHERE Name = 'Research & Development' LIMIT 1), 
-     (SELECT TeamID FROM Team WHERE TeamName = 'Product Team' LIMIT 1)),
+INSERT INTO Employee (EmployeeID, JHID, FirstName, LastName, Email, Password) VALUES 
+    (UUID(), '100001', 'Alice', 'Johnson', 'alice.johnson@example.com', 'password123'),
      
-    (UUID(), '100002', 'Bob', 'Smith', 'bob.smith@example.com', 'password123', 
-     (SELECT DepartmentID FROM Department WHERE Name = 'Marketing' LIMIT 1), 
-     (SELECT TeamID FROM Team WHERE TeamName = 'Marketing Team' LIMIT 1)),
+    (UUID(), '100002', 'Bob', 'Smith', 'bob.smith@example.com', 'password123'),
      
-    (UUID(), '100003', 'Carol', 'Williams', 'carol.williams@example.com', 'password123', 
-     (SELECT DepartmentID FROM Department WHERE Name = 'Sales' LIMIT 1), 
-     (SELECT TeamID FROM Team WHERE TeamName = 'Sales Team' LIMIT 1)),
-     
-    (UUID(), '100004', 'David', 'Brown', 'david.brown@example.com', 'password123', 
-     (SELECT DepartmentID FROM Department WHERE Name = 'Human Resources' LIMIT 1), 
-     NULL);
+    (UUID(), '100003', 'Carol', 'Williams', 'carol.williams@example.com', 'password123'),
+
+    (UUID(), '100004', 'David', 'Brown', 'david.brown@example.com', 'password123');
+
 
 -- Update Team to assign a TeamManager (using existing EmployeeIDs)
 UPDATE Team SET TeamManager = 
@@ -147,19 +134,31 @@ INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES
     (UUID(), 'Project Beta', (SELECT AccountID FROM Account WHERE AccountName = 'Premium Client Account' LIMIT 1)),
     (UUID(), 'Project Gamma', (SELECT AccountID FROM Account WHERE AccountName = 'Standard Client Account' LIMIT 1));
 
--- Insert random data into WorkHours
-INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, HoursWorked, ActualHours, EstimatedHours, EndOfMonthApproval) VALUES 
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Alpha' LIMIT 1), '2024-10-01', 20, 160, 155.5, 160, TRUE),
-     
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Beta' LIMIT 1), '2024-10-01', 22, 170, 165.2, 170, TRUE),
-     
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Gamma' LIMIT 1), '2024-10-01', 18, 144, 140, 150, FALSE);
+-- Insert data into WorkHours
+INSERT INTO WorkHours (YearMonth, MonthHours) VALUES
+    ('2023-07-01', 168),
+    ('2023-08-01', 184),
+    ('2023-09-01', 168),
+    ('2023-10-01', 176),
+    ('2023-11-01', 176),
+    ('2023-12-01', 168),
+    ('2024-01-01', 186),
+    ('2024-02-01', 168),
+    ('2024-03-01', 168),
+    ('2024-04-01', 176),
+    ('2024-05-01', 184),
+    ('2024-06-01', 160),
+    ('2024-07-01', 168),
+    ('2024-08-01', 184),
+    ('2024-09-01', 168),
+    ('2024-10-01', 176),
+    ('2024-11-01', 176),
+    ('2024-12-01', 168),
+    ('2025-01-01', 186),
+    ('2025-02-01', 168),
+    ('2025-03-01', 168),
+    ('2025-04-01', 176),
+    ('2025-05-01', 184),
+    ('2025-06-01', 160);
 
--- Insert random data into PTO
-INSERT INTO PTO (PTOID, EmployeeID, YearMonth, PTOForecast, ActualPTO) VALUES 
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), '2024-10-01', 5.5, 4),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), '2024-10-01', 6, 6),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), '2024-10-01', 4.5, 4.8);
+

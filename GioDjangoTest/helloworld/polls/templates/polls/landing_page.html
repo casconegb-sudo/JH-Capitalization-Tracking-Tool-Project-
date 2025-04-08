@@ -88,92 +88,60 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>JH ID</th>
                             <th>First Name</th>
                             <th>Last Name</th>
                             <th>Team</th>
                             <th>Project</th>
                             <th>Department</th>
                             <th>PTO Forecast</th>
-                            <th>Percent</th>
+                            <th>Percentage</th>
                             <th>EOM Approval</th>
                             <th>Hours Forecasted</th>
                             <th>PTO Actual</th>
                             <th>Actual Hours</th>
-                            <th>Percent Diff</th>
+                            <th>Percent Difference</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for employee in employees %}
+                        {% for row in data %}
                         <tr>
-                            <!-- Employee Info -->
-                            <td>{{ employee.jh_id }}</td>
-                            <td>{{ employee.first_name }}</td>
-                            <td>{{ employee.last_name }}</td>
-                            <td>{% if employee.team %}{{ employee.team.team_name }}{% else %}No Team{% endif %}</td>
+                            <td>{{ row.first_name }}</td>
+                            <td>{{ row.last_name }}</td>
+                            <td>{{ row.team_name }}</td>
+                            <td>{{ row.project_name }}</td>
+                            <td>{{ row.department_name }}</td>
                             <td>
-                                {% with employee.workhours_set.all|first as workhour %}
-                                    {% if workhour and workhour.project_id %}
-                                        {{ workhour.project_id.project_name }}
-                                    {% else %}
-                                        No Project
-                                    {% endif %}
-                                {% endwith %}
+                                <input type="number" name="pto_forecast_{{ row.entry_id }}" step="0.01"
+                                    value="{{ row.pto_forecast|floatformat:2 }}" 
+                                    oninput="updateRow(this, '{{ row.entry_id }}')">
                             </td>
-                            <td>{% if employee.department %}{{ employee.department.name }}{% else %}No Department{% endif %}</td>
-                    
-                            <!-- PTO Forecast (Loaded from DB) -->
                             <td>
-                                <input type="number" name="pto_forecast_{{ employee.employee_id }}" step="0.01"
-                                    value="{% with employee.pto_set.all|first as pto %}{{ pto.pto_forecast|floatformat:2|default:"0.00" }}{% endwith %}"
-                                    oninput="updateRow(this, '{{ employee.employee_id }}')">
+                                <input type="number" name="percentage_{{ row.entry_id }}" step="0.01"
+                                    value="{{ row.percentage|floatformat:2 }}" 
+                                    oninput="updateRow(this, '{{ row.entry_id }}')">
                             </td>
-                    
-                            <!-- Percent (Loaded from DB) -->
-                            <td>
-                                <input type="number" name="percent_{{ employee.employee_id }}" step="0.01"
-                                    value="{% with employee.workhours_set.all|first as workhour %}{% if workhour and workhour.project_id %}{{ workhour.project_id.percentile|floatformat:2|default:"0.00" }}{% else %}0.00{% endif %}{% endwith %}"
-                                    oninput="updateRow(this, '{{ employee.employee_id }}')">
-                            </td>
-                    
-                            <!-- End of Month Approval -->
-                            <td>{% with employee.workhours_set.all|first as workhour %}{{ workhour.end_of_month_approval|yesno:"Approved,Not Approved,N/A" }}{% endwith %}</td>
-                    
-                            <!-- Calculated Values (Loaded from DB) -->
-                            <td id="hours_forecasted_{{ employee.employee_id }}">
-                                {% with employee.workhours_set.all|first as workhour %}
-                                    {{ workhour.estimated_hours|floatformat:2|default:"N/A" }}
-                                {% endwith %}
-                            </td>
-                            <td id="pto_actual_{{ employee.employee_id }}">
-                                {% with employee.pto_set.all|first as pto %}
-                                    {{ pto.actual_pto|floatformat:2|default:"N/A" }}
-                                {% endwith %}
-                            </td>
-                            <td id="actual_hours_{{ employee.employee_id }}">
-                                {% with employee.workhours_set.all|first as workhour %}
-                                    {{ workhour.actual_hours|floatformat:2|default:"N/A" }}
-                                {% endwith %}
-                            </td>
-                            <td id="percent_diff_{{ employee.employee_id }}">
-                                {% with employee.workhours_set.all|first as workhour %}
-                                    {% if workhour.percent_diff %}
-                                        {{ workhour.percent_diff|floatformat:2 }}%
-                                    {% else %}
-                                        N/A
-                                    {% endif %}
-                                {% endwith %}
-                            </td>
+                            <td>{{ row.eom_approval|yesno:"Approved,Not Approved,N/A" }}</td>
+                            <td id="hours_forecasted_{{ row.entry_id }}">{{ row.hours_forecasted|floatformat:2 }}</td>
+                            <td id="pto_actual_{{ row.entry_id }}">{{ row.pto_actual|floatformat:2 }}</td>
+                            <td id="actual_hours_{{ row.entry_id }}">{{ row.actual_hours|floatformat:2 }}</td>
+                            <td id="percent_diff_{{ row.entry_id }}">{{ row.percent_difference|floatformat:2 }}%</td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="13">No employee data found.</td>
+                            <td colspan="12">No data available for the selected month.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
-                    
                 </table>
             </div>
+        </form>
+    </div>
+
+    <div class="filter-container">
+        <form method="GET" action="{% url 'display_table' %}">
+            <label for="month">Select Month:</label>
+            <input type="month" id="month" name="month" value="{{ selected_month|date:'Y-m' }}">
+            <button type="submit">Filter</button>
         </form>
     </div>
 
@@ -185,10 +153,10 @@
 
     <script>
         // ✅ Function to update a row based on input changes
-        function updateRow(input, employeeId) {
+        function updateRow(input, entryId) {
             let form = document.getElementById("dataForm");
             let formData = new FormData(form);  // Send the whole form data, not just one input
-    
+        
             fetch("{% url 'calculate_data' %}", {
                 method: "POST",
                 body: formData,
@@ -205,21 +173,21 @@
             })
             .then(data => {
                 console.log("Response Data:", data);
-                if (data[employeeId]) {
-                    document.getElementById(`hours_forecasted_${employeeId}`).innerText = data[employeeId].hours_forecasted;
-                    document.getElementById(`pto_actual_${employeeId}`).innerText = data[employeeId].pto_actual;
-                    document.getElementById(`actual_hours_${employeeId}`).innerText = data[employeeId].actual_hours;
-                    document.getElementById(`percent_diff_${employeeId}`).innerText = data[employeeId].percent_diff + "%";
+                if (data[entryId]) {
+                    document.getElementById(`hours_forecasted_${entryId}`).innerText = data[entryId].hours_forecasted;
+                    document.getElementById(`pto_actual_${entryId}`).innerText = data[entryId].pto_actual;
+                    document.getElementById(`actual_hours_${entryId}`).innerText = data[entryId].actual_hours;
+                    document.getElementById(`percent_diff_${entryId}`).innerText = data[entryId].percent_diff + "%";
                 }
             })
             .catch(error => console.error("Error:", error));
         }
-    
-        // ✅ Auto-update calculations when input fields change
-        document.querySelectorAll('input[name^="pto_forecast_"], input[name^="percent_"]').forEach(input => {
+        
+        // Auto-update calculations when input fields change
+        document.querySelectorAll('input[name^="pto_forecast_"], input[name^="percentage_"]').forEach(input => {
             input.addEventListener("input", function() {
-                let employeeId = this.name.split("_").pop();
-                updateRow(this, employeeId);
+                let entryId = this.name.split("_").pop();
+                updateRow(this, entryId);
             });
         });
     </script>

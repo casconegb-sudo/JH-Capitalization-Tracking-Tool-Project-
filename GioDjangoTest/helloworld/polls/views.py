@@ -127,12 +127,12 @@ def calculate_data(request):
                 pto_entry.save()
 
             # Safely get WorkHours entry
-            workhours = WorkHours.objects.filter(employee_id=employee).first()
+            workhours = WorkHours.objects.filter(today_month=YearMonth).first()
             if not workhours:
                 print(f"⚠️ No WorkHours for {employee.jh_id}, skipping.")
                 continue
 
-            hours_worked = Decimal(str(workhours.hours_worked or 0))
+            hours_worked = Decimal(str(workhours.MonthHours or 0))
 
             # Perform calculations
             hours_forecasted = round(HoursForcast(hours_worked, percent, pto_forecast), 2)
@@ -244,32 +244,103 @@ def delete_employee(request, employee_id):
 @login_required
 @never_cache
 def display_table(request):
-    employees = Employee.objects.select_related('department', 'team', 'project').all()
-    ptos = PTO.objects.all()
-    work_hours = WorkHours.objects.all()
+    # Get the selected month from the request (default to the current month)
+    selected_month = request.GET.get('month', date.today().replace(day=1))
 
-    # Perform calculations
+    # Ensure the selected_month is a valid date
+    try:
+        selected_month = date.fromisoformat(selected_month)
+    except ValueError:
+        selected_month = date.today().replace(day=1)
+
+    # Query the DisplayValues table for the selected month
+    display_values = DisplayValues.objects.filter(year_month=selected_month)
+
+    # If no entries exist for the selected month, populate the table with default data
+    if not display_values.exists():
+        employees = Employee.objects.select_related('team', 'department').all()
+        for employee in employees:
+            DisplayValues.objects.create(
+                entry_id=str(uuid.uuid4()),  # Generate a unique ID
+                first_name=employee.first_name,
+                last_name=employee.last_name,
+                team_name=employee.team.team_name if employee.team else "No Team",
+                project_name="No Project",  # Replace with actual logic if needed
+                department_name=employee.department.name if employee.department else "No Department",
+                pto_forecast=0.0,  # Default value
+                percentage=0.7,  # Default value
+                eom_approval=False,  # Default value
+                hours_forecasted=0.0,  # Default value
+                pto_actual=0.0,  # Default value
+                actual_hours=0.0,  # Default value
+                percent_difference=0.0,  # Default value
+                year_month=selected_month
+            )
+
+        # Re-query the DisplayValues table after populating it
+        display_values = DisplayValues.objects.filter(year_month=selected_month)
+
+    # Prepare data for the template
     data = []
-    for employee in employees:
+    for entry in display_values:
         data.append({
-            'employee_id': employee.id,
-            'employee_last_name': employee.last_name,
-            'employee_first_name': employee.first_name,
-            'team': employee.team.name,
-            'department': employee.department.name,
-            'project': employee.project.name,
-            'pto_forecast': employee.pto_forecast,
-            'percent': employee.percent,
-            'eom_approval': employee.eom_approval,
+            'entry_id': entry.entry_id,
+            'employee_id': entry.JHID,
+            'first_name': entry.first_name,
+            'last_name': entry.last_name,
+            'team_name': entry.team_name,
+            'project_name': entry.project_name,
+            'department_name': entry.department_name,
+            'pto_forecast': entry.pto_forecast,
+            'percentage': entry.percentage,
+            'eom_approval': entry.eom_approval,
             #The Hours Forecasted needs to use last months' information, and I am as of now not sure how to do so. Keep this function in mind for later revision.
             'hours_forecasted': HoursForcast(employee.hours_worked, employee.percent, employee.pto_forecast),
             'pto_actual_days': PTOactual(employee.hours_worked),
             'hours_actual': ActualHours(employee.hours_worked, employee.percent),
             'percent_diff': PercentDifference(employee.hours_actual, employee.hours_forecasted),
+            'year_month': entry.year_month,
         })
 
-    context = {'data': data}
+    context = {
+        'data': data,
+        'selected_month': selected_month,
+    }
     return render(request, 'polls/display_table.html', context)
+
+
+#This is the function that creates new entries in the display table. It is called when the user clicks the "Add Entry" button on the display table page.
+@login_required
+@never_cache
+@require_POST
+def add_display_entry(request):
+    selected_month = request.POST.get('year_month', date.today().replace(day=1))
+
+    # Ensure the selected_month is a valid date
+    try:
+        selected_month = date.fromisoformat(selected_month)
+    except ValueError:
+        selected_month = date.today().replace(day=1)
+
+    # Create a new entry in the DisplayValues table
+    DisplayValues.objects.create(
+        entry_id=str(uuid.uuid4()),  # Generate a unique ID
+        first_name=request.POST.get('first_name', 'Unknown'),
+        last_name=request.POST.get('last_name', 'Unknown'),
+        team_name=request.POST.get('team_name', 'No Team'),
+        project_name=request.POST.get('project_name', 'No Project'),
+        department_name=request.POST.get('department_name', 'No Department'),
+        pto_forecast=request.POST.get('pto_forecast', 0.0),
+        percentage=request.POST.get('percentage', 0.7),
+        eom_approval=request.POST.get('eom_approval', False),
+        hours_forecasted=request.POST.get('hours_forecasted', 0.0),
+        pto_actual=request.POST.get('pto_actual', 0.0),
+        actual_hours=request.POST.get('actual_hours', 0.0),
+        percent_difference=request.POST.get('percent_difference', 0.0),
+        year_month=selected_month
+    )
+
+    return redirect('display_table')  # Redirect back to the display table
 
 
 @login_required
