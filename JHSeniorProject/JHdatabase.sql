@@ -33,6 +33,7 @@ CREATE TABLE Employee (
     Password VARCHAR(100) NOT NULL,
     DepartmentID CHAR(36),
     TeamID CHAR(36),
+    IsManager BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (DepartmentID) REFERENCES Department(DepartmentID) ON DELETE SET NULL
 );
 
@@ -62,8 +63,11 @@ CREATE TABLE Project (
     ProjectName VARCHAR(100) NOT NULL,
     AccountID CHAR(36),
     Percentile DECIMAL(5, 2) DEFAULT 0.00,
-    FOREIGN KEY (AccountID) REFERENCES Account(AccountID) ON DELETE SET NULL
+    ProjectManager CHAR(36),
+    FOREIGN KEY (AccountID) REFERENCES Account(AccountID) ON DELETE SET NULL,
+    FOREIGN KEY (ProjectManager) REFERENCES Employee(EmployeeID) ON DELETE SET NULL
 );
+
 
 -- 6. WorkHours Table (UPDATED)
 CREATE TABLE WorkHours (
@@ -93,6 +97,29 @@ CREATE TABLE PTO (
     ActualPTO DECIMAL(5, 2) CHECK (ActualPTO >= 0),
     FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) ON DELETE CASCADE
 );
+
+-- 8. MonthlyHistory Table (Frozen Historical Uploads)
+DROP TABLE IF EXISTS MonthlyHistory;
+
+CREATE TABLE MonthlyHistory (
+    HistoryID CHAR(36) PRIMARY KEY,
+    JHID CHAR(6) NOT NULL,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Team VARCHAR(100),
+    Department VARCHAR(100),
+    Project VARCHAR(100),
+    PTOForecast DECIMAL(6,2),
+    Percent DECIMAL(6,2),
+    EOMApproval VARCHAR(50),
+    HoursForecasted DECIMAL(6,2),
+    PTOActual DECIMAL(6,2),
+    ActualHours DECIMAL(6,2),
+    PercentDiff DECIMAL(6,2),
+    YearMonth DATE NOT NULL
+);
+
+
 
 -- Insert Dummy Data into Tables
 -- Insert random data into Department
@@ -150,16 +177,16 @@ INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES
 -- Insert random data into WorkHours
 INSERT INTO WorkHours (EntryID, EmployeeID, ProjectID, YearMonth, DaysWorked, HoursWorked, ActualHours, EstimatedHours, EndOfMonthApproval) VALUES 
     (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Alpha' LIMIT 1), '2025-04-01', 20, 160, 155.5, 160, TRUE),
+     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Alpha' LIMIT 1), '2024-10-01', 20, 160, 155.5, 160, TRUE),
      
     (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Beta' LIMIT 1), '2025-04-01', 22, 170, 165.2, 170, TRUE),
+     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Beta' LIMIT 1), '2024-10-01', 22, 170, 165.2, 170, TRUE),
      
     (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), 
-     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Gamma' LIMIT 1), '2025-04-01', 18, 144, 140, 150, FALSE);
+     (SELECT ProjectID FROM Project WHERE ProjectName = 'Project Gamma' LIMIT 1), '2024-10-01', 18, 144, 140, 150, FALSE);
 
 -- Insert random data into PTO
 INSERT INTO PTO (PTOID, EmployeeID, YearMonth, PTOForecast, ActualPTO) VALUES 
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), '2025-04-01', 5.5, 4),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), '2025-04-01', 6, 6),
-    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), '2025-04-01', 4.5, 4.8);
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100001' LIMIT 1), '2024-10-01', 5.5, 4),
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100002' LIMIT 1), '2024-10-01', 6, 6),
+    (UUID(), (SELECT EmployeeID FROM Employee WHERE JHID = '100003' LIMIT 1), '2024-10-01', 4.5, 4.8);

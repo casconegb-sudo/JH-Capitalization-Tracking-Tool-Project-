@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Team List</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/employee_list.css' %}">
+    <link rel="stylesheet" href="{% static 'css/employee_list1.css' %}">
 </head>
 <body>
     <!-- Top Navigation Bar -->
@@ -27,6 +27,7 @@
             <a href="{% url 'workhours_list' %}">Work Hours</a>
             <a href="{% url 'pto_list' %}">PTO</a>
             <a href="{% url 'account_list' %}">Accounts</a>
+            <a href="{% url 'history_page' %}">History</a>
         </div>
         <div class="welcome-message">Welcome, Admin</div>
         <div class="menu-icon" onclick="toggleSidebar()">&#9776;</div>
@@ -42,6 +43,7 @@
         <a href="{% url 'workhours_list' %}">Work Hours</a>
         <a href="{% url 'pto_list' %}">PTO</a>
         <a href="{% url 'account_list' %}">Accounts</a>
+        <a href="{% url 'history_page' %}">History</a>
     </div>
 
     <h1 class="page-title">Team List</h1>

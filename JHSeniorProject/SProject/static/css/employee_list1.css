@@ -18,6 +18,7 @@ html, body {
 /* Top Navigation Bar */
 .top-bar {
     width: 100%;
+    height: 60px;
     background-color: #1A2A57;
     padding: 10px 20px;
     display: flex;
@@ -29,6 +30,7 @@ html, body {
     left: 0;
     z-index: 1000;
 }
+
 
 .logo img {
     height: 40px;
@@ -53,11 +55,19 @@ html, body {
     background-color: #2A3757;
 }
 
+.welcome-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .welcome-message {
     color: #ffffff;
     font-size: 18px;
     font-weight: bold;
+    margin-right: 5px;
 }
+
 
 /* Menu Icon for Smaller Screens */
 .menu-icon {
@@ -196,4 +206,20 @@ button:hover {
     .menu-icon {
         display: block;
     }
+}
+
+.logout-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 5px 10px;  /* Reduced padding for a smaller size */
+    border-radius: 3px;  /* Slightly rounded corners */
+    font-size: 12px;     /* Smaller font size */
+    text-decoration: none;
+    transition: background-color 0.3s;
+    margin-left: 10px;   /* Spacing from Welcome message */
+}
+
+.logout-button:hover {
+    background-color: #0056b3;  /* Darker shade on hover */
 }

@@ -21,13 +21,15 @@ from django.core.exceptions import ValidationError # type: ignore
 from django.db import IntegrityError   # type: ignore
 from django.urls import reverse # type: ignore
 import pandas as pd # type: ignore
+from calendar import monthrange
+from django.views.decorators.csrf import csrf_protect
 from django.http import JsonResponse
 from polls.Math_Functions import CAPallocation, HoursForcast, PTOactual, ActualHours, PercentDifference
 import io
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
-from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
+from .models import Department, MonthlyHistory, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
 from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
 
@@ -38,14 +40,25 @@ def login_view(request):
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
             user = authenticate(request, username=username, password=password)
+
             if user is not None:
                 login(request, user)
-                return redirect('landing_page')  # Redirect to the landing page after login
+
+                # Check if this user is a team manager
+                try:
+                    employee = Employee.objects.get(email=user.username)
+                    is_manager = Team.objects.filter(team_manager=employee).exists()
+                    if is_manager:
+                        return redirect('manager_employee_list')  # Manager view
+                except Employee.DoesNotExist:
+                    pass  # If not an employee, fallback to normal
+
+                return redirect('landing_page')  # Admin view
             else:
                 messages.error(request, "Invalid username or password.")
     else:
         form = LoginForm()
-    
+
     return render(request, 'polls/login.html', {'form': form})
 
 @login_required
@@ -90,93 +103,134 @@ def landing_page(request):
     }
     return render(request, 'polls/landing_page.html', context)
 
+
+
+@login_required
+@never_cache
+def history_page(request):
+    # Get the current date and calculate the previous month
+    current_date = datetime.today()
+    first_day_of_previous_month = (current_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+    previous_month = first_day_of_previous_month.strftime('%Y-%m')  # Format as "YYYY-MM"
+
+    # Get the selected month from the GET request, default to previous month
+    selected_month = request.GET.get('month', previous_month)
+
+    # Get team and department filters
+    team_filter = request.GET.get('team', '').strip()  # Stripped to avoid issues with empty spaces
+    department_filter = request.GET.get('department', '').strip()
+
+    # Debugging: Print the filter values
+    print(f"Team Filter: {team_filter}, Department Filter: {department_filter}, Selected Month: {selected_month}")
+
+    # Get the list of teams and departments for the filter options
+    teams = Team.objects.all()
+    departments = Department.objects.all()
+
+    # Filter records by selected filters (team, department, and month)
+    records = MonthlyHistory.objects.all()
+
+    # Filter by selected month
+    if selected_month:
+        try:
+            parsed_date = datetime.strptime(selected_month, "%Y-%m").date().replace(day=1)
+            records = records.filter(year_month=parsed_date)
+        except ValueError:
+            parsed_date = None
+
+    # Apply team filter if not empty
+    if team_filter:
+        records = records.filter(team=team_filter)
+
+    # Apply department filter if not empty
+    if department_filter:
+        records = records.filter(department=department_filter)
+
+    context = {
+        'history_data': records,
+        'selected_month': selected_month,
+        'teams': teams,
+        'departments': departments,
+        'team_filter': team_filter,
+        'department_filter': department_filter,
+    }
+    return render(request, 'polls/history.html', context)
+
+
+
+
+
+
 @login_required
 @never_cache
 @require_POST
 def upload_monthly_csv(request):
     csv_file = request.FILES.get('csv_file')
     month_str = request.POST.get('month')
-    selected_month = datetime.strptime(month_str, "%Y-%m").date().replace(day=1)
+
+    # Parse month
+    try:
+        selected_month = datetime.strptime(month_str, "%Y-%m").date().replace(day=1)
+    except Exception as e:
+        messages.error(request, "Invalid month format.")
+        return redirect('history_page')
 
     if not csv_file.name.endswith('.csv'):
         messages.error(request, "Please upload a valid CSV file.")
-        return redirect('landing_page')
+        return redirect('history_page')
 
     decoded_file = csv_file.read().decode('utf-8').splitlines()
     reader = csv.DictReader(decoded_file)
 
-    inserted = 0
-    skipped = 0
+    inserted, skipped = 0, 0
 
     for row in reader:
-        print(f"📄 Processing row for JH ID: {row.get('jh_id')} and Project: {row.get('project')}")
+        jh_id = row.get('jh_id', '').strip()
 
-        jh_id = row.get('jh_id')
-        try:
-            employee = Employee.objects.get(jh_id=jh_id)
-        except Employee.DoesNotExist:
+        # Skip if this jh_id already exists for the selected month
+        if MonthlyHistory.objects.filter(jh_id=jh_id, year_month=selected_month).exists():
             skipped += 1
             continue
 
-        if WorkHours.objects.filter(employee_id=employee, year_month=selected_month).exists():
-            skipped += 1
-            continue
-
-        project_name = row.get('project', '').strip()
-        project = Project.objects.filter(project_name__iexact=project_name).first() if project_name else None
-        print(f"🧪 Linking project: '{project_name}' → found: {project}")
-
-        # Safely parse and sanitize all fields
         try:
-            hours_worked = Decimal(row.get('hours_worked', 0))
-            estimated_hours = Decimal(row.get('hours_forecasted', 0))
-            actual_hours = Decimal(row.get('actual_hours', 0))
-            pto_actual = Decimal(row.get('pto_actual', 0))
-            pto_forecast = Decimal(row.get('pto_forecast', 0))
+            MonthlyHistory.objects.create(
+                history_id=uuid.uuid4(),
+                jh_id=jh_id,
+                first_name=row.get('first_name', '').strip(),
+                last_name=row.get('last_name', '').strip(),
+                team=row.get('team', '').strip(),
+                project=row.get('project', '').strip(),
+                department=row.get('department', '').strip(),
+                pto_forecast=Decimal(row.get('pto_forecast', 0)),
+                percent=Decimal(row.get('percent', 0)),
+                eom_approval=row.get('eom_approval', '').strip(),
+                hours_forecasted=Decimal(row.get('hours_forecasted', 0)),
+                pto_actual=Decimal(row.get('pto_actual', 0)),
+                actual_hours=Decimal(row.get('actual_hours', 0)),
+                percent_diff=Decimal(row.get('percent_diff', 0)),
+                year_month=selected_month
+            )
+            inserted += 1
         except Exception as e:
-            print(f"⚠️ Decimal conversion error: {e}")
+            print(f"❌ Error processing row: {row} — {e}")
             skipped += 1
-            continue
-
-        # Guard against bad inputs
-        if estimated_hours < 1:
-            estimated_hours = Decimal(1)
-        if pto_actual < 0:
-            pto_actual = Decimal(0)
-
-        # Recalculate percent difference
-        percent_diff = ((actual_hours - estimated_hours) / estimated_hours) * 100
-
-        # Insert into WorkHours
-        WorkHours.objects.create(
-            entry_id=uuid.uuid4(),
-            employee_id=employee,
-            year_month=selected_month,
-            hours_worked=hours_worked,
-            estimated_hours=estimated_hours,
-            actual_hours=actual_hours,
-            percent_diff=percent_diff,
-            hours_forecasted=estimated_hours,
-            pto_actual_days=pto_actual,
-            end_of_month_approval=False,
-            project_id=project
-        )
-
-        # Insert or update into PTO
-        PTO.objects.update_or_create(
-            employee=employee,
-            year_month=selected_month,
-            defaults={
-                'pto_forecast': pto_forecast,
-                'actual_pto': pto_actual
-            }
-        )
-
-        inserted += 1
 
     messages.success(request, f"Upload complete. Inserted: {inserted}, Skipped: {skipped}.")
-    return redirect('landing_page')
+    return redirect(f'/polls/history/?month={selected_month.strftime("%Y-%m")}')
 
+
+@csrf_protect
+@login_required
+def delete_month(request):
+    if request.method == "POST":
+        month = request.POST.get("month")
+        try:
+            parsed_date = datetime.strptime(month, "%Y-%m").date().replace(day=1)
+            deleted_count, _ = MonthlyHistory.objects.filter(year_month=parsed_date).delete()
+            messages.success(request, f"Deleted {deleted_count} record(s) for {month}.")
+        except Exception as e:
+            messages.error(request, f"Error deleting records: {e}")
+    return redirect('history_page')
 
 @login_required
 @never_cache
@@ -806,3 +860,85 @@ def delete_account(request, account_id):
         account.delete()
         return redirect(reverse('account_list'))
     return render(request, 'polls/delete_account.html', {'account': account})
+
+@login_required
+@never_cache
+def manager_employee_list(request):
+    """Show only employees assigned to projects managed by the logged-in manager."""
+    
+    try:
+        # Match Django User to Employee by email
+        manager = Employee.objects.get(email=request.user.email)
+    except Employee.DoesNotExist:
+        return render(request, 'polls/manager_no_access.html', {
+            'error': 'No associated employee record found for this user.'
+        })
+
+    # Get teams the manager is responsible for
+    managed_teams = manager.managed_teams.all()  # Related name in Team model
+
+    # Get employees in those teams
+    employees = Employee.objects.filter(team__in=managed_teams).select_related('department', 'team')
+
+    return render(request, 'polls/manager_employee_list.html', {
+        'employees': employees
+    })
+
+@login_required
+@never_cache
+def manager_add_employee(request):
+    """ Add an employee (manager can only assign to their project). """
+    manager = request.user
+    projects = Project.objects.filter(project_manager=manager)
+
+    if request.method == 'POST':
+        form = EmployeeForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Employee added successfully.")
+            return redirect('manager_employee_list')
+    else:
+        form = EmployeeForm()
+
+    return render(request, 'polls/manager_add_employee.html', {'form': form})
+
+
+@login_required
+@never_cache
+def manager_edit_employee(request, employee_id):
+    employee = get_object_or_404(Employee, pk=employee_id)
+    manager = request.user
+
+    # Validate if this manager has permission
+    if not WorkHours.objects.filter(employee_id=employee, project_id__project_manager=manager).exists():
+        messages.error(request, "Access denied.")
+        return redirect('manager_employee_list')
+
+    if request.method == 'POST':
+        form = EmployeeForm(request.POST, instance=employee)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Employee updated successfully.")
+            return redirect('manager_employee_list')
+    else:
+        form = EmployeeForm(instance=employee)
+
+    return render(request, 'polls/manager_edit_employee.html', {'form': form})
+
+
+@login_required
+@never_cache
+def manager_delete_employee(request, employee_id):
+    employee = get_object_or_404(Employee, pk=employee_id)
+    manager = request.user
+
+    if not WorkHours.objects.filter(employee_id=employee, project_id__project_manager=manager).exists():
+        messages.error(request, "Access denied.")
+        return redirect('manager_employee_list')
+
+    if request.method == 'POST':
+        employee.delete()
+        messages.success(request, "Employee deleted.")
+        return redirect('manager_employee_list')
+
+    return render(request, 'polls/manager_confirm_delete.html', {'employee': employee})

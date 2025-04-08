@@ -47,6 +47,7 @@ class Employee(models.Model):
     team = models.ForeignKey(
         'Team', db_column='TeamID', null=True, on_delete=models.SET_NULL, related_name='employees'
     )
+    is_manager = models.BooleanField(default=False)
 
     class Meta:
         db_table = 'Employee'
@@ -95,6 +96,8 @@ class Project(models.Model):
     project_name = models.CharField(db_column='ProjectName', max_length=100)
     percentile = models.DecimalField(db_column='Percentile', max_digits=5, decimal_places=2, default=0)
     account = models.ForeignKey(Account, db_column='AccountID', null=True, on_delete=models.SET_NULL)
+    project_manager = models.ForeignKey('Employee', db_column='ProjectManager', null=True, blank=True, on_delete=models.SET_NULL, related_name='managed_projects')
+
 
     class Meta:
         db_table = 'Project'
@@ -137,3 +140,27 @@ class PTO(models.Model):
 
     class Meta:
         db_table = 'PTO'
+
+# models.py
+
+class MonthlyHistory(models.Model):
+    history_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, db_column='HistoryID')
+    jh_id = models.CharField(max_length=6, db_column='JHID')
+    first_name = models.CharField(max_length=50, db_column='FirstName')
+    last_name = models.CharField(max_length=50, db_column='LastName')
+    team = models.CharField(max_length=100, blank=True, null=True, db_column='Team')
+    department = models.CharField(max_length=100, blank=True, null=True, db_column='Department')
+    project = models.CharField(max_length=100, blank=True, null=True, db_column='Project')
+    pto_forecast = models.DecimalField(max_digits=6, decimal_places=2, db_column='PTOForecast')
+    percent = models.DecimalField(max_digits=6, decimal_places=2, db_column='Percent')
+    eom_approval = models.CharField(max_length=50, db_column='EOMApproval')
+    hours_forecasted = models.DecimalField(max_digits=6, decimal_places=2, db_column='HoursForecasted')
+    pto_actual = models.DecimalField(max_digits=6, decimal_places=2, db_column='PTOActual')
+    actual_hours = models.DecimalField(max_digits=6, decimal_places=2, db_column='ActualHours')
+    percent_diff = models.DecimalField(max_digits=6, decimal_places=2, db_column='PercentDiff')
+    year_month = models.DateField(db_column='YearMonth')
+
+    class Meta:
+        db_table = 'MonthlyHistory'
+
+

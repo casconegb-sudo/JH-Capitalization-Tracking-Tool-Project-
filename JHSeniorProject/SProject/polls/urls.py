@@ -6,7 +6,7 @@
 
 from django.urls import path # type: ignore
 from . import views
-from .views import export_all_tables_csv, landing_page, login_view, calculate_data, upload_monthly_csv
+from .views import export_all_tables_csv, landing_page, login_view, calculate_data, manager_add_employee, manager_delete_employee, manager_edit_employee, manager_employee_list, upload_monthly_csv, history_page, delete_month
 from django.contrib.auth.decorators import login_required
 
 urlpatterns = [
@@ -53,4 +53,14 @@ urlpatterns = [
     path('accounts/add/', login_required(views.add_account), name='add_account'),
     path('accounts/edit/<str:account_id>/', login_required(views.edit_account), name='edit_account'),
     path('accounts/delete/<str:account_id>/', login_required(views.delete_account), name='delete_account'),
+
+    path('history/', views.history_page, name='history_page'),
+    path('history/delete/', views.delete_month, name='delete_month'),
+
+
+
+    path('manager/employees/', manager_employee_list, name='manager_employee_list'),
+    path('manager/employees/add/', manager_add_employee, name='manager_add_employee'),
+    path('manager/employees/edit/<str:employee_id>/', manager_edit_employee, name='manager_edit_employee'),
+    path('manager/employees/delete/<str:employee_id>/', manager_delete_employee, name='manager_delete_employee'),
 ]

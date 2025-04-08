@@ -30,18 +30,12 @@
             <a href="{% url 'workhours_list' %}">Work Hours</a>
             <a href="{% url 'pto_list' %}">PTO</a>
             <a href="{% url 'account_list' %}">Accounts</a>
+            <a href="{% url 'history_page' %}">History</a>
         </div>
     
         <!-- Right-side action buttons (aligned) -->
         <div class="top-bar-actions">
             <a href="{% url 'export_all_tables_csv' %}" class="export-csv">Export CSV</a>
-        
-            <form method="POST" action="{% url 'upload_monthly_csv' %}" enctype="multipart/form-data" class="csv-upload-form">
-                {% csrf_token %}
-                <label for="csv-upload" class="upload-label">📂 Upload Month</label>
-                <input id="csv-upload" type="file" name="csv_file" accept=".csv" required onchange="this.form.submit()">
-                <input type="month" name="month" value="{{ selected_month }}" required hidden>
-            </form>
         
             <span class="welcome-message">Welcome, Admin</span>
             <a href="{% url 'login' %}" class="logout-button">Logout</a>
@@ -62,6 +56,7 @@
         <a href="{% url 'workhours_list' %}">Work Hours</a>
         <a href="{% url 'pto_list' %}">PTO</a>
         <a href="{% url 'account_list' %}">Accounts</a>
+        <a href="{% url 'history_page' %}">History</a>
     </div>
 
     <!-- Filter Section -->
@@ -86,10 +81,7 @@
                     </option>
                 {% endfor %}
             </select>
-
-            <label for="month">Select Month:</label>
-            <input type="month" id="month" name="month" value="{{ selected_month }}">
-
+            
             <button type="submit">Apply Filters</button>
             <a href="{% url 'landing_page' %}" class="reset-filter">Clear Filters</a>
         </form>
