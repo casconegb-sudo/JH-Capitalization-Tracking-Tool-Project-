@@ -12,6 +12,26 @@ import uuid
 # Create your models here.
 from django.db import models
 
+class DisplayValues(models.Model):
+    entry_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    jh_id = models.CharField(max_length=6)
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    team_name = models.CharField(max_length=100, null=True, blank=True)
+    project_name = models.CharField(max_length=100, null=True, blank=True)
+    department_name = models.CharField(max_length=100, null=True, blank=True)
+    pto_forecast = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    eom_approval = models.BooleanField(default=False)
+    hours_forecasted = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    pto_actual = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    actual_hours = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    percent_difference = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    year_month = models.DateField()
+
+class Meta:
+    db_table = 'DisplayValues'
+
 class Department(models.Model):
     department_id = models.CharField(db_column='DepartmentID', max_length=36, primary_key=True)
     name = models.CharField(db_column='Name', max_length=100)

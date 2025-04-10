@@ -29,8 +29,8 @@ import io
 from datetime import date, datetime, timedelta
 from django.db.models import Q
 from django.views.decorators.http import require_POST # type: ignore
-from .models import Department, MonthlyHistory, Team, Employee, Account, Project, WorkHours, PTO
-from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
+from .models import Department, MonthlyHistory, Team, Employee, Account, Project, WorkHours, DisplayValues
+from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, UploadCSVForm
 from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
 
 def login_view(request):
@@ -98,9 +98,8 @@ def landing_page(request):
 
     # Preload monthly data for the selected month
     for employee in employees:
-        employee.filtered_workhours = WorkHours.objects.filter(employee_id=employee, year_month=selected_date).first()
-        employee.filtered_pto = PTO.objects.filter(employee=employee, year_month=selected_date).first()
-
+        employee.filtered_workhours = WorkHours.objects.filter(year_month=selected_date).first()
+        employee.filtered_display_values = DisplayValues.objects.filter(jh_id=employee.jh_id, year_month=selected_date).first()
     context = {
         'employees': employees,
         'teams': Team.objects.all(),
