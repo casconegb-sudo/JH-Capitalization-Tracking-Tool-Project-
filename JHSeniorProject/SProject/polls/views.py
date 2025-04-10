@@ -89,6 +89,7 @@ def landing_page(request):
     except ValueError:
         selected_date = date.today().replace(day=1)
 
+    # Retrieve employees with optional filters
     employees = Employee.objects.select_related('team', 'department')
 
     if team_filter:
@@ -96,10 +97,22 @@ def landing_page(request):
     if department_filter:
         employees = employees.filter(department__department_id=department_filter)
 
-    # Preload monthly data for the selected month
+    # Retrieve WorkHours for the selected month
+    workhours = WorkHours.objects.filter(year_month=selected_date).first()
+    month_hours = workhours.MonthHours if workhours else 0
+    month_days = workhours.MonthDays if workhours else 0
+
+    # Preload DisplayValues for each employee for the selected month
     for employee in employees:
-        employee.filtered_workhours = WorkHours.objects.filter(year_month=selected_date).first()
-        employee.filtered_display_values = DisplayValues.objects.filter(jh_id=employee.jh_id, year_month=selected_date).first()
+        employee.filtered_workhours = {
+            'month_hours': month_hours,
+            'month_days': month_days,
+        }
+        employee.filtered_display_values = DisplayValues.objects.filter(
+            jh_id=employee.jh_id, year_month=selected_date
+        ).first()
+
+    # Prepare context for the template
     context = {
         'employees': employees,
         'teams': Team.objects.all(),
@@ -239,6 +252,7 @@ def delete_month(request):
             messages.error(request, f"Error deleting records: {e}")
     return redirect('history_page')
 
+
 @login_required
 @never_cache
 @require_POST
@@ -263,16 +277,25 @@ def calculate_data(request):
             if pto_forecast < 0:
                 pto_forecast = Decimal('0.00')
 
-            # Get or create PTO entry
-            pto_entry, _ = PTO.objects.get_or_create(
-                employee=employee,
+            # Get or create DisplayValues entry
+            display_entry, _ = DisplayValues.objects.get_or_create(
+                jh_id=employee.jh_id,
                 year_month=today_month,
-                defaults={'pto_forecast': pto_forecast}
+                defaults={
+                    'pto_forecast': pto_forecast,
+                    'percentage': percent,
+                    'eom_approval': False,
+                    'hours_forecasted': 0.0,
+                    'pto_actual': 0.0,
+                    'actual_hours': 0.0,
+                    'percent_difference': 0.0
+                }
             )
-            pto_entry.pto_forecast = pto_forecast
+            display_entry.pto_forecast = pto_forecast
+            display_entry.percentage = percent
 
             # Safely get WorkHours entry
-            workhours = WorkHours.objects.filter(today_month=YearMonth).first()
+            workhours = WorkHours.objects.filter(year_month=today_month).first()
             if not workhours:
                 print(f"⚠️ No WorkHours for {employee.jh_id}, skipping.")
                 continue
@@ -293,16 +316,12 @@ def calculate_data(request):
             # Cap percent_diff to avoid DB error
             percent_diff = min(max(percent_diff, Decimal('-99999.99')), Decimal('99999.99'))
 
-            # Update models
-            workhours.estimated_hours = hours_forecasted
-            workhours.actual_hours = actual_hours
-            workhours.hours_forecasted = hours_forecasted
-            workhours.pto_actual_days = pto_actual
-            workhours.percent_diff = percent_diff
-            workhours.save()
-
-            pto_entry.actual_pto = pto_actual
-            pto_entry.save()
+            # Update DisplayValues entry
+            display_entry.hours_forecasted = hours_forecasted
+            display_entry.actual_hours = actual_hours
+            display_entry.pto_actual = pto_actual
+            display_entry.percent_difference = percent_diff
+            display_entry.save()
 
             response_data[str(employee.employee_id)] = {
                 "hours_forecasted": float(hours_forecasted),
@@ -318,10 +337,6 @@ def calculate_data(request):
 
     print("📌 Final response data:", response_data)
     return JsonResponse(response_data)
-
-
-
-
 
 
 @login_required
@@ -650,8 +665,8 @@ def add_workhours(request):
 # Edit Work Hours
 @login_required
 @never_cache
-def edit_workhours(request, entry_id):
-    workhour = get_object_or_404(WorkHours, entry_id=entry_id)
+def edit_workhours(request, year_month):
+    workhour = get_object_or_404(WorkHours, year_month=year_month)
     if request.method == 'POST':
         form = WorkHoursForm(request.POST, instance=workhour)
         if form.is_valid():

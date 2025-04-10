@@ -129,7 +129,7 @@ class WorkHours(models.Model):
     entry_id = models.CharField(db_column='EntryID', max_length=36, primary_key=True, default=uuid.uuid4, editable=False)
     employee_id = models.ForeignKey('Employee', db_column='EmployeeID', on_delete=models.CASCADE)
     project_id = models.ForeignKey('Project', db_column='ProjectID', on_delete=models.CASCADE, null=True, blank=True)
-    year_month = models.DateField(db_column='YearMonth')
+    year_month = models.DateField(db_column='year_month')
     days_worked = models.IntegerField(db_column='DaysWorked')
     hours_worked = models.IntegerField(db_column='HoursWorked')
     actual_hours = models.DecimalField(db_column='ActualHours', max_digits=5, decimal_places=2, null=True, blank=True)
@@ -162,7 +162,7 @@ class MonthlyHistory(models.Model):
     pto_actual = models.DecimalField(max_digits=6, decimal_places=2, db_column='PTOActual')
     actual_hours = models.DecimalField(max_digits=6, decimal_places=2, db_column='ActualHours')
     percent_diff = models.DecimalField(max_digits=6, decimal_places=2, db_column='PercentDiff')
-    year_month = models.DateField(db_column='YearMonth')
+    year_month = models.DateField(db_column='year_month')
 
     class Meta:
         db_table = 'MonthlyHistory'

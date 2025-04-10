@@ -70,7 +70,7 @@ CREATE TABLE Project (
 
 -- 6. WorkHours Table (UPDATED)
 CREATE TABLE WorkHours (
-    YearMonth DATE NOT NULL PRIMARY KEY,
+    year_month DATE NOT NULL PRIMARY KEY,
     MonthHours INT CHECK (MonthHours >= 0),
     MonthDays INT AS (MonthHours / 8) STORED
 );
@@ -92,8 +92,8 @@ CREATE TABLE DisplayValues (
     PTOActual DECIMAL(5, 2) DEFAULT 0.00,
     ActualHours DECIMAL(5, 2) DEFAULT 0.00,
     PercentDifference DECIMAL(5, 2) DEFAULT 0.00,
-    YearMonth DATE NOT NULL,
-    FOREIGN KEY (YearMonth) REFERENCES WorkHours(YearMonth) ON DELETE CASCADE
+    year_month DATE NOT NULL,
+    FOREIGN KEY (year_month) REFERENCES WorkHours(year_month) ON DELETE CASCADE
 );
 
 -- 8. MonthlyHistory Table (Frozen Historical Uploads)
@@ -114,7 +114,7 @@ CREATE TABLE MonthlyHistory (
     PTOActual DECIMAL(6,2),
     ActualHours DECIMAL(6,2),
     PercentDiff DECIMAL(6,2),
-    YearMonth DATE NOT NULL
+    year_month DATE NOT NULL
 );
 
 
@@ -166,7 +166,7 @@ INSERT INTO Project (ProjectID, ProjectName, AccountID) VALUES
     (UUID(), 'Project Gamma', (SELECT AccountID FROM Account WHERE AccountName = 'Standard Client Account' LIMIT 1));
 
 -- Insert data into WorkHours
-INSERT INTO WorkHours (YearMonth, MonthHours) VALUES
+INSERT INTO WorkHours (year_month, MonthHours) VALUES
     ('2023-07-01', 168),
     ('2023-08-01', 184),
     ('2023-09-01', 168),

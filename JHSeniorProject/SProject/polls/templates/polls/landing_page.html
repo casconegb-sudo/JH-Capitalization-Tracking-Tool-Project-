@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Default Title{% endblock %}</title>
+    <title>{% block title %}Landing Page{% endblock %}</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     {% block extra_head %}{% endblock %}
@@ -16,7 +16,6 @@
                 <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
             </div>
         </a>
-    
         <div class="nav-links" id="nav-links">
             <a href="{% url 'employee_list' %}">Employees</a>
             <a href="{% url 'department_list' %}">Departments</a>
@@ -26,66 +25,11 @@
             <a href="{% url 'account_list' %}">Accounts</a>
             <a href="{% url 'history_page' %}">History</a>
         </div>
-    
         <div class="top-bar-actions">
             <a href="{% url 'export_all_tables_csv' %}" class="export-csv">Export CSV</a>
             <span class="welcome-message">Welcome, Admin</span>
-            <script>
-                let shouldLogOut = true;
-            
-                // Detect link clicks and back/forward navigation
-                window.addEventListener("beforeunload", function (e) {
-                    // If user is navigating away or refreshing, prevent logout
-                    shouldLogOut = false;
-                });
-            
-                // Detect pagehide (especially for mobile Safari)
-                window.addEventListener("pagehide", function () {
-                    shouldLogOut = false;
-                });
-            
-                // Listen for visibility changes
-                document.addEventListener("visibilitychange", function () {
-                    if (document.visibilityState === "hidden" && shouldLogOut) {
-                        navigator.sendBeacon("{% url 'logout_on_tab_close' %}");
-                    }
-                });
-            
-                // If user clicks a link, don’t log them out
-                document.querySelectorAll("a").forEach(link => {
-                    link.addEventListener("click", () => {
-                        shouldLogOut = false;
-                    });
-                });
-            
-                // If user submits a form (e.g. logout or save), don’t log out
-                document.querySelectorAll("form").forEach(form => {
-                    form.addEventListener("submit", () => {
-                        shouldLogOut = false;
-                    });
-                });
-
-                // If the user came back using the browser's back/forward buttons
-                if (performance.navigation.type === performance.navigation.TYPE_BACK_FORWARD) {
-                    location.reload(true);  // Force full reload
-                }
-            </script>            
             <a href="{% url 'login' %}" class="logout-button">Logout</a>
         </div>
-    
-        <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
-    </div>
-
-    <!-- Sidebar for Small Screens -->
-    <div id="sidebar" class="sidebar">
-        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
-        <a href="{% url 'employee_list' %}">Employees</a>
-        <a href="{% url 'department_list' %}">Departments</a>
-        <a href="{% url 'team_list' %}">Teams</a>
-        <a href="{% url 'project_list' %}">Projects</a>
-        <a href="{% url 'workhours_list' %}">Work Hours</a>
-        <a href="{% url 'account_list' %}">Accounts</a>
-        <a href="{% url 'history_page' %}">History</a>
     </div>
 
     <!-- Filter Section -->
@@ -118,97 +62,55 @@
 
     <!-- Main Content -->
     <div class="content">
-        <form method="POST" action="{% url 'calculate_data' %}" id="dataForm">
-            {% csrf_token %}
-            <input type="hidden" name="month" value="{{ selected_month }}">
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>First Name</th>
-                            <th>Last Name</th>
-                            <th>Team</th>
-                            <th>Project</th>
-                            <th>Department</th>
-                            <th>PTO Forecast</th>
-                            <th>Percentage</th>
-                            <th>EOM Approval</th>
-                            <th>Hours Forecasted</th>
-                            <th>PTO Actual</th>
-                            <th>Actual Hours</th>
-                            <th>Percent Difference</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in data %}
-                        <tr>
-                            <td>{{ employee.jh_id }}</td>
-                            <td>{{ employee.first_name }}</td>
-                            <td>{{ employee.last_name }}</td>
-                            <td>{{ employee.team.team_name|default:"No Team" }}</td>
-                            <td>
-                                {% with employee.filtered_workhours as workhour %}
-                                    {{ workhour.project_id.project_name|default:"No Project" }}
-                                {% endwith %}
-                            </td>
-                            <td>{{ employee.department.name|default:"No Department" }}</td>
-    
-                            <td>
-                                <input type="number" name="pto_forecast_{{ employee.employee_id }}" step="0.01" class="input-small"
-                                    value="{% with employee.filtered_pto as pto %}{{ pto.pto_forecast|floatformat:2|default:'0.00' }}{% endwith %}"
-                                    oninput="updateRow(this, '{{ employee.employee_id }}')">
-                            </td>
-    
-                            <td>
-                                <input type="number" name="percent_{{ employee.employee_id }}" step="0.01" class="input-small"
-                                    value="{% with employee.filtered_workhours as workhour %}{{ workhour.project_id.percentile|floatformat:2|default:'0.00' }}{% endwith %}"
-                                    oninput="updateRow(this, '{{ employee.employee_id }}')">
-                            </td>
-    
-                            <td>
-                                {% with employee.filtered_workhours as workhour %}
-                                    {{ workhour.end_of_month_approval|yesno:"Approved,Not Approved,N/A" }}
-                                {% endwith %}
-                            </td>
-    
-                            <td id="hours_forecasted_{{ employee.employee_id }}">
-                                {% with employee.filtered_workhours as workhour %}
-                                    {{ workhour.estimated_hours|floatformat:2|default:"N/A" }}
-                                {% endwith %}
-                            </td>
-                            <td id="pto_actual_{{ employee.employee_id }}">
-                                {% with employee.filtered_pto as pto %}
-                                    {{ pto.actual_pto|floatformat:2|default:"N/A" }}
-                                {% endwith %}
-                            </td>
-                            <td id="actual_hours_{{ employee.employee_id }}">
-                                {% with employee.filtered_workhours as workhour %}
-                                    {{ workhour.actual_hours|floatformat:2|default:"N/A" }}
-                                {% endwith %}
-                            </td>
-                            <td id="percent_diff_{{ employee.employee_id }}">
-                                {% with employee.filtered_workhours as workhour %}
-                                    {% if workhour.percent_diff %}
-                                        {{ workhour.percent_diff|floatformat:2 }}%
-                                    {% else %}
-                                        N/A
-                                    {% endif %}
-                                {% endwith %}
-                            </td>
-                            <td>{{ row.eom_approval|yesno:"Approved,Not Approved,N/A" }}</td>
-                            <td id="hours_forecasted_{{ row.entry_id }}">{{ row.hours_forecasted|floatformat:2 }}</td>
-                            <td id="pto_actual_{{ row.entry_id }}">{{ row.pto_actual|floatformat:2 }}</td>
-                            <td id="actual_hours_{{ row.entry_id }}">{{ row.actual_hours|floatformat:2 }}</td>
-                            <td id="percent_diff_{{ row.entry_id }}">{{ row.percent_difference|floatformat:2 }}%</td>
-                        </tr>
-                        {% empty %}
-                        <tr><td colspan="13">No employee data found.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </form>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Team</th>
+                        <th>Department</th>
+                        <th>Month Hours</th>
+                        <th>Month Days</th>
+                        <th>PTO Forecast</th>
+                        <th>Percentage</th>
+                        <th>Hours Forecasted</th>
+                        <th>PTO Actual</th>
+                        <th>Actual Hours</th>
+                        <th>Percent Difference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td>{{ employee.first_name }}</td>
+                        <td>{{ employee.last_name }}</td>
+                        <td>{{ employee.team.team_name|default:"No Team" }}</td>
+                        <td>{{ employee.department.name|default:"No Department" }}</td>
+                        <td>{{ employee.filtered_workhours.month_hours }}</td>
+                        <td>{{ employee.filtered_workhours.month_days }}</td>
+                        <td>{{ employee.filtered_display_values.pto_forecast|default:"N/A" }}</td>
+                        <td>{{ employee.filtered_display_values.percentage|default:"N/A" }}</td>
+                        <td>{{ employee.filtered_display_values.hours_forecasted|default:"N/A" }}</td>
+                        <td>{{ employee.filtered_display_values.pto_actual|default:"N/A" }}</td>
+                        <td>{{ employee.filtered_display_values.actual_hours|default:"N/A" }}</td>
+                        <td>
+                            {% if employee.filtered_display_values.percent_difference %}
+                                {{ employee.filtered_display_values.percent_difference|floatformat:2 }}%
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="12">No employee data found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
+</body>
+
 
     <div class="filter-container">
         <form method="GET" action="{% url 'display_table' %}">
