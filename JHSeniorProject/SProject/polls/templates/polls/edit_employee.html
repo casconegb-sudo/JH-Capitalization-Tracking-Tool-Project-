@@ -1,0 +1,106 @@
+<!-- Contains the UI for the edit employee page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Created: November 2024 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Employee</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/edit_employee.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+            <a href="{% url 'history_page' %}">History</a>
+        </div>
+        <div class="welcome-message">Welcome, Admin</div>
+        <div class="menu-icon" onclick="toggleSidebar()" aria-label="Toggle Sidebar">&#9776;</div>
+    </div>
+
+    <!-- Sidebar for Smaller Screens -->
+    <div class="sidebar" id="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()" aria-label="Close Sidebar">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+        <a href="{% url 'history_page' %}">History</a>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Edit Employee</h1>
+        
+        <!-- Display errors if there are any -->
+        {% if form.errors %}
+            <ul class="error-list">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_first_name">First Name:</label>
+                {{ form.first_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_last_name">Last Name:</label>
+                {{ form.last_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email:</label>
+                {{ form.email }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_department">Department:</label>
+                {{ form.department }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_team">Team:</label>
+                {{ form.team }}
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="save-button">Update Employee</button>
+                <a href="{% url 'employee_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("active");
+        }
+    </script>
+</body>
+</html>

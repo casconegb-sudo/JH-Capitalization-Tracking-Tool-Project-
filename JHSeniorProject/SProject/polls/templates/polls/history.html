@@ -1,0 +1,165 @@
+<!-- history.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly History</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+
+        <div class="nav-links" id="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+            <a href="{% url 'history_page' %}">History</a>
+        </div>
+
+        <div class="top-bar-actions">
+            <span class="welcome-message">Welcome, Admin</span>
+            <a href="{% url 'login' %}" class="logout-button">Logout</a>
+        </div>
+
+        <div class="menu-icon" onclick="toggleSidebar()">&#9776;</div>
+    </div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+        <a href="{% url 'history_page' %}">History</a>
+    </div>
+    
+<!-- Filter Bar -->
+<div class="filter-container">
+    <!-- Top Filter Row -->
+    <form method="GET" action="{% url 'history_page' %}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+        <!-- Team Filter -->
+        <label for="team">Filter by Team:</label>
+        <select name="team" id="team">
+            <option value="">All Teams</option>
+            {% for team in teams %}
+                <option value="{{ team.team_name }}" {% if team.team_name == team_filter %}selected{% endif %}>
+                    {{ team.team_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- Department Filter -->
+        <label for="department">Filter by Department:</label>
+        <select name="department" id="department">
+            <option value="">All Departments</option>
+            {% for department in departments %}
+                <option value="{{ department.name }}" {% if department.name == department_filter %}selected{% endif %}>
+                    {{ department.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- Month Filter -->
+        <label for="month">Select Month:</label>
+        <input type="month" id="month" name="month" value="{{ selected_month }}">
+
+        <!-- Filter Buttons -->
+        <button type="submit" class="apply-button">Apply Filters</button>
+        <a href="{% url 'history_page' %}" class="reset-filter">Clear Filters</a>
+    </form>
+
+    <!-- Upload + Delete Row -->
+    <div style="margin-top: 16px; display: flex; gap: 12px; align-items: center;">
+        <!-- Upload Form -->
+        <form method="POST" action="{% url 'upload_monthly_csv' %}" enctype="multipart/form-data" class="upload-form" id="upload-form">
+            {% csrf_token %}
+            <input id="csv-upload" type="file" name="csv_file" accept=".csv" required style="display: none;" onchange="document.getElementById('upload-form').submit();">
+            <input type="month" name="month" value="{{ selected_month }}" hidden>
+            <button type="button" class="upload-button" onclick="document.getElementById('csv-upload').click();">
+                📂 Upload Month
+            </button>
+        </form>
+
+        <!-- Delete Form -->
+        <form method="POST" action="{% url 'delete_month' %}" onsubmit="return confirm('Are you sure you want to delete this month\'s data?');">
+            {% csrf_token %}
+            <input type="hidden" name="month" value="{{ selected_month }}">
+            <button type="submit" class="delete-button">🗑️ Delete Month</button>
+        </form>
+    </div>
+</div>
+
+    
+    
+    
+    
+    
+    <!-- Table -->
+    <div class="content">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>JH ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Team</th>
+                        <th>Project</th>
+                        <th>Department</th>
+                        <th>PTO Forecast</th>
+                        <th>PTO Actual</th>
+                        <th>Hours Forecasted</th>
+                        <th>Actual Hours</th>
+                        <th>Percent</th>
+                        <th>Percent Diff</th>
+                        <th>EOM Approval</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in history_data %}
+                        <tr>
+                            <td>{{ row.jh_id }}</td>
+                            <td>{{ row.first_name }}</td>
+                            <td>{{ row.last_name }}</td>
+                            <td>{{ row.team }}</td>
+                            <td>{{ row.project }}</td>
+                            <td>{{ row.department }}</td>
+                            <td>{{ row.pto_forecast }}</td>
+                            <td>{{ row.pto_actual }}</td>
+                            <td>{{ row.hours_forecasted }}</td>
+                            <td>{{ row.actual_hours }}</td>
+                            <td>{{ row.percent }}</td>
+                            <td>{{ row.percent_diff }}%</td>
+                            <td>{{ row.eom_approval }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="14">No historical data available for this month.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
+</body>
+</html>
