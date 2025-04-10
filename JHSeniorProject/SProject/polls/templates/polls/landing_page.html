@@ -1,17 +1,12 @@
-<!-- Contains the UI for the landing page -->
-<!-- Created by: Giovanni Cascone -->
-<!-- Created: November 2024 -->
-<!-- Modified by: Giovanni Cascone-->
-<!-- Last Modified: February 2025 -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Table</title>
+    <title>{% block title %}Default Title{% endblock %}</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
     <!-- Top Navigation Bar -->
@@ -33,18 +28,54 @@
             <a href="{% url 'history_page' %}">History</a>
         </div>
     
-        <!-- Right-side action buttons (aligned) -->
         <div class="top-bar-actions">
             <a href="{% url 'export_all_tables_csv' %}" class="export-csv">Export CSV</a>
-        
             <span class="welcome-message">Welcome, Admin</span>
+            <script>
+                let shouldLogOut = true;
+            
+                // Detect link clicks and back/forward navigation
+                window.addEventListener("beforeunload", function (e) {
+                    // If user is navigating away or refreshing, prevent logout
+                    shouldLogOut = false;
+                });
+            
+                // Detect pagehide (especially for mobile Safari)
+                window.addEventListener("pagehide", function () {
+                    shouldLogOut = false;
+                });
+            
+                // Listen for visibility changes
+                document.addEventListener("visibilitychange", function () {
+                    if (document.visibilityState === "hidden" && shouldLogOut) {
+                        navigator.sendBeacon("{% url 'logout_on_tab_close' %}");
+                    }
+                });
+            
+                // If user clicks a link, don’t log them out
+                document.querySelectorAll("a").forEach(link => {
+                    link.addEventListener("click", () => {
+                        shouldLogOut = false;
+                    });
+                });
+            
+                // If user submits a form (e.g. logout or save), don’t log out
+                document.querySelectorAll("form").forEach(form => {
+                    form.addEventListener("submit", () => {
+                        shouldLogOut = false;
+                    });
+                });
+
+                // If the user came back using the browser's back/forward buttons
+                if (performance.navigation.type === performance.navigation.TYPE_BACK_FORWARD) {
+                    location.reload(true);  // Force full reload
+                }
+            </script>            
             <a href="{% url 'login' %}" class="logout-button">Logout</a>
         </div>
-        
     
         <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
     </div>
-    
 
     <!-- Sidebar for Small Screens -->
     <div id="sidebar" class="sidebar">

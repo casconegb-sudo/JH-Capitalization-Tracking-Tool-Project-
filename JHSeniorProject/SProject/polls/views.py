@@ -22,7 +22,7 @@ from django.db import IntegrityError   # type: ignore
 from django.urls import reverse # type: ignore
 import pandas as pd # type: ignore
 from calendar import monthrange
-from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.csrf import csrf_protect, csrf_exempt
 from django.http import JsonResponse
 from polls.Math_Functions import CAPallocation, HoursForcast, PTOactual, ActualHours, PercentDifference
 import io
@@ -67,6 +67,14 @@ def logout_view(request):
     logout(request)
     messages.success(request, "You have been logged out.")
     return redirect('login')
+
+@csrf_exempt
+def logout_on_tab_close(request):
+    if request.method == "POST":
+        logout(request)
+        request.session.flush()
+        return JsonResponse({'message': 'Logged out on tab close'})
+    return JsonResponse({'error': 'Invalid request method'}, status=405)
 
 @login_required
 @never_cache

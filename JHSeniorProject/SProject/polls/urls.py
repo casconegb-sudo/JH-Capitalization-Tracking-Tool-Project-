@@ -12,6 +12,7 @@ from django.contrib.auth.decorators import login_required
 urlpatterns = [
     path('', views.login_view, name='login'),
     path('logout/', login_required(views.logout_view), name='logout'),
+    path('logout-on-close/', views.logout_on_tab_close, name='logout_on_tab_close'),
     path('landing/', login_required(landing_page), name='landing_page'),
     path('calculate_data/', login_required(calculate_data), name='calculate_data'),
     path('upload_monthly_csv/', views.upload_monthly_csv, name='upload_monthly_csv'),
