@@ -145,22 +145,6 @@ class WorkHours(models.Model):
         db_table = 'WorkHours'
 
 
-class PTO(models.Model):
-    pto_id = models.CharField(
-        db_column='PTOID',
-        max_length=36,
-        primary_key=True,
-        default=uuid.uuid4,  # Automatically generate UUID
-        editable=False
-    )
-    employee = models.ForeignKey(Employee, db_column='EmployeeID', on_delete=models.CASCADE, default='')
-    year_month = models.DateField(db_column='YearMonth')
-    pto_forecast = models.DecimalField(db_column='PTOForecast', max_digits=5, decimal_places=2, null=True, blank=True)
-    actual_pto = models.DecimalField(db_column='ActualPTO', max_digits=5, decimal_places=2, null=True, blank=True)
-
-    class Meta:
-        db_table = 'PTO'
-
 # models.py
 
 class MonthlyHistory(models.Model):

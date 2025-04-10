@@ -48,10 +48,6 @@ urlpatterns = [
     path('workhours/edit/<uuid:entry_id>/', login_required(views.edit_workhours), name='edit_workhours'),
     path('workhours/delete/<uuid:entry_id>/', login_required(views.delete_workhours), name='delete_workhours'),
 
-    path('pto/', login_required(views.pto_list), name='pto_list'),
-    path('pto/add/', login_required(views.add_pto), name='add_pto'),
-    path('pto/edit/<str:pto_id>/', login_required(views.edit_pto), name='edit_pto'),
-    path('pto/delete/<str:pto_id>/', login_required(views.delete_pto), name='delete_pto'),
 
     path('accounts/', login_required(views.account_list), name='account_list'),
     path('accounts/add/', login_required(views.add_account), name='add_account'),
