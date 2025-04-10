@@ -17,6 +17,9 @@ urlpatterns = [
     path('calculate_data/', login_required(calculate_data), name='calculate_data'),
     path('upload_monthly_csv/', views.upload_monthly_csv, name='upload_monthly_csv'),
     path('search_employee/', login_required(views.search_employee), name='search_employee'),
+    
+    path('display_table/', login_required(views.display_table), name='display_table'),
+
 
     path('employees/', login_required(views.employee_list), name='employee_list'),
     path('add_employee/', login_required(views.add_employee), name='add_employee'),
