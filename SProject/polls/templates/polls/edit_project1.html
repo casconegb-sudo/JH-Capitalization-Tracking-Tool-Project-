@@ -1,0 +1,99 @@
+<!-- Contains the UI for the edit project page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Created: November 2024 -->
+<!-- Modified by: Ryan Medlin -->
+<!-- Last Modified: April 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Project</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/edit_project1.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+            <a href="{% url 'history_page' %}">History</a>
+        </div>
+        <div class="welcome-message">Welcome, Admin</div>
+        <div class="menu-icon" onclick="toggleSidebar()" aria-label="Toggle Sidebar">&#9776;</div>
+    </div>
+
+    <!-- Sidebar for Small Screens -->
+    <div id="sidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()" aria-label="Close Sidebar">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+        <a href="{% url 'history_page' %}">History</a>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Edit Project</h1>
+
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <div class="success-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-message">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div>
+                <label for="id_project_name">Project Name:</label>
+                {{ form.project_name }}
+            </div>
+
+            <div>
+                <label for="id_percentile">Percent:</label>
+                {{ form.percentile }}
+            </div>
+            
+            <div>
+                <label for="id_account">Account:</label>
+                {{ form.account }}
+            </div>
+            
+
+            <div class="button-group">
+                <button type="submit" class="save-button">Save Changes</button>
+                <a href="{% url 'project_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
+</body>
+</html>

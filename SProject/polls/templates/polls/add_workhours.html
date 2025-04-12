@@ -1,0 +1,105 @@
+<!-- Contains the UI for the add workhours page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Created: November 2024 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Work Hours</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/add_workhours1.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+            <a href="{% url 'history_page' %}">History</a>
+        </div>
+        <div class="welcome-message">Welcome, Admin</div>
+        <div class="menu-icon" onclick="toggleSidebar()">&#9776;</div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Add Work Hours</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="employee_id">Employee</label>
+                {{ form.employee_id }}
+            </div>
+            <div class="form-group">
+                <label for="project_id">Project</label>
+                {{ form.project_id }}
+            </div>
+            <div class="form-group">
+                <label for="team">Team</label>
+                {{ form.team }} <!-- Added team field -->
+            </div>
+            <div class="form-group">
+                <label for="year_month">Year Month</label>
+                {{ form.year_month }}
+            </div>
+            <div class="form-group">
+                <label for="days_worked">Days Worked</label>
+                {{ form.days_worked }}
+            </div>
+            <div class="form-group">
+                <label for="hours_worked">Hours Worked</label>
+                {{ form.hours_worked }}
+            </div>
+            <div class="form-group">
+                <label for="actual_hours">Actual Hours</label>
+                {{ form.actual_hours }}
+            </div>
+            <div class="form-group">
+                <label for="estimated_hours">Estimated Hours</label>
+                {{ form.estimated_hours }}
+            </div>
+            <div class="form-group">
+                <label for="end_of_month_approval">End of Month Approval</label>
+                {{ form.end_of_month_approval }}
+            </div>
+            <div class="button-group">
+                <button type="submit" class="save-button">Add Work Hours</button>
+                <a href="{% url 'workhours_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sidebar for smaller screens -->
+    <div id="sidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+        <a href="{% url 'history_page' %}">History</a>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("active");
+        }
+    </script>
+</body>
+</html>

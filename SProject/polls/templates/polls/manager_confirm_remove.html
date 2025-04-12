@@ -1,0 +1,47 @@
+<!-- Created by: Giovanni Cascone -->
+<!-- Updated: April 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Remove from Team</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/add_employee1.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'manager_employee_list' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="top-bar-actions">
+            <span class="welcome-message">Welcome, Manager</span>
+            <a href="{% url 'login' %}" class="logout-button">Logout</a>
+        </div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Remove {{ employee.first_name }} from a Team</h1>
+
+        <form method="post">
+            {% csrf_token %}
+            <label for="team_id">Select a team to remove from:</label>
+            <select name="team_id" id="team_id" required>
+                {% for team in teams %}
+                    <option value="{{ team.team_id }}">{{ team.team_name }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="button-group">
+                <button type="submit" class="save-button">Confirm Remove</button>
+                <a href="{% url 'manager_employee_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

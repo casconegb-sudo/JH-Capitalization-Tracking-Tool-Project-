@@ -1,0 +1,87 @@
+<!-- Created by: Giovanni Cascone -->
+<!-- Updated: April 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Employee to Your Team</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/edit_employee1.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="top-bar">
+        <a href="{% url 'manager_employee_list' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="top-bar-actions">
+            <span class="welcome-message">Welcome, Manager</span>
+            <a href="{% url 'login' %}" class="logout-button">Logout</a>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <h1>Add Employee to Your Team</h1>
+
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <div class="success-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- GET form for selecting the team -->
+        <form method="get" id="teamForm">
+            <div class="form-group">
+                <label for="team">Select Team:</label>
+                <select name="team_id" id="team" class="form-control" onchange="document.getElementById('teamForm').submit();">
+                    <option value="">-- Select a team --</option>
+                    {% for team in teams %}
+                        <option value="{{ team.team_id }}" {% if team.team_id|stringformat:"s" == selected_team_id %}selected{% endif %}>
+                            {{ team.team_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+
+        {% if selected_team_id %}
+        <!-- POST form for selecting the employee and submitting -->
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="team_id" value="{{ selected_team_id }}">
+
+            <div class="form-group">
+                <label for="employee">Select Employee:</label>
+                <select name="employee_id" id="employee" required class="form-control select2">
+                    {% for emp in employees %}
+                        <option value="{{ emp.employee_id }}">{{ emp.first_name }} {{ emp.last_name }} ({{ emp.email }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="save-button">Add</button>
+                <a href="{% url 'manager_employee_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.select2').select2({
+                width: '100%',
+                placeholder: "Select an employee"
+            });
+        });
+    </script>
+</body>
+</html>

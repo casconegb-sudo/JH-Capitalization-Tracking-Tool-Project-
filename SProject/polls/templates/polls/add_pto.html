@@ -1,0 +1,106 @@
+<!-- Contains the UI for the add PTO page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Created: November 2024 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add PTO</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/add_edit_pto1.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'employee_list' %}">Employees</a>
+            <a href="{% url 'department_list' %}">Departments</a>
+            <a href="{% url 'team_list' %}">Teams</a>
+            <a href="{% url 'project_list' %}">Projects</a>
+            <a href="{% url 'workhours_list' %}">Work Hours</a>
+            <a href="{% url 'pto_list' %}">PTO</a>
+            <a href="{% url 'account_list' %}">Accounts</a>
+            <a href="{% url 'history_page' %}">History</a>
+        </div>
+        <div class="welcome-message">Welcome, Admin</div>
+        <div class="menu-icon" onclick="toggleSidebar()">&#9776;</div>
+    </div>
+
+    <!-- Sidebar for Small Screens -->
+    <div id="sidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
+        <a href="{% url 'employee_list' %}">Employees</a>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <a href="{% url 'team_list' %}">Teams</a>
+        <a href="{% url 'project_list' %}">Projects</a>
+        <a href="{% url 'workhours_list' %}">Work Hours</a>
+        <a href="{% url 'pto_list' %}">PTO</a>
+        <a href="{% url 'account_list' %}">Accounts</a>
+        <a href="{% url 'history_page' %}">History</a>
+    </div>
+
+    <!-- Form Container -->
+<!-- Form Container -->
+<div class="form-container">
+    <h1>Add PTO</h1>
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Employee Dropdown Field -->
+        <div>
+            <label for="id_employee">Employee:</label>
+            {{ form.employee }}
+        </div>
+
+        <!-- Team Dropdown Field -->
+        <div>
+            <label for="id_team">Team:</label>
+            {{ form.team }}
+        </div>
+
+        <!-- Project Dropdown Field -->
+        <div>
+            <label for="id_project">Project:</label>
+            {{ form.project }}
+        </div>
+
+        <!-- Year-Month Field -->
+        <div>
+            <label for="id_year_month">Year-Month:</label>
+            {{ form.year_month }}
+        </div>
+
+        <!-- PTO Forecast Field -->
+        <div>
+            <label for="id_pto_forecast">PTO Forecast:</label>
+            {{ form.pto_forecast }}
+        </div>
+
+        <!-- Actual PTO Field -->
+        <div>
+            <label for="id_actual_pto">Actual PTO:</label>
+            {{ form.actual_pto }}
+        </div>
+
+        <!-- Button Group -->
+        <div class="button-group">
+            <button type="submit" class="save-button">Add PTO</button>
+            <a href="{% url 'pto_list' %}" class="cancel-link">Cancel</a>
+        </div>
+    </form>
+</div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
+</body>
+</html>

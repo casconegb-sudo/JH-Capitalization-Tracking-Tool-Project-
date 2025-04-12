@@ -1,0 +1,48 @@
+<!-- Contains the UI for the login page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Created: November 2024 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <img src="{% static 'images/jhlogo.jpg' %}" alt="jh logo">
+        </div>
+    </div>
+
+    <div class="login-container">
+        <h2>Log In</h2>
+
+        <!-- Display messages for login errors -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Login Form -->
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">ID:</label>
+                <input type="text" id="username" name="username" placeholder="Enter ID" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" placeholder="Enter Password" required>
+            </div>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+</body>
+</html>

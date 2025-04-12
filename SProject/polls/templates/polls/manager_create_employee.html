@@ -1,0 +1,75 @@
+<!-- Contains the UI for the add employee to team page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Updated: April 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Employee to Your Team</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/edit_employee1.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'manager_employee_list' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+        <div class="top-bar-actions">
+            <span class="welcome-message">Welcome, Manager</span>
+            <a href="{% url 'login' %}" class="logout-button">Logout</a>
+        </div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>{% if employee %}Edit Employee{% else %}Create Employee{% endif %}</h1>
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Display Form Errors -->
+            {% if form.errors %}
+                <ul class="error-list">
+                    {% for field, errors in form.errors.items %}
+                        <li><strong>{{ field|title }}:</strong> {{ errors|join:", " }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <label for="first_name">First Name:</label>
+            <input type="text" id="first_name" name="first_name" value="{{ employee.first_name|default_if_none:'' }}" required>
+
+            <label for="last_name">Last Name:</label>
+            <input type="text" id="last_name" name="last_name" value="{{ employee.last_name|default_if_none:'' }}" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="{{ employee.email|default_if_none:'' }}" required>
+
+            <label for="department">Department:</label>
+            <select id="department" name="department" required>
+                <option value="" disabled selected>Select a Department</option>
+                {% for department in departments %}
+                    <option value="{{ department.department_id }}" {% if employee and department.department_id == employee.department_id %}selected{% endif %}>
+                        {{ department.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="id_teams">Team(s):</label>
+            <div id="id_teams">
+                {{ form.teams }}
+            </div>
+            
+
+            <div class="button-group">
+                <button type="submit" class="save-button">{% if employee %}Update Employee{% else %}Create Employee{% endif %}</button>
+                <a href="{% url 'manager_employee_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

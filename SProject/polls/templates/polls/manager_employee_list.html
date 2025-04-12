@@ -1,0 +1,95 @@
+<!-- Created by: Giovanni Cascone -->
+<!-- Updated: April 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Employee List</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/employee_list.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'manager_employee_list' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+
+        <div class="top-bar-actions">
+            <span class="welcome-message">Welcome, Manager</span>
+            <a href="{% url 'login' %}" class="logout-button">Logout</a>
+        </div>
+    </div>
+
+    <h1 class="page-title">Employee List</h1>
+
+    <!-- Display messages if available -->
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <!-- Employee Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>JH ID</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Team</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                    <tr>
+                        <td>{{ employee.first_name }}</td>
+                        <td>{{ employee.last_name }}</td>
+                        <td>{{ employee.jh_id }}</td>
+                        <td>{{ employee.email }}</td>
+                        <td>{{ employee.department.name }}</td>
+                        <td>
+                            {% if employee.filtered_teams %}
+                                {% for team in employee.filtered_teams %}
+                                    {{ team.team_name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                No Team Assigned
+                            {% endif %}
+                        </td>
+                        <td class="actions">
+                            <form action="{% url 'manager_remove_from_team' employee.employee_id %}" method="get" style="display:inline;">
+                                <button type="submit">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">No employees found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Bottom Button Group -->
+    <div class="button-group">
+        <a href="{% url 'manager_add_to_team' %}">
+            <button type="button">Add Employee</button>
+        </a>
+        <a href="{% url 'manager_create_employee' %}">
+            <button type="button">Create Employee</button>
+        </a>
+    </div>
+</body>
+</html>
