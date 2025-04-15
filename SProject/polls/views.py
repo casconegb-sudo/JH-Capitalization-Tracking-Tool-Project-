@@ -52,7 +52,7 @@ def login_view(request):
                     employee = Employee.objects.get(email=user.email)  # ✅ use user.email instead of user.username
                     # Check if the employee manages any teams
                     if Team.objects.filter(team_manager=employee).exists():
-                        return redirect('manager_employee_list')
+                        return redirect('manager_landing_page')
                 except Employee.DoesNotExist:
                     pass  # fallback to normal if not found in Employee table
 
@@ -149,11 +149,6 @@ def landing_page(request):
 @never_cache
 @require_POST
 def create_workhours_entry(request):
-    from decimal import Decimal, InvalidOperation
-    import uuid
-    from datetime import date, datetime
-    from django.contrib import messages
-    from django.shortcuts import redirect
 
     # Extract form data
     employee_id = request.POST.get('employee_id')
@@ -774,19 +769,31 @@ def workhours_list(request):
     workhours = WorkHours.objects.all()
     return render(request, 'polls/workhours_list.html', {'workhours': workhours})
 
-# Add Work Hours
 @login_required
 @never_cache
 def add_workhours(request):
-    cache.clear()  # Clear the cache at the beginning of this view
+    cache.clear()
     if request.method == 'POST':
         form = WorkHoursForm(request.POST)
         if form.is_valid():
-            form.save()
-            return redirect('workhours_list')  # Redirect to work hours list after saving
+            workhour = form.save()
+
+            # Automatically create a PTO entry with 0 values
+            PTO.objects.create(
+                employee=workhour.employee_id,
+                project=workhour.project_id,
+                team=workhour.team,
+                year_month=workhour.year_month,
+                pto_forecast=0,
+                actual_pto=0
+            )
+
+            return redirect('workhours_list')
     else:
         form = WorkHoursForm()
+
     return render(request, 'polls/add_workhours.html', {'form': form})
+
 
 # Edit Work Hours
 @login_required
@@ -1101,6 +1108,77 @@ def delete_account(request, account_id):
         return redirect(reverse('account_list'))
     return render(request, 'polls/delete_account.html', {'account': account})
 
+
+@login_required
+@never_cache
+def manager_landing_page(request):
+    user_email = request.user.email
+    manager = Employee.objects.filter(email=user_email).first()
+
+    # Get only the teams managed by this manager
+    managed_teams = Team.objects.filter(team_manager=manager)
+    managed_team_ids = managed_teams.values_list('team_id', flat=True)
+
+    team_filter = request.GET.get('team', '')
+    department_filter = request.GET.get('department', '')
+    selected_month = request.GET.get('month', date.today().strftime('%Y-%m'))
+
+    try:
+        selected_date = datetime.strptime(selected_month, '%Y-%m').date().replace(day=1)
+    except ValueError:
+        selected_date = date.today().replace(day=1)
+
+    month_name = selected_date.strftime('%B %Y')
+    employees_qs = Employee.objects.select_related('department')
+
+    if department_filter:
+        employees_qs = employees_qs.filter(department__department_id=department_filter)
+
+    result_rows = []
+
+    for emp in employees_qs:
+        workhours_entries = WorkHours.objects.filter(employee_id=emp, year_month=selected_date)
+
+        for wh in workhours_entries:
+            if wh.team_id not in managed_team_ids:
+                continue  # 🔐 skip teams not managed by this user
+
+            if team_filter and str(wh.team.team_id) != team_filter:
+                continue
+
+            pto = PTO.objects.filter(
+                employee=emp,
+                project=wh.project_id,
+                team=wh.team,
+                year_month=selected_date
+            ).first()
+
+            result_rows.append({
+                'employee': emp,
+                'team_name': wh.team.team_name if wh.team else 'No Team',
+                'team': wh.team,
+                'workhours': wh,
+                'pto': pto,
+            })
+
+    context = {
+        'employees': result_rows,
+        'all_employees': Employee.objects.filter(teams__in=managed_teams).distinct(),
+        'teams': managed_teams,  # 👈 Scoped team dropdown
+        'projects': Project.objects.all(),
+        'departments': Department.objects.all(),
+        'team_filter': team_filter,
+        'department_filter': department_filter,
+        'selected_month': selected_month,
+        'month_name': month_name,
+    }
+
+
+    return render(request, 'polls/manager_landing_page.html', context)
+
+
+
+
 @login_required
 @never_cache
 def manager_employee_list(request):
@@ -1230,3 +1308,210 @@ def manager_remove_from_team(request, employee_id):
         'employee': employee,
         'teams': managed_teams
     })
+
+@login_required
+@never_cache
+def manager_workhours_list(request):
+    manager = Employee.objects.filter(email=request.user.email).first()
+    managed_teams = Team.objects.filter(team_manager=manager)
+    workhours = WorkHours.objects.filter(team__in=managed_teams)
+    return render(request, 'polls/manager_workhours_list.html', {'workhours': workhours})
+
+
+@login_required
+@never_cache
+def manager_add_workhours(request):
+    cache.clear()
+    manager = Employee.objects.filter(email=request.user.email).first()
+    managed_teams = Team.objects.filter(team_manager=manager)
+    managed_employees = Employee.objects.filter(teams__in=managed_teams).distinct()
+
+    if request.method == 'POST':
+        form = WorkHoursForm(request.POST)
+        if form.is_valid():
+            workhour = form.save(commit=False)
+            if workhour.team in managed_teams and workhour.employee_id in managed_employees:
+                workhour.save()
+
+                # Create the corresponding PTO entry with 0 values
+                PTO.objects.create(
+                    employee=workhour.employee_id,
+                    project=workhour.project_id,
+                    team=workhour.team,
+                    year_month=workhour.year_month,
+                    pto_forecast=0,
+                    actual_pto=0
+                )
+
+                return redirect('manager_workhours_list')
+            else:
+                messages.error(request, "You do not have permission to assign this employee or team.")
+    else:
+        form = WorkHoursForm()
+        form.fields['employee_id'].queryset = managed_employees
+        form.fields['team'].queryset = managed_teams
+
+    return render(request, 'polls/manager_add_workhours.html', {'form': form})
+
+
+
+@login_required
+@never_cache
+def manager_edit_workhours(request, entry_id):
+    manager = Employee.objects.filter(email=request.user.email).first()
+    managed_teams = Team.objects.filter(team_manager=manager)
+    managed_employees = Employee.objects.filter(teams__in=managed_teams).distinct()
+
+    workhour = get_object_or_404(WorkHours, entry_id=entry_id)
+    if workhour.team not in managed_teams:
+        messages.error(request, "You don't have permission to edit this entry.")
+        return redirect('manager_workhours_list')
+
+    if request.method == 'POST':
+        form = WorkHoursForm(request.POST, instance=workhour)
+        if form.is_valid():
+            edited = form.save(commit=False)
+            if edited.team in managed_teams and edited.employee_id in managed_employees:
+                edited.save()
+                return redirect('manager_workhours_list')
+            else:
+                messages.error(request, "Unauthorized update.")
+    else:
+        form = WorkHoursForm(instance=workhour)
+        form.fields['employee_id'].queryset = managed_employees
+        form.fields['team'].queryset = managed_teams
+
+    return render(request, 'polls/manager_edit_workhours.html', {'form': form, 'workhour': workhour})
+
+@login_required
+@never_cache
+def manager_delete_workhours(request, entry_id):
+    workhour = get_object_or_404(WorkHours, entry_id=entry_id)
+
+    if request.method == 'POST':
+        try:
+            matching_pto = PTO.objects.get(
+                employee=workhour.employee_id,
+                project=workhour.project_id,
+                team=workhour.team,
+                year_month=workhour.year_month
+            )
+            matching_pto.delete()
+        except PTO.DoesNotExist:
+            pass  # No matching PTO is acceptable
+
+        workhour.delete()
+        messages.success(request, "WorkHours and matching PTO record deleted.")
+        return redirect('manager_workhours_list')
+
+    return render(request, 'polls/manager_confirm_delete_workhours.html', {'workhour': workhour})
+
+
+
+@login_required
+@never_cache
+@require_POST
+def manager_create_workhours_entry(request):
+    user_email = request.user.email
+    manager = Employee.objects.filter(email=user_email).first()
+    managed_teams = Team.objects.filter(team_manager=manager)
+    managed_team_ids = set(managed_teams.values_list('team_id', flat=True))
+
+    # Extract form data
+    employee_id = request.POST.get('employee_id')
+    team_id = request.POST.get('team_id')
+    project_id = request.POST.get('project_id')
+    department_id = request.POST.get('department_id')
+    year_month = request.POST.get('month', date.today().strftime('%Y-%m'))
+
+    try:
+        pto_forecast = Decimal(request.POST.get('pto_forecast', '0').replace(',', '.'))
+        percent = Decimal(request.POST.get('percent', '0.7').replace(',', '.'))
+    except InvalidOperation:
+        messages.error(request, "Invalid number input.")
+        redirect_url = reverse("manager_landing_page") + f"?month={year_month}"
+        return redirect(redirect_url)
+
+    selected_date = datetime.strptime(year_month, "%Y-%m").date().replace(day=1)
+
+    try:
+        team = Team.objects.get(team_id=team_id)
+        if team.team_id not in managed_team_ids:
+            messages.error(request, "Unauthorized team selection.")
+            redirect_url = reverse("manager_landing_page") + f"?month={year_month}"
+            return redirect(redirect_url)
+
+        employee = Employee.objects.get(employee_id=employee_id)
+        if team not in employee.teams.all():
+            messages.error(request, "This employee is not assigned to your selected team.")
+            redirect_url = reverse("manager_landing_page") + f"?month={year_month}"
+            return redirect(redirect_url)
+
+        project = Project.objects.get(project_id=project_id)
+
+        # Calculated fields
+        pto_forecast = max(Decimal('0.00'), pto_forecast)
+        percent = max(Decimal('0.00'), percent)
+        hours_worked = Decimal('0.00')
+
+        hours_forecasted = round(HoursForcast(hours_worked, percent, pto_forecast), 2) if percent > 0 else Decimal('0.00')
+        actual_hours = round(ActualHours(percent), 2) if percent > 0 else Decimal('0.00')
+        pto_actual = min(round(PTOactual(hours_worked), 2), pto_forecast)
+        percent_diff = Decimal('0.00')
+
+        WorkHours.objects.create(
+            entry_id=uuid.uuid4(),
+            employee_id=employee,
+            project_id=project,
+            team=team,
+            year_month=selected_date,
+            days_worked=0,
+            hours_worked=0,
+            actual_hours=0,
+            estimated_hours=0,
+            end_of_month_approval=False,
+            hours_forecasted=0,
+            pto_actual_days=0,
+            percent_diff=0
+        )
+
+        PTO.objects.create(
+            pto_id=uuid.uuid4(),
+            employee=employee,
+            project=project,
+            team=team,
+            year_month=selected_date,
+            pto_forecast=pto_forecast,
+            actual_pto=0
+        )
+
+        messages.success(request, "New entry created successfully.")
+
+    except Exception as e:
+        print(f"❌ Error saving new entry: {e}")
+        messages.error(request, "Error creating entry.")
+
+    redirect_url = reverse("manager_landing_page") + f"?month={year_month}"
+    return redirect(redirect_url)
+
+@login_required
+@require_POST
+def manager_delete_workhours_entry(request, entry_id):
+    try:
+        work_entry = get_object_or_404(WorkHours, entry_id=entry_id)
+        # Delete the related PTO entry first if it exists
+        PTO.objects.filter(
+            employee=work_entry.employee_id,
+            project=work_entry.project_id,
+            team=work_entry.team,
+            year_month=work_entry.year_month
+        ).delete()
+        work_entry.delete()
+        messages.success(request, "Entry deleted successfully.")
+    except Exception as e:
+        print(f"❌ Error deleting entry: {e}")
+        messages.error(request, "Error deleting entry.")
+
+    # Redirect back to landing with current filters
+    month = request.GET.get('month', date.today().strftime('%Y-%m'))
+    return redirect(f'/polls/manager/landing/?month={month}')

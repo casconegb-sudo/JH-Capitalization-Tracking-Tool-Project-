@@ -1,0 +1,420 @@
+<!-- Contains the UI for the landing page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Created: November 2024 -->
+<!-- Modified by: Giovanni Cascone-->
+<!-- Last Modified: February 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Month Table</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/manager_landing.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'manager_landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+    
+        <div class="nav-links" id="nav-links">
+            <a href="{% url 'manager_employee_list' %}">Employees</a>
+            <a href="{% url 'manager_workhours_list' %}">Work Hours</a>
+
+        </div>
+    
+        <!-- Right-side action buttons (aligned) -->
+        <div class="top-bar-actions">
+            <span class="welcome-message">Welcome, Manager</span>
+            <script>
+                window.addEventListener('beforeunload', function (event) {
+                    // Use navigator.sendBeacon to send a logout request
+                    navigator.sendBeacon("{% url 'logout' %}");
+                });
+            </script>
+            <a href="{% url 'logout' %}" class="logout-button">Logout</a>
+        </div>
+        
+    
+        <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
+    </div>
+    
+
+
+    <!-- Filter Section -->
+    <div class="filter-container">
+        <form method="GET" action="{% url 'manager_landing_page' %}">
+            <label for="team">Filter by Team:</label>
+            <select name="team" id="team">
+                <option value="">All Teams</option>
+                {% for team in teams %}
+                    <option value="{{ team.team_id }}" {% if team.team_id == team_filter %}selected{% endif %}>
+                        {{ team.team_name }}
+                    </option>
+                {% endfor %}
+            </select>
+            
+            <button type="submit">Apply Filters</button>
+            <a href="{% url 'manager_landing_page' %}" class="reset-filter">Clear Filters</a>
+        </form>
+    </div>
+
+    <h2 class="month-title">{{ month_name }}</h2>
+
+    <!-- Main Content -->
+    <div class="content">
+        <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>JH ID</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Team</th>
+                            <th>Project</th>
+                            <th>Department</th>
+                            <th>PTO Forecast</th>
+                            <th>Percent</th>
+                            <th>EOM Approval</th>
+                            <th>Hours Forecasted</th>
+                            <th>PTO Actual</th>
+                            <th>Actual Hours</th>
+                            <th>Percent Diff</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in employees %}
+                        <tr>
+                            <td>{{ row.employee.jh_id }}</td>
+                            <td>{{ row.employee.first_name }}</td>
+                            <td>{{ row.employee.last_name }}</td>
+                    
+                            <td>
+                                {% if row.workhours and row.workhours.team %}
+                                    {{ row.workhours.team.team_name }}
+                                {% else %}
+                                    No Team
+                                {% endif %}
+                            </td>
+                    
+                            <td>
+                                {% if row.workhours and row.workhours.project_id %}
+                                    {{ row.workhours.project_id.project_name }}
+                                {% else %}
+                                    No Project
+                                {% endif %}
+                            </td>
+                    
+                            <td>{{ row.employee.department.name|default:"No Department" }}</td>
+                    
+                            <td>
+                                {% if row.workhours and row.workhours.entry_id %}
+                                    <input type="number"
+                                        name="pto_forecast_{{ row.workhours.entry_id }}"
+                                        id="pto_forecast_{{ row.workhours.entry_id }}"
+                                        step="0.01"
+                                        class="input-small"
+                                        value="{{ row.pto.pto_forecast|default:0.00|floatformat:2 }}">
+                                {% else %}
+                                    <input type="number"
+                                        name="pto_forecast_disabled"
+                                        step="0.01"
+                                        class="input-small"
+                                        value="0.00"
+                                        disabled>
+                                {% endif %}
+                            </td>
+                    
+                            <td>
+                                {% if row.workhours and row.workhours.entry_id %}
+                                    <input type="number"
+                                        name="percent_{{ row.workhours.entry_id }}"
+                                        id="percent_{{ row.workhours.entry_id }}"
+                                        step="0.01"
+                                        class="input-small"
+                                        value="{{ row.workhours.project_id.percentile|default:0.00|floatformat:2 }}">
+                                {% else %}
+                                    <input type="number"
+                                        name="percent_disabled"
+                                        step="0.01"
+                                        class="input-small"
+                                        value="0.00"
+                                        disabled>
+                                {% endif %}
+                            </td>
+                    
+                            <td>
+                                {% if row.workhours %}
+                                    {{ row.workhours.end_of_month_approval|yesno:"Approved,Not Approved,N/A" }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                    
+                            <td id="hours_forecasted_{{ row.workhours.entry_id|default:'NA' }}">
+                                {% if row.workhours %}
+                                    {{ row.workhours.estimated_hours|default:0.00|floatformat:2 }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                    
+                            <td id="pto_actual_{{ row.workhours.entry_id|default:'NA' }}">
+                                {% if row.pto %}
+                                    {{ row.pto.actual_pto|default:0.00|floatformat:2 }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                    
+                            <td id="actual_hours_{{ row.workhours.entry_id|default:'NA' }}">
+                                {% if row.workhours %}
+                                    {{ row.workhours.actual_hours|default:0.00|floatformat:2 }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                    
+                            <td id="percent_diff_{{ row.workhours.entry_id|default:'NA' }}">
+                                {% if row.workhours %}
+                                    {% if row.workhours.percent_diff %}
+                                        {{ row.workhours.percent_diff|floatformat:2 }}%
+                                    {% else %}
+                                        0.00%
+                                    {% endif %}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                    
+                            <!-- ✅ Delete Action -->
+                            <td>
+                                {% if row.workhours and row.workhours.entry_id %}
+                                    <form method="POST" action="{% url 'manager_delete_workhours_entry' row.workhours.entry_id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="delete-button" onclick="return confirm('Are you sure you want to delete this entry?');">Delete</button>
+                                    </form>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="14">No employee data found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    
+                    
+                    
+
+                        <!-- Add New Entry Button -->
+                        <tr>
+                            <td colspan="14">
+                                <div style="display: flex; justify-content: flex-end;">
+                                    <button type="button" onclick="toggleNewEntry()" class="save-button">Add New Entry</button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        
+
+                        <!-- Hidden New Entry Row -->
+                        <tr id="new-entry-row" style="display: none;">
+                            <td colspan="13">
+                                <form method="POST" action="{% url 'manager_create_workhours_entry' %}" class="new-entry-form">
+                                    {% csrf_token %}
+                                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                        
+                                        <!-- Team Dropdown (first) -->
+                                        <select name="team_id" id="new_team_select" required>
+                                            <option value="">Select Team</option>
+                                            {% for team in teams %}
+                                                <option value="{{ team.team_id }}">{{ team.team_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                        
+                                        <!-- Filtered Employee Dropdown -->
+                                        <select name="employee_id" id="new_employee_select" required>
+                                            <option value="">Select Employee</option>
+                                            {% for emp in all_employees %}
+                                                <option value="{{ emp.employee_id }}"
+                                                    data-teams="{% for team in emp.teams.all %}{{ team.team_id }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                                                    data-jh="{{ emp.jh_id }}"
+                                                    data-fn="{{ emp.first_name }}"
+                                                    data-ln="{{ emp.last_name }}"
+                                                    data-dept="{{ emp.department.department_id }}">
+                                                    {{ emp.first_name }} {{ emp.last_name }} ({{ emp.jh_id }})
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+
+                        
+                                        <!-- Autofill Display Fields -->
+                                        <input type="text" id="new_jh_id_display" placeholder="JH ID" readonly>
+                                        <input type="text" id="new_first_name_display" placeholder="First Name" readonly>
+                                        <input type="text" id="new_last_name_display" placeholder="Last Name" readonly>
+                        
+                                        <!-- Project -->
+                                        <select name="project_id" required>
+                                            <option value="">Select Project</option>
+                                            {% for project in projects %}
+                                                <option value="{{ project.project_id }}">{{ project.project_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                        
+                                        <!-- Department (readonly + hidden) -->
+                                        <select id="new_department_display" disabled>
+                                            {% for dept in departments %}
+                                                <option value="{{ dept.department_id }}">{{ dept.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <input type="hidden" name="department_id" id="new_department_hidden">
+                        
+                                        <!-- Forecast + Percent -->
+                                        <input type="number" name="pto_forecast" step="0.01" value="0.00" required placeholder="PTO Forecast">
+                                        <input type="number" name="percent" step="0.01" value="0.70" required placeholder="Percent">
+                        
+                                        <!-- Hidden fields -->
+                                        <input type="hidden" name="jh_id" id="new_jh_id">
+                                        <input type="hidden" name="month" value="{{ selected_month }}">
+                        
+                                        <!-- Submit Button -->
+                                        <button type="submit" class="save-button">Save Entry</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                        
+
+         
+                </table>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    
+        function toggleNewEntry() {
+            const row = document.getElementById("new-entry-row");
+            row.style.display = row.style.display === "none" ? "" : "none";
+        }
+    
+        function isValidUUID(uuid) {
+            return typeof uuid === "string" && uuid.length === 36 && uuid.includes("-");
+        }
+    
+        function updateRow(input, entryId) {
+            if (!isValidUUID(entryId)) {
+                console.warn("⛔ Skipped update: Invalid or missing entryId:", entryId);
+                return;
+            }
+    
+            try {
+                const ptoValue = document.getElementById(`pto_forecast_${entryId}`).value;
+                const percentValue = document.getElementById(`percent_${entryId}`).value;
+                const month = "{{ selected_month }}";
+    
+                const payload = new FormData();
+                payload.append('entry_id', entryId);
+                payload.append('pto_forecast', ptoValue);
+                payload.append('percent', percentValue);
+                payload.append('month', month);
+    
+                fetch("{% url 'calculate_data' %}", {
+                    method: "POST",
+                    body: payload,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data[entryId]) {
+                        document.getElementById(`hours_forecasted_${entryId}`).innerText = data[entryId].hours_forecasted;
+                        document.getElementById(`pto_actual_${entryId}`).innerText = data[entryId].pto_actual;
+                        document.getElementById(`actual_hours_${entryId}`).innerText = data[entryId].actual_hours;
+                        document.getElementById(`percent_diff_${entryId}`).innerText = data[entryId].percent_diff + "%";
+                        console.log("✅ Row updated for entry:", entryId);
+                    } else {
+                        console.warn("⚠️ No data returned for entry:", entryId);
+                    }
+                })
+                .catch(error => console.error("❌ Error updating row:", error));
+            } catch (error) {
+                console.error("❌ JS exception in updateRow():", error);
+            }
+        }
+    
+        document.addEventListener("DOMContentLoaded", function () {
+            // Auto-update existing editable rows
+            document.querySelectorAll('input[name^="pto_forecast_"], input[name^="percent_"]').forEach(input => {
+                input.addEventListener("input", function () {
+                    const entryId = this.name.split("_").pop();
+                    updateRow(this, entryId);
+                });
+            });
+    
+            // Filtering employee dropdown by team (ManyToMany support)
+            const teamSelect = document.getElementById("new_team_select");
+            const employeeSelect = document.getElementById("new_employee_select");
+            const originalEmpOptions = Array.from(employeeSelect.options);
+    
+            if (teamSelect && employeeSelect) {
+                teamSelect.addEventListener("change", function () {
+                    const selectedTeamId = this.value;
+                    employeeSelect.innerHTML = "";
+    
+                    const defaultOption = document.createElement("option");
+                    defaultOption.value = "";
+                    defaultOption.text = "Select Employee";
+                    employeeSelect.appendChild(defaultOption);
+    
+                    originalEmpOptions.forEach(option => {
+                        const teamList = (option.dataset.teams || "").split(",");
+                        if (teamList.includes(selectedTeamId)) {
+                            employeeSelect.appendChild(option);
+                        }
+                    });
+    
+                    // Reset autofill fields
+                    document.getElementById("new_jh_id_display").value = "";
+                    document.getElementById("new_first_name_display").value = "";
+                    document.getElementById("new_last_name_display").value = "";
+                    document.getElementById("new_jh_id").value = "";
+                    document.getElementById("new_department_hidden").value = "";
+                    document.getElementById("new_department_display").value = "";
+                });
+    
+                employeeSelect.addEventListener("change", function () {
+                    const selected = this.options[this.selectedIndex];
+                    const jh = selected.dataset.jh || '';
+                    const fn = selected.dataset.fn || '';
+                    const ln = selected.dataset.ln || '';
+                    const dept = selected.dataset.dept || '';
+    
+                    document.getElementById("new_jh_id_display").value = jh;
+                    document.getElementById("new_first_name_display").value = fn;
+                    document.getElementById("new_last_name_display").value = ln;
+                    document.getElementById("new_jh_id").value = jh;
+                    document.getElementById("new_department_hidden").value = dept;
+                    document.getElementById("new_department_display").value = dept;
+                });
+            }
+        });
+    </script>
+    
+    
+</body>
+</html>

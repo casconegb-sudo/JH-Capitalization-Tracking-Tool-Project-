@@ -6,7 +6,7 @@
 
 from django.urls import path # type: ignore
 from . import views
-from .views import export_all_tables_csv, landing_page, login_view, calculate_data, manager_add_to_team, manager_remove_from_team, manager_employee_list, upload_monthly_csv, history_page, delete_month, manager_create_employee, create_workhours_entry, delete_workhours_entry
+from .views import export_all_tables_csv, landing_page, login_view, calculate_data, manager_add_to_team, manager_remove_from_team, manager_employee_list, upload_monthly_csv, history_page, delete_month, manager_create_employee, create_workhours_entry, delete_workhours_entry, manager_landing_page, manager_add_workhours, manager_edit_workhours, manager_workhours_list, manager_create_workhours_entry, manager_delete_workhours, manager_delete_workhours_entry
 from django.contrib.auth.decorators import login_required
 
 urlpatterns = [
@@ -67,4 +67,15 @@ urlpatterns = [
     path('manager/employees/add_to_team/', manager_add_to_team, name='manager_add_to_team'),
     path('manager/employees/delete/<uuid:employee_id>/', views.manager_remove_from_team, name='manager_remove_from_team'),
     path('manager/employees/create_employee/', manager_create_employee, name='manager_create_employee'),
+    path('manager/landing/', login_required(manager_landing_page), name='manager_landing_page'),
+
+    path('manager/workhours/', login_required(views.manager_workhours_list), name='manager_workhours_list'),
+    path('manager/workhours/add/', login_required(views.manager_add_workhours), name='manager_add_workhours'),
+    path('manager/workhours/edit/<uuid:entry_id>/', login_required(views.manager_edit_workhours), name='manager_edit_workhours'),
+    path('manager/workhours/delete/<uuid:entry_id>/', login_required(views.manager_delete_workhours), name='manager_delete_workhours'),
+    path('manager/create_workhours_entry/', views.manager_create_workhours_entry, name='manager_create_workhours_entry'),
+    path('manager/landing/delete/<uuid:entry_id>/', views.manager_delete_workhours_entry, name='manager_delete_workhours_entry'),
+
+
+
 ]

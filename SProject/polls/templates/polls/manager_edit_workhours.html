@@ -1,0 +1,64 @@
+<!-- Contains the UI for the edit workhours page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Created: November 2024 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Work Hours</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/manager_edit_workhours.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'manager_landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+    
+        <div class="nav-links" id="nav-links">
+            <a href="{% url 'manager_employee_list' %}">Employees</a>
+            <a href="{% url 'manager_workhours_list' %}">Work Hours</a>
+
+        </div>
+    
+        <!-- Right-side action buttons (aligned) -->
+        <div class="top-bar-actions">
+            <span class="welcome-message">Welcome, Manager</span>
+        </div>
+        
+    
+        <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
+    </div>
+
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Edit Work Hours</h1>
+
+        <!-- Display any form or error messages -->
+        {% if error_message %}
+            <p class="error">{{ error_message }}</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="button-group">
+                <button type="submit" class="save-button">Save Changes</button>
+                <a href="{% url 'manager_workhours_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
+</body>
+</html>
