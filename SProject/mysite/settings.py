@@ -141,6 +141,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'login'  # Specify the login URL for the authentication system
 LOGIN_REDIRECT_URL = 'landing_page'  # Redirect to the landing page after login
 
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # Expire session when the browser is closed
+SESSION_COOKIE_AGE = 3600  # Session timeout in seconds (1 hour)
+SESSION_COOKIE_SECURE = True
 
 STATIC_URL = '/static/'  # URL for serving static files
 

@@ -30,6 +30,7 @@ import io
 import calendar
 from datetime import date, datetime, timedelta
 from django.db.models import Q
+from django.middleware.csrf import rotate_token # type: ignore
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, MonthlyHistory, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
@@ -63,12 +64,22 @@ def login_view(request):
 
     return render(request, 'polls/login.html', {'form': form})
 
+
 @login_required
 @never_cache
 def logout_view(request):
+    # Log out the user and clear the session
     logout(request)
+    request.session.flush()  # Ensure session is completely cleared
+    response = redirect('login')
+    response.delete_cookie('sessionid')  # Delete session cookie
+    response.delete_cookie('csrftoken')  # Delete CSRF token cookie
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':  # Handle AJAX logout
+        return JsonResponse({'message': 'Logged out successfully'}, status=200)
+
     messages.success(request, "You have been logged out.")
-    return redirect('login')
+    return response
 
 @login_required
 @never_cache

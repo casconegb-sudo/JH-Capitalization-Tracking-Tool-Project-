@@ -38,7 +38,13 @@
             <a href="{% url 'export_all_tables_csv' %}" class="export-csv">Export CSV</a>
         
             <span class="welcome-message">Welcome, Admin</span>
-            <a href="{% url 'login' %}" class="logout-button">Logout</a>
+            <script>
+                window.addEventListener('beforeunload', function (event) {
+                    // Use navigator.sendBeacon to send a logout request
+                    navigator.sendBeacon("{% url 'logout' %}");
+                });
+            </script>
+            <a href="{% url 'logout' %}" class="logout-button">Logout</a>
         </div>
         
     
