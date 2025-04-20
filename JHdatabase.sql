@@ -3,6 +3,8 @@
 -- Created: October 2024
 -- Modified by: Ryan Medlin
 -- Last Modified: January 2025
+-- Modified by: Giovanni Cascone
+-- Last Modified: April 2025
 -- This script creates the database schema for the JHdatabase and currently holds dummy information for testing purposes.
 
 -- Drop the database if it exists
@@ -25,8 +27,8 @@ CREATE TABLE Department (
 
 -- 2. Employee Table (with separate FirstName, LastName, and JH ID)
 CREATE TABLE Employee (
-    EmployeeID CHAR(36) PRIMARY KEY, -- Hidden UUID
-    JHID CHAR(6) UNIQUE NOT NULL, -- Visible 6-digit JH ID
+    EmployeeID CHAR(36) PRIMARY KEY,
+    JHID CHAR(6) UNIQUE NOT NULL,
     FirstName VARCHAR(50) NOT NULL,
     LastName VARCHAR(50) NOT NULL,
     Email VARCHAR(100) UNIQUE NOT NULL,
@@ -51,7 +53,7 @@ ALTER TABLE Team
 ADD TeamManager CHAR(36),
 ADD FOREIGN KEY (TeamManager) REFERENCES Employee(EmployeeID) ON DELETE SET NULL;
 
--- 9. TeamEmployees (Join table for ManyToMany between Team and Employee)
+-- 4. TeamEmployees (Join table for ManyToMany between Team and Employee)
 CREATE TABLE TeamEmployees (
     id INT AUTO_INCREMENT PRIMARY KEY,
     team_id CHAR(36) NOT NULL,
@@ -62,13 +64,13 @@ CREATE TABLE TeamEmployees (
 );
 
 
--- 4. Account Table
+-- 5. Account Table
 CREATE TABLE Account (
     AccountID CHAR(36) PRIMARY KEY,
     AccountName VARCHAR(100) NOT NULL
 );
 
--- 5. Project Table
+-- 6. Project Table
 CREATE TABLE Project (
     ProjectID CHAR(36) PRIMARY KEY,
     ProjectName VARCHAR(100) NOT NULL,
@@ -80,7 +82,7 @@ CREATE TABLE Project (
 );
 
 
--- 6. WorkHours Table (UPDATED)
+-- 7. WorkHours Table (UPDATED)
 CREATE TABLE WorkHours (
     EntryID CHAR(36) PRIMARY KEY,
     EmployeeID CHAR(36) NOT NULL,
@@ -100,7 +102,7 @@ CREATE TABLE WorkHours (
 );
 
 
--- 7. PTO (Paid Time Off) Table
+-- 8. PTO (Paid Time Off) Table
 CREATE TABLE PTO (
     PTOID CHAR(36) PRIMARY KEY,
     EmployeeID CHAR(36) NOT NULL,
@@ -116,7 +118,7 @@ CREATE TABLE PTO (
 );
 
 
--- 8. MonthlyHistory Table (Frozen Historical Uploads)
+-- 9. MonthlyHistory Table (Frozen Historical Uploads)
 DROP TABLE IF EXISTS MonthlyHistory;
 
 CREATE TABLE MonthlyHistory (

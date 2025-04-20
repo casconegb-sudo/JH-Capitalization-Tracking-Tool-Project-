@@ -3,6 +3,8 @@
 # Created: October 2024
 # Modified by: Ryan Medlin & Joshua Freeman
 # Last Modified: February 2025
+# Modified by: Giovanni Cascone
+# Last Modified: April 2025
 # This program stores the models for the Django application. The models are used to create the database tables for the application.
 
 from django.db import models
@@ -86,7 +88,7 @@ class Team(models.Model):
         'Employee',
         related_name='teams',  # Allows employee.teams.all()
         blank=True,
-        db_table='TeamEmployees'  # Custom join table name (optional)
+        db_table='TeamEmployees'  
     )
 
     class Meta:
@@ -193,7 +195,7 @@ class PTO(models.Model):
         db_table = 'PTO'
         unique_together = ('employee', 'project', 'team', 'year_month')
 
-# models.py
+
 
 class MonthlyHistory(models.Model):
     history_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, db_column='HistoryID')

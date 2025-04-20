@@ -3,6 +3,8 @@
 # Created: October 2024
 # Modified by: Giovanni Cascone, Ryan Medlin & Joshua Freeman
 # Last Modified: April 2025
+# Modified by: Giovanni Cascone
+# Last Modified: April 2025
 # This program stores the views for the Django application. The views are used to create the pages for the application.
 
 import csv
@@ -115,7 +117,7 @@ def landing_page(request):
         workhours_entries = WorkHours.objects.filter(employee_id=emp, year_month=selected_date)
 
         if not workhours_entries.exists():
-            continue  # ⛔️ skip if no entries
+            continue  # skip if no entries
 
         for wh in workhours_entries:
             if team_filter and (not wh.team or str(wh.team.team_id) != team_filter):
@@ -279,7 +281,7 @@ def history_page(request):
     try:
         parsed_date = datetime.strptime(selected_month, "%Y-%m").date().replace(day=1)
         records = records.filter(year_month=parsed_date)
-        month_name = parsed_date.strftime('%B %Y')  # e.g. "March 2025"
+        month_name = parsed_date.strftime('%B %Y') 
     except ValueError:
         parsed_date = None
         month_name = "Invalid Date"
@@ -293,7 +295,7 @@ def history_page(request):
     context = {
         'history_data': records,
         'selected_month': selected_month,
-        'month_name': month_name,  # ✅ Add to context
+        'month_name': month_name,  
         'teams': teams,
         'departments': departments,
         'team_filter': team_filter,
@@ -555,7 +557,7 @@ def add_employee(request):
     })
 
 
-# ✏️ Edit an existing employee
+# Edit an existing employee
 @login_required
 @never_cache
 def edit_employee(request, employee_id):
@@ -593,7 +595,7 @@ def edit_employee(request, employee_id):
 
 
 
-# 🗑️ Delete an employee
+# Delete an employee
 @login_required
 @never_cache
 def delete_employee(request, employee_id):
@@ -625,7 +627,6 @@ def display_table(request):
             'pto_forecast': employee.pto_forecast,
             'percent': employee.percent,
             'eom_approval': employee.eom_approval,
-            #The Hours Forecasted needs to use last months' information, and I am as of now not sure how to do so. Keep this function in mind for later revision.
             'hours_forecasted': HoursForcast(employee.hours_worked, employee.percent, employee.pto_forecast),
             'pto_actual_days': PTOactual(employee.hours_worked),
             'hours_actual': ActualHours(employee.hours_worked, employee.percent),
@@ -696,7 +697,7 @@ def delete_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
     team.delete()
     messages.success(request, 'Team deleted successfully!')
-    return redirect('team_list')  # Use the named URL here
+    return redirect('team_list') 
 
 @login_required
 @never_cache
@@ -708,7 +709,7 @@ def generate_unique_id():
 @login_required
 @never_cache
 def project_list(request):
-    # ❌ Removed 'team' from select_related
+    # Removed 'team' from select_related
     projects = Project.objects.select_related('account', 'project_manager')
     return render(request, 'polls/project_list.html', {'projects': projects})
 
@@ -905,7 +906,7 @@ def delete_department(request, department_id):
         department.delete()
         return redirect('department_list')  # Redirect to department list after deletion
 
-    return render(request, 'polls/confirm_delete.html', {'department': department})  # Optional: show a confirmation page
+    return render(request, 'polls/confirm_delete.html', {'department': department})  
 
 @login_required
 @never_cache
@@ -923,7 +924,7 @@ def export_all_tables_csv(request):
     ])
 
     # Loop through all employees and pull WorkHours/Team info from WorkHours table
-    employees = Employee.objects.select_related('department')  # Removed 'team'
+    employees = Employee.objects.select_related('department') 
 
     for employee in employees:
         workhours_entries = WorkHours.objects.filter(employee_id=employee)
@@ -1241,7 +1242,7 @@ def manager_add_to_team(request):
             messages.error(request, f"Something went wrong: {e}")
         return redirect('manager_employee_list')
 
-    # ⬇️ Only exclude employees already in the selected team
+    # Only exclude employees already in the selected team
     if selected_team_id:
         selected_team = Team.objects.filter(team_id=selected_team_id, team_manager=manager).first()
         if selected_team:
@@ -1250,7 +1251,7 @@ def manager_add_to_team(request):
         else:
             employees = Employee.objects.none()
     else:
-        employees = Employee.objects.none()  # ⬅️ Hide the list until team is selected
+        employees = Employee.objects.none() 
 
     return render(request, 'polls/manager_add_to_team.html', {
         'employees': employees,
@@ -1268,7 +1269,7 @@ def manager_create_employee(request):
         manager_employee = Employee.objects.get(email=request.user.email)
     except Employee.DoesNotExist:
         messages.error(request, "You are not associated with an employee record.")
-        return redirect('landing_page')  # or wherever you want to go
+        return redirect('landing_page') 
 
     managed_teams = Team.objects.filter(team_manager=manager_employee)
 
@@ -1300,7 +1301,7 @@ def manager_remove_from_team(request, employee_id):
         team_id = request.POST.get('team_id')
         team = get_object_or_404(Team, team_id=team_id, team_manager=manager)
 
-        # 🚨 Check for existing WorkHours with this employee/team combo
+        # Check for existing WorkHours with this employee/team combo
         has_workhours = WorkHours.objects.filter(employee_id=employee, team=team).exists()
         if has_workhours:
             messages.error(request, f"{employee.first_name} has WorkHours associated with {team.team_name}. Cannot remove from this team.")

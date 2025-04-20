@@ -3,6 +3,8 @@
 # Created: October 2024
 # Modified by: Ryan Medlin & Joshua Freeman
 # Last Modified: February 2025
+# Modified by: Giovanni Cascone
+# Last Modified: April 2025
 # This program stores the forms for the Django application. The forms are used to create the input fields for the application.
 
 from django import forms
@@ -155,7 +157,7 @@ class EmployeeForm(forms.ModelForm):
             self.fields['teams'].queryset = team_queryset
 
         if self.instance.pk:
-            self.fields['teams'].initial = self.instance.teams.all()  # Pre-select the employee's current teams
+            self.fields['teams'].initial = self.instance.teams.all()  
 
     def save(self, commit=True):
         instance = super().save(commit=False)
@@ -163,7 +165,7 @@ class EmployeeForm(forms.ModelForm):
             instance.save()
 
         if self.cleaned_data.get('teams'):
-            instance.teams.set(self.cleaned_data['teams'])  # Update the Many-to-Many relationship for teams in Employee table
+            instance.teams.set(self.cleaned_data['teams'])  
         return instance
 
 
@@ -186,9 +188,9 @@ class ProjectForm(forms.ModelForm):
         model = Project
         fields = ['project_name', 'percentile', 'account']
         widgets = {
-            'project_name': forms.TextInput(attrs={'class': 'form-select'}),  # make it consistent
+            'project_name': forms.TextInput(attrs={'class': 'form-select'}),  
             'percentile': forms.NumberInput(attrs={
-                'class': 'form-select',  # same class as dropdowns
+                'class': 'form-select',  
                 'step': '0.01',
                 'placeholder': 'Enter Percent',
             }),
@@ -222,7 +224,7 @@ class WorkHoursForm(forms.ModelForm):
         model = WorkHours
         fields = [
             'employee_id', 
-            'team',           # <- Newly added
+            'team',           
             'project_id', 
             'year_month', 
             'days_worked', 

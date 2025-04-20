@@ -3,6 +3,8 @@
 # Created on: October 2024
 # Modified by: Ryan Medlin & Joshua Freeman
 # Last Modified: February 2025
+# Modified by: Giovanni Cascone
+# Last Modified: April 2025
 
 from django.urls import path # type: ignore
 from . import views

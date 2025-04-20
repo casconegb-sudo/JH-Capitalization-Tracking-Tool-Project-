@@ -1,4 +1,7 @@
-# polls/templatetags/month_filters.py
+# Fuction that filter month for the history page
+# Created by: Giovanni Cascone
+# Created: April 2025
+
 from datetime import datetime
 from django import template
 
