@@ -45,24 +45,31 @@ def login_view(request):
             user = authenticate(request, username=username, password=password)
 
             if user is not None:
-                login(request, user)
+                if user.is_superuser or user.is_staff:
+                    login(request, user)
+                    return redirect('landing_page')  # Admin view
 
-                # Match Django user to Employee by email
                 try:
-                    employee = Employee.objects.get(email=user.email)  # ✅ use user.email instead of user.username
-                    # Check if the employee manages any teams
-                    if Team.objects.filter(team_manager=employee).exists():
-                        return redirect('manager_landing_page')
-                except Employee.DoesNotExist:
-                    pass  # fallback to normal if not found in Employee table
+                    employee = Employee.objects.get(email=user.email)
+                    is_manager = Team.objects.filter(team_manager=employee).exists()
 
-                return redirect('landing_page')  # Default: admin view or normal user
+                    if is_manager:
+                        login(request, user)
+                        return redirect('manager_landing_page')
+                    else:
+                        messages.error(request, "Access denied. You are no longer authorized.")
+                        return redirect('login')
+                except Employee.DoesNotExist:
+                    messages.error(request, "Access denied. No employee record found.")
+                    return redirect('login')
             else:
                 messages.error(request, "Invalid username or password.")
     else:
         form = LoginForm()
 
     return render(request, 'polls/login.html', {'form': form})
+
+
 
 
 @login_required
