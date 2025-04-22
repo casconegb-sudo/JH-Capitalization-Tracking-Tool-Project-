@@ -32,7 +32,7 @@ import io
 import calendar
 from datetime import date, datetime, timedelta
 from django.db.models import Q
-from django.middleware.csrf import rotate_token # type: ignore
+from django.middleware.csrf import rotate_token, get_token # type: ignore
 from django.views.decorators.http import require_POST # type: ignore
 from .models import Department, MonthlyHistory, Team, Employee, Account, Project, WorkHours, PTO
 from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
@@ -71,7 +71,8 @@ def login_view(request):
 
     return render(request, 'polls/login.html', {'form': form})
 
-
+def refresh_csrf_token(request):
+    return JsonResponse({'csrfToken': get_token(request)})
 
 
 @login_required

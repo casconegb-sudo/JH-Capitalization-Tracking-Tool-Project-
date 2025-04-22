@@ -19,13 +19,10 @@
     </div>
 
     <script>
-        // Detect if the page is loaded from the browser's cache
-        window.addEventListener('pageshow', function (event) {
-            if (event.persisted) {
-                // Force a reload if the page is loaded from the cache
-                window.location.reload();
-            }
-        });
+        // Automatically reload the login page after 5 minutes (300,000 milliseconds)
+        setTimeout(function () {
+            window.location.reload();
+        }, 300000);
     </script>
     
     <div class="login-container">

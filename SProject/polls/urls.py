@@ -13,6 +13,7 @@ from django.contrib.auth.decorators import login_required
 
 urlpatterns = [
     path('', views.login_view, name='login'),
+    path('refresh-csrf/', views.refresh_csrf_token, name='refresh_csrf'),
     path('logout/', login_required(views.logout_view), name='logout'),
     
     path('landing/', login_required(landing_page), name='landing_page'),

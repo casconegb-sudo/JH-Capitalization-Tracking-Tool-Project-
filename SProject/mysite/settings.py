@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
+import time
+from django.contrib.auth import logout
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -142,7 +144,24 @@ LOGIN_URL = 'login'  # Specify the login URL for the authentication system
 LOGIN_REDIRECT_URL = 'landing_page'  # Redirect to the landing page after login
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # Expire session when the browser is closed
-SESSION_COOKIE_AGE = 3600  # Session timeout in seconds (1 hour)
+SESSION_SAVE_EVERY_REQUEST = False  # Only save the session if it is modified
+SESSION_IDLE_TIMEOUT = 3600  # Custom timeout for inactive users (1 hour)
+
+# Middleware to handle session timeout for inactive users
+class SessionIdleTimeoutMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.user.is_authenticated:
+            last_activity = request.session.get('last_activity')
+            current_time = int(time.time())
+            if last_activity and current_time - last_activity > SESSION_IDLE_TIMEOUT:
+                logout(request)
+            request.session['last_activity'] = current_time
+        return self.get_response(request)
+
+MIDDLEWARE.append('mysite.settings.SessionIdleTimeoutMiddleware')
 SESSION_COOKIE_SECURE = True
 
 STATIC_URL = '/static/'  # URL for serving static files
