@@ -29,7 +29,8 @@
         <div class="top-bar-actions">
             <span class="welcome-message">Welcome, Manager</span>
             <script>
-                window.addEventListener('beforeunload', function () {
+                window.addEventListener('beforeunload', function (event) {
+                    // Use navigator.sendBeacon to send a logout request
                     navigator.sendBeacon("{% url 'logout' %}");
                 });
             </script>

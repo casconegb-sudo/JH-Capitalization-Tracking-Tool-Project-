@@ -34,7 +34,13 @@
         </div>
         <div class="top-bar-actions">
             <span class="welcome-message">Welcome, Admin</span>
-            <a href="{% url 'login' %}" class="logout-button">Logout</a>
+            <script>
+                window.addEventListener('beforeunload', function (event) {
+                    // Use navigator.sendBeacon to send a logout request
+                    navigator.sendBeacon("{% url 'logout' %}");
+                });
+            </script>
+            <a href="{% url 'logout' %}" class="logout-button">Logout</a>
         </div>
         <div class="menu-icon" onclick="toggleSidebar()">&#9776;</div>
     </div>
