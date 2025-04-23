@@ -52,25 +52,30 @@
     <div class="form-container">
         <h1>{% if employee %}Edit Employee{% else %}Add Employee{% endif %}</h1>
         <form method="post">
-            {% csrf_token %}
-
-            <!-- Display Form Errors -->
-            {% if form.errors %}
-                <ul class="error-list">
-                    {% for field, errors in form.errors.items %}
-                        <li><strong>{{ field|title }}:</strong> {{ errors|join:", " }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-
-            <label for="first_name">First Name:</label>
-            <input type="text" id="first_name" name="first_name" value="{{ employee.first_name|default_if_none:'' }}" required>
-
-            <label for="last_name">Last Name:</label>
-            <input type="text" id="last_name" name="last_name" value="{{ employee.last_name|default_if_none:'' }}" required>
-
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" value="{{ employee.email|default_if_none:'' }}" required>
+            <form method="post">
+                {% csrf_token %}
+            
+                <!-- Display Form Errors -->
+                {% if form.errors %}
+                    <ul class="error-list">
+                        {% for field, errors in form.errors.items %}
+                            <li><strong>{{ field|title }}:</strong> {{ errors|join:", " }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            
+                <label for="jh_id">JH ID:</label>
+                <input type="text" id="jh_id" name="jh_id" maxlength="6" value="{{ employee.jh_id|default_if_none:'' }}" required>
+            
+                <label for="first_name">First Name:</label>
+                <input type="text" id="first_name" name="first_name" value="{{ employee.first_name|default_if_none:'' }}" required>
+            
+                <label for="last_name">Last Name:</label>
+                <input type="text" id="last_name" name="last_name" value="{{ employee.last_name|default_if_none:'' }}" required>
+            
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" value="{{ employee.email|default_if_none:'' }}" required>
+            
 
             <label for="department">Department:</label>
             <select id="department" name="department" required>

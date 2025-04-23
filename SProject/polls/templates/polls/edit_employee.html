@@ -65,38 +65,42 @@
 
         <form method="post">
             {% csrf_token %}
-
+        
+            <div class="form-group">
+                <label for="id_jh_id">JH ID:</label>
+                {{ form.jh_id }}
+            </div>
+        
             <div class="form-group">
                 <label for="id_first_name">First Name:</label>
                 {{ form.first_name }}
             </div>
-
+        
             <div class="form-group">
                 <label for="id_last_name">Last Name:</label>
                 {{ form.last_name }}
             </div>
-
+        
             <div class="form-group">
                 <label for="id_email">Email:</label>
                 {{ form.email }}
             </div>
-
+        
             <div class="form-group">
                 <label for="id_department">Department:</label>
                 {{ form.department }}
             </div>
-
-            <!-- Team Field Update -->
+        
             <div class="form-group">
                 <label for="id_teams">Teams:</label>
-                {{ form.teams }} <!-- Display the multiple teams associated with the employee -->
+                {{ form.teams }}
             </div>
-
+        
             <div class="button-group">
                 <button type="submit" class="save-button">Update Employee</button>
                 <a href="{% url 'employee_list' %}" class="cancel-link">Cancel</a>
             </div>
-        </form>
+        </form>        
     </div>
 
     <script>

@@ -34,10 +34,9 @@ class Employee(models.Model):
     )
     jh_id = models.CharField(
         db_column='JHID',
-        max_length=6,
+        max_length=8,
         unique=True,
-        editable=False,
-        default=''
+        editable=True 
     )
     first_name = models.CharField(db_column='FirstName', max_length=50, default='')
     last_name = models.CharField(db_column='LastName', max_length=50, default='')
@@ -54,17 +53,6 @@ class Employee(models.Model):
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
 
-    def save(self, *args, **kwargs):
-        if not self.jh_id:
-            self.jh_id = self.generate_unique_jh_id()
-        super().save(*args, **kwargs)
-
-    @staticmethod
-    def generate_unique_jh_id():
-        while True:
-            jh_id = str(random.randint(100000, 999999))
-            if not Employee.objects.filter(jh_id=jh_id).exists():
-                return jh_id
 
 
 # Define the Team model after Employee

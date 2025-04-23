@@ -147,7 +147,7 @@ class EmployeeForm(forms.ModelForm):
 
     class Meta:
         model = Employee
-        fields = ['first_name', 'last_name', 'email', 'department', 'teams']
+        fields = ['jh_id', 'first_name', 'last_name', 'email', 'department', 'teams']  # ✅ Added jh_id
 
     def __init__(self, *args, **kwargs):
         team_queryset = kwargs.pop('team_queryset', None)
@@ -157,16 +157,16 @@ class EmployeeForm(forms.ModelForm):
             self.fields['teams'].queryset = team_queryset
 
         if self.instance.pk:
-            self.fields['teams'].initial = self.instance.teams.all()  
+            self.fields['teams'].initial = self.instance.teams.all()
 
     def save(self, commit=True):
         instance = super().save(commit=False)
         if commit:
             instance.save()
-
         if self.cleaned_data.get('teams'):
-            instance.teams.set(self.cleaned_data['teams'])  
+            instance.teams.set(self.cleaned_data['teams'])
         return instance
+
 
 
 
