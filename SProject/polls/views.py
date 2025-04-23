@@ -946,7 +946,7 @@ def export_all_tables_csv(request):
                 wh.project_id.project_name if wh.project_id else "No Project",
                 employee.department.name if employee.department else "No Department",
                 pto_entry.pto_forecast if pto_entry else "N/A",
-                wh.project_id.percentile if wh.project_id else "N/A",
+                wh.percentile if wh.percentile is not None else "N/A",
                 "Approved" if wh.end_of_month_approval else "Not Approved",
                 wh.estimated_hours or 0,
                 pto_entry.actual_pto if pto_entry else "N/A",
