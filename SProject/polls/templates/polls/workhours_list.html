@@ -79,6 +79,7 @@
                     <th>JH ID</th>
                     <th>Team</th>    
                     <th>Project Name</th>
+                    <th>Percentile</th>
                     <th>Year-Month</th>
                     <th>Days Worked</th>
                     <th>Hours Worked</th>
@@ -96,6 +97,7 @@
                     <td>{{ workhour.employee_id.jh_id }}</td>
                     <td>{{ workhour.team.team_name }}</td>
                     <td>{{ workhour.project_id.project_name }}</td>
+                    <td>{{ workhour.percentile|floatformat:2 }}%</td> 
                     <td>{{ workhour.year_month }}</td>
                     <td>{{ workhour.days_worked }}</td>
                     <td>{{ workhour.hours_worked }}</td>

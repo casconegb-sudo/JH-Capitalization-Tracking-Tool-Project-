@@ -75,7 +75,6 @@
         <thead>
             <tr>
                 <th>Project Name</th>
-                <th>Percentile</th>
                 <th>Account</th>
                 <th>Actions</th>
             </tr>
@@ -84,7 +83,6 @@
             {% for project in projects %}
             <tr>
                 <td>{{ project.project_name }}</td>
-                <td>{% widthratio project.percentile 1 100 %}%</td>
                 <td>
                     {% if project.account %}
                         {{ project.account.account_name }}

@@ -455,6 +455,7 @@ def calculate_data(request):
         workhours.hours_forecasted = hours_forecasted
         workhours.pto_actual_days = pto_actual
         workhours.percent_diff = percent_diff
+        workhours.percentile = percent
         workhours.save()
 
         pto_entry.actual_pto = pto_actual
@@ -723,7 +724,6 @@ def add_project(request):
         if form.is_valid():
             project = form.save(commit=False)
             project.project_id = str(uuid.uuid4())  # Generate UUID
-            project.percentile = form.cleaned_data.get('percentile', 0)
             project.save()
             messages.success(request, "Project added successfully!")
             return redirect('project_list')
@@ -735,6 +735,7 @@ def add_project(request):
     return render(request, 'polls/add_project.html', {'form': form})
 
 
+
 @login_required
 @never_cache
 def edit_project(request, project_id):
@@ -744,9 +745,7 @@ def edit_project(request, project_id):
         form = ProjectForm(request.POST, instance=project)
         if form.is_valid():
             project = form.save(commit=False)
-            project.percentile = form.cleaned_data['percentile']
             project.account = form.cleaned_data['account']
-            # ❌ Removed: project.team = form.cleaned_data['team']
             project.save()
             messages.success(request, 'Project updated successfully!')
             return redirect('project_list')
@@ -759,6 +758,7 @@ def edit_project(request, project_id):
         'form': form,
         'project': project
     })
+
 
 
 @login_required
@@ -787,7 +787,6 @@ def add_workhours(request):
         if form.is_valid():
             workhour = form.save()
 
-            # Automatically create a PTO entry with 0 values
             PTO.objects.create(
                 employee=workhour.employee_id,
                 project=workhour.project_id,
@@ -802,6 +801,7 @@ def add_workhours(request):
         form = WorkHoursForm()
 
     return render(request, 'polls/add_workhours.html', {'form': form})
+
 
 
 # Edit Work Hours

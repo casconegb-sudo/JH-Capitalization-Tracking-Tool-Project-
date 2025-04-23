@@ -1,7 +1,7 @@
 <!-- Contains the UI for the manager add workhours page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: April 2025 -->
-
+<!-- Last Modified: April 2025 -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -24,15 +24,12 @@
         <div class="nav-links" id="nav-links">
             <a href="{% url 'manager_employee_list' %}">Employees</a>
             <a href="{% url 'manager_workhours_list' %}">Work Hours</a>
-
         </div>
     
-        <!-- Right-side action buttons (aligned) -->
         <div class="top-bar-actions">
             <span class="welcome-message">Welcome, Manager</span>
         </div>
         
-    
         <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
     </div>
 
@@ -51,8 +48,12 @@
                 {{ form.project_id }}
             </div>
             <div class="form-group">
+                <label for="percentile">Percentile</label>
+                {{ form.percentile }}
+            </div>
+            <div class="form-group">
                 <label for="team">Team</label>
-                {{ form.team }} <!-- Added team field -->
+                {{ form.team }}
             </div>
             <div class="form-group">
                 <label for="year_month">Year Month</label>
@@ -84,7 +85,6 @@
             </div>
         </form>
     </div>
-
 
     <script>
         function toggleSidebar() {

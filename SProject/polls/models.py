@@ -102,7 +102,6 @@ class Account(models.Model):
 class Project(models.Model):
     project_id = models.CharField(db_column='ProjectID', max_length=36, primary_key=True)
     project_name = models.CharField(db_column='ProjectName', max_length=100)
-    percentile = models.DecimalField(db_column='Percentile', max_digits=5, decimal_places=2, default=0)
     account = models.ForeignKey(Account, db_column='AccountID', null=True, on_delete=models.SET_NULL)
     project_manager = models.ForeignKey(
         'Employee', db_column='ProjectManager', null=True, blank=True,
@@ -120,6 +119,7 @@ class WorkHours(models.Model):
     employee_id = models.ForeignKey('Employee', db_column='EmployeeID', on_delete=models.CASCADE)
     project_id = models.ForeignKey('Project', db_column='ProjectID', on_delete=models.CASCADE, null=True, blank=True)
     team = models.ForeignKey('Team', db_column='TeamID', on_delete=models.SET_NULL, null=True, blank=True)
+    percentile = models.DecimalField(db_column='Percentile', max_digits=5, decimal_places=2, default=0.00)
     year_month = models.DateField(db_column='YearMonth')
     days_worked = models.IntegerField(db_column='DaysWorked')
     hours_worked = models.IntegerField(db_column='HoursWorked')

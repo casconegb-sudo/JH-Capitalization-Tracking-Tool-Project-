@@ -1,6 +1,7 @@
 <!-- Contains the UI for the manager workhours list page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: April 2024 -->
+<!-- Modified: April 2025 -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -25,24 +26,20 @@
             <a href="{% url 'manager_workhours_list' %}">Work Hours</a>
         </div>
     
-        <!-- Right-side action buttons -->
         <div class="top-bar-actions">
             <span class="welcome-message">Welcome, Manager</span>
             <script>
                 window.addEventListener('beforeunload', function (event) {
-                    // Use navigator.sendBeacon to send a logout request
                     navigator.sendBeacon("{% url 'logout' %}");
                 });
             </script>
             <a href="{% url 'logout' %}" class="logout-button">Logout</a>
         </div>
-    
         <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
     </div>
 
     <h1 class="page-title">Work Hours List</h1>
     
-    <!-- Display messages if available -->
     {% if messages %}
         <ul class="messages">
             {% for message in messages %}
@@ -61,6 +58,7 @@
                     <th>JH ID</th>
                     <th>Team</th>    
                     <th>Project Name</th>
+                    <th>Percentile</th> <!-- ✅ New column -->
                     <th>Year-Month</th>
                     <th>Days Worked</th>
                     <th>Hours Worked</th>
@@ -78,6 +76,7 @@
                     <td>{{ workhour.employee_id.jh_id }}</td>
                     <td>{{ workhour.team.team_name }}</td>
                     <td>{{ workhour.project_id.project_name }}</td>
+                    <td>{{ workhour.percentile|floatformat:2 }}%</td> <!-- ✅ New value -->
                     <td>{{ workhour.year_month }}</td>
                     <td>{{ workhour.days_worked }}</td>
                     <td>{{ workhour.hours_worked }}</td>
@@ -102,7 +101,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="12">No work hours found.</td>
+                    <td colspan="13">No work hours found.</td>
                 </tr>
                 {% endfor %}
             </tbody>

@@ -168,7 +168,7 @@
                                         id="percent_{{ row.workhours.entry_id }}"
                                         step="0.01"
                                         class="input-small"
-                                        value="{{ row.workhours.project_id.percentile|default:0.00|floatformat:2 }}">
+                                        value="{{ row.workhours.percentile|default:0.00|floatformat:2 }}">
                                 {% else %}
                                     <input type="number"
                                         name="percent_disabled"
@@ -177,7 +177,7 @@
                                         value="0.00"
                                         disabled>
                                 {% endif %}
-                            </td>
+                            </td>                            
                     
                             <td>
                                 {% if row.workhours %}

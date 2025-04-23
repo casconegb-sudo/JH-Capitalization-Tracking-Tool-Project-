@@ -183,18 +183,13 @@ class ProjectForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-select'})
     )
 
-
     class Meta:
         model = Project
-        fields = ['project_name', 'percentile', 'account']
+        fields = ['project_name', 'account']
         widgets = {
-            'project_name': forms.TextInput(attrs={'class': 'form-select'}),  
-            'percentile': forms.NumberInput(attrs={
-                'class': 'form-select',  
-                'step': '0.01',
-                'placeholder': 'Enter Percent',
-            }),
+            'project_name': forms.TextInput(attrs={'class': 'form-select'}),
         }
+
 
 
 
@@ -226,6 +221,7 @@ class WorkHoursForm(forms.ModelForm):
             'employee_id', 
             'team',           
             'project_id', 
+            'percentile', 
             'year_month', 
             'days_worked', 
             'hours_worked', 
@@ -234,6 +230,11 @@ class WorkHoursForm(forms.ModelForm):
             'end_of_month_approval'
         ]
         widgets = {
+            'percentile': forms.NumberInput(attrs={
+                'class': 'form-input',
+                'step': '0.01',
+                'placeholder': 'Enter Percent'
+            }),
             'year_month': forms.DateInput(attrs={'class': 'form-input', 'type': 'date'}),
             'days_worked': forms.NumberInput(attrs={'class': 'form-input'}),
             'hours_worked': forms.NumberInput(attrs={'class': 'form-input'}),

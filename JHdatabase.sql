@@ -75,19 +75,20 @@ CREATE TABLE Project (
     ProjectID CHAR(36) PRIMARY KEY,
     ProjectName VARCHAR(100) NOT NULL,
     AccountID CHAR(36),
-    Percentile DECIMAL(5, 2) DEFAULT 0.00,
     ProjectManager CHAR(36),
     FOREIGN KEY (AccountID) REFERENCES Account(AccountID) ON DELETE SET NULL,
     FOREIGN KEY (ProjectManager) REFERENCES Employee(EmployeeID) ON DELETE SET NULL
 );
 
 
--- 7. WorkHours Table (UPDATED)
+
+-- 7. WorkHours Table 
 CREATE TABLE WorkHours (
     EntryID CHAR(36) PRIMARY KEY,
     EmployeeID CHAR(36) NOT NULL,
     ProjectID CHAR(36),
     TeamID CHAR(36),
+    Percentile DECIMAL(5, 2) DEFAULT 0.00, 
     YearMonth DATE NOT NULL,
     DaysWorked INT CHECK (DaysWorked BETWEEN 0 AND 31),
     HoursWorked INT CHECK (HoursWorked >= 0),
@@ -100,6 +101,7 @@ CREATE TABLE WorkHours (
     FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) ON DELETE CASCADE,
     FOREIGN KEY (ProjectID) REFERENCES Project(ProjectID) ON DELETE SET NULL
 );
+
 
 
 -- 8. PTO (Paid Time Off) Table

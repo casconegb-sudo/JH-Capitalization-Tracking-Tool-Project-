@@ -1,7 +1,7 @@
 <!-- Contains the UI for the edit workhours page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: November 2024 -->
-<!-- Modified by: Giovanni Cascone-->
+<!-- Modified by: Giovanni Cascone -->
 <!-- Last Modified: April 2025 -->
 
 <!DOCTYPE html>
@@ -52,14 +52,63 @@
     <div class="form-container">
         <h1>Edit Work Hours</h1>
 
-        <!-- Display any form or error messages -->
         {% if error_message %}
             <p class="error">{{ error_message }}</p>
         {% endif %}
 
         <form method="POST">
             {% csrf_token %}
-            {{ form.as_p }}
+
+            <div class="form-group">
+                <label for="id_employee_id">Employee:</label>
+                {{ form.employee_id }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_team">Team:</label>
+                {{ form.team }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_project_id">Project:</label>
+                {{ form.project_id }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_percentile">Percentile:</label>
+                {{ form.percentile }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_year_month">Month:</label>
+                {{ form.year_month }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_days_worked">Days Worked:</label>
+                {{ form.days_worked }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_hours_worked">Hours Worked:</label>
+                {{ form.hours_worked }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_actual_hours">Actual Hours:</label>
+                {{ form.actual_hours }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_estimated_hours">Estimated Hours:</label>
+                {{ form.estimated_hours }}
+            </div>
+
+            <div class="form-group checkbox">
+                <label for="id_end_of_month_approval">End of Month Approval:</label>
+                {{ form.end_of_month_approval }}
+            </div>
+
             <div class="button-group">
                 <button type="submit" class="save-button">Save Changes</button>
                 <a href="{% url 'workhours_list' %}" class="cancel-link">Cancel</a>
@@ -69,7 +118,8 @@
 
     <script>
         function toggleSidebar() {
-            document.getElementById("sidebar").classList.toggle("active");
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("active");
         }
     </script>
 </body>
