@@ -1,13 +1,18 @@
+# Use Python 3.12 slim image as the base image
 FROM python:3.12-slim
 
-# Sets environment variables
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+# Sets environment variables to prevent writing .pyc files and ensure stdout/stderr are not buffered
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
-# Sets the working directory in the container
-WORKDIR /app/GioDjangoTest/helloworld
+# Sets the working directory inside the container
+WORKDIR /SProject
 
-# Install MySQL development libraries, pkg-config, and clean up
+# Copy wait-for-it.sh into the container
+COPY scripts/wait-for-it.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/wait-for-it.sh
+
+# Install MySQL development libraries, build-essential, and pkg-config, then clean up the apt cache
 RUN apt-get update && apt-get install -y \
     default-libmysqlclient-dev \
     build-essential \
@@ -15,18 +20,18 @@ RUN apt-get update && apt-get install -y \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Copies the requirements file to the container
-COPY requirements.txt /app/GioDjangoTest/helloworld/
+# Copy the requirements.txt to the container
+COPY requirements.txt /SProject/
 
-# Installs the dependencies
+# Install Python dependencies
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt
 
-# Copies the rest of the application code into the container
-COPY . /app/GioDjangoTest/helloworld
+# Copy the rest of the application code into the container
+COPY . /SProject/
 
-# Exposes the port the app runs on
+# Expose the port the app will run on
 EXPOSE 8000
 
-# Runs the Django development server
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Run the Django development server
+CMD ["wait-for-it.sh", "db:3306", "--", "python", "manage.py", "runserver", "0.0.0.0:8000"]

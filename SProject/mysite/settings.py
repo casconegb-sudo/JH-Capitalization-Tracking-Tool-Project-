@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 import time
 from django.contrib.auth import logout
@@ -77,21 +78,21 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+#DATABASES = {
+#    'default': {
+#        'ENGINE': 'django.db.backends.sqlite3',
+#        'NAME': BASE_DIR / 'db.sqlite3',
+#    }
+#}
 
 # settings.py
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'JHdatabase',
-        'USER': 'root',
-        'PASSWORD': 'JackHenry1!',
-        'HOST': 'localhost',
+        'NAME': os.environ.get("MYSQL_DATABASE", "JHdatabase"),
+        'USER': os.environ.get("MYSQL_ROOT_USER", "root"),
+        'PASSWORD': os.environ.get("MYSQL_ROOT_PASSWORD", "JackHenry1!"),
+        'HOST': 'db',
         'PORT': '3306',
     }
 }
