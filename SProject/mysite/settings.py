@@ -92,7 +92,7 @@ DATABASES = {
         'NAME': os.environ.get("MYSQL_DATABASE", "JHdatabase"),
         'USER': os.environ.get("MYSQL_ROOT_USER", "root"),
         'PASSWORD': os.environ.get("MYSQL_ROOT_PASSWORD", "JackHenry1!"),
-        'HOST': 'db',
+        'HOST': 'localhost',
         'PORT': '3306',
     }
 }
