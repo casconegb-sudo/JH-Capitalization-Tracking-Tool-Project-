@@ -1524,3 +1524,29 @@ def manager_delete_workhours_entry(request, entry_id):
     # Redirect back to landing with current filters
     month = request.GET.get('month', date.today().strftime('%Y-%m'))
     return redirect(f'/polls/manager/landing/?month={month}')
+
+@login_required
+def manager_edit_employee(request, employee_id):
+    manager = Employee.objects.filter(email=request.user.email).first()
+    managed_teams = Team.objects.filter(team_manager=manager)
+
+    employee = get_object_or_404(Employee, employee_id=employee_id)
+
+    if request.method == 'POST':
+        form = EmployeeForm(request.POST, instance=employee)
+        form.fields['teams'].queryset = managed_teams  # Limit choices
+
+        if form.is_valid():
+            form.save()
+            return redirect('manager_employee_list')
+    else:
+        form = EmployeeForm(instance=employee)
+        form.fields['teams'].queryset = managed_teams  # Limit choices
+
+    departments = Department.objects.all()
+    return render(request, 'polls/manager_edit_employee.html', {
+        'form': form,
+        'employee': employee,
+        'departments': departments
+    })
+

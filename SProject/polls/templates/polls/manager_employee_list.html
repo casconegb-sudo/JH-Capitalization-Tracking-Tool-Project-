@@ -85,10 +85,14 @@
                             {% endif %}
                         </td>
                         <td class="actions">
+                            <a href="{% url 'manager_edit_employee' employee.employee_id %}">                            
+                                <button class="edit-button">Edit</button>
+                                </a>
                             <form action="{% url 'manager_remove_from_team' employee.employee_id %}" method="get" style="display:inline;">
-                                <button type="submit">Remove</button>
+                                <button type="submit" class="remove-button">Remove</button>
                             </form>
                         </td>
+                        
                     </tr>
                 {% empty %}
                     <tr>

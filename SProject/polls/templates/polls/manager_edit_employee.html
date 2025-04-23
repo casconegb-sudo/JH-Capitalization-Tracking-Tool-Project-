@@ -1,0 +1,102 @@
+<!-- Contains the UI for the edit employee page -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Created: November 2024 -->
+<!-- Modified by: Giovanni Cascone-->
+<!-- Last Modified: April 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Employee to Your Team</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/manager_create_employee.css' %}">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="{% url 'manager_landing_page' %}">
+            <div class="logo">
+                <img src="{% static 'images/jhlogo.jpg' %}" alt="Logo">
+            </div>
+        </a>
+    
+        <div class="nav-links" id="nav-links">
+            <a href="{% url 'manager_employee_list' %}">Employees</a>
+            <a href="{% url 'manager_workhours_list' %}">Work Hours</a>
+
+        </div>
+    
+        <!-- Right-side action buttons (aligned) -->
+        <div class="top-bar-actions">
+            <span class="welcome-message">Welcome, Manager</span>
+        </div>
+        
+    
+        <div class="menu-icon" onclick="toggleNav()">&#9776;</div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Edit Employee</h1>
+        
+        <!-- Display errors if there are any -->
+        {% if form.errors %}
+            <ul class="error-list">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+        
+            <div class="form-group">
+                <label for="id_jh_id">JH ID:</label>
+                {{ form.jh_id }}
+            </div>
+        
+            <div class="form-group">
+                <label for="id_first_name">First Name:</label>
+                {{ form.first_name }}
+            </div>
+        
+            <div class="form-group">
+                <label for="id_last_name">Last Name:</label>
+                {{ form.last_name }}
+            </div>
+        
+            <div class="form-group">
+                <label for="id_email">Email:</label>
+                {{ form.email }}
+            </div>
+        
+            <div class="form-group">
+                <label for="id_department">Department:</label>
+                {{ form.department }}
+            </div>
+        
+            <div class="form-group">
+                <label for="id_teams">Team(s):</label>
+                {{ form.teams }}
+            </div>
+        
+            <div class="button-group">
+                <button type="submit" class="save-button">Update Employee</button>
+                <a href="{% url 'manager_employee_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>        
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("active");
+        }
+    </script>
+</body>
+</html>
