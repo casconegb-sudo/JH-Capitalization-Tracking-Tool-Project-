@@ -146,7 +146,7 @@ LOGIN_REDIRECT_URL = 'landing_page'  # Redirect to the landing page after login
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # Expire session when the browser is closed
 SESSION_SAVE_EVERY_REQUEST = False  # Only save the session if it is modified
-SESSION_IDLE_TIMEOUT = 3600  # Custom timeout for inactive users (1 hour)
+SESSION_IDLE_TIMEOUT = 600  # Custom timeout for inactive users (10 minutes)
 
 # Middleware to handle session timeout for inactive users
 class SessionIdleTimeoutMiddleware:
