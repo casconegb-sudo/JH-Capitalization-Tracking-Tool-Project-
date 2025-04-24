@@ -87,22 +87,10 @@ class Team(models.Model):
 
 
 
-
-class Account(models.Model):
-    account_id = models.CharField(db_column='AccountID', max_length=36, primary_key=True)
-    account_name = models.CharField(db_column='AccountName', max_length=100)
-
-    class Meta:
-        db_table = 'Account'
-
-    def __str__(self):
-        return self.account_name
-
     
 class Project(models.Model):
     project_id = models.CharField(db_column='ProjectID', max_length=36, primary_key=True)
     project_name = models.CharField(db_column='ProjectName', max_length=100)
-    account = models.ForeignKey(Account, db_column='AccountID', null=True, on_delete=models.SET_NULL)
     project_manager = models.ForeignKey(
         'Employee', db_column='ProjectManager', null=True, blank=True,
         on_delete=models.SET_NULL, related_name='managed_projects'

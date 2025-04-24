@@ -28,7 +28,6 @@
             <a href="{% url 'project_list' %}">Projects</a>
             <a href="{% url 'workhours_list' %}">Work Hours</a>
             <a href="{% url 'pto_list' %}">PTO</a>
-            <a href="{% url 'account_list' %}">Accounts</a>
             <a href="{% url 'history_page' %}">History</a>
         </div>
         <div class="welcome-message">Welcome, Admin</div>
@@ -44,46 +43,40 @@
         <a href="{% url 'project_list' %}">Projects</a>
         <a href="{% url 'workhours_list' %}">Work Hours</a>
         <a href="{% url 'pto_list' %}">PTO</a>
-        <a href="{% url 'account_list' %}">Accounts</a>
         <a href="{% url 'history_page' %}">History</a>
     </div>
 
-    <!-- Form Container -->
-    <div class="form-container">
-        <h1>Edit Project</h1>
 
-        {% if messages %}
-            <div>
-                {% for message in messages %}
-                    <div class="success-message">{{ message }}</div>
-                {% endfor %}
-            </div>
+<!-- Form Container -->
+<div class="form-container">
+    <h1>Edit Project</h1>
+
+    {% if messages %}
+        <div>
+            {% for message in messages %}
+                <div class="success-message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="error-message">{{ form.non_field_errors }}</div>
         {% endif %}
 
-        <form method="post">
-            {% csrf_token %}
+        <div>
+            <label for="id_project_name">Project Name:</label>
+            {{ form.project_name }}
+        </div>
 
-            {% if form.non_field_errors %}
-                <div class="error-message">{{ form.non_field_errors }}</div>
-            {% endif %}
-
-            <div>
-                <label for="id_project_name">Project Name:</label>
-                {{ form.project_name }}
-            </div>
-            
-            <div>
-                <label for="id_account">Account:</label>
-                {{ form.account }}
-            </div>
-            
-
-            <div class="button-group">
-                <button type="submit" class="save-button">Save</button>
-                <a href="{% url 'project_list' %}" class="cancel-link">Cancel</a>
-            </div>
-        </form>
-    </div>
+        <div class="button-group">
+            <button type="submit" class="save-button">Save</button>
+            <a href="{% url 'project_list' %}" class="cancel-link">Cancel</a>
+        </div>
+    </form>
+</div>
 
     <script>
         function toggleSidebar() {

@@ -56,10 +56,6 @@ urlpatterns = [
     path('pto/edit/<str:pto_id>/', login_required(views.edit_pto), name='edit_pto'),
     path('pto/delete/<str:pto_id>/', login_required(views.delete_pto), name='delete_pto'),
 
-    path('accounts/', login_required(views.account_list), name='account_list'),
-    path('accounts/add/', login_required(views.add_account), name='add_account'),
-    path('accounts/edit/<str:account_id>/', login_required(views.edit_account), name='edit_account'),
-    path('accounts/delete/<str:account_id>/', login_required(views.delete_account), name='delete_account'),
 
     path('history/', views.history_page, name='history_page'),
     path('history/delete/', views.delete_month, name='delete_month'),

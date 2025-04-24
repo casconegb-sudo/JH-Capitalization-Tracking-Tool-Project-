@@ -8,7 +8,7 @@
 # This program stores the forms for the Django application. The forms are used to create the input fields for the application.
 
 from django import forms
-from .models import Department, Team, Employee, Account, Project, WorkHours, PTO
+from .models import Department, Team, Employee, Project, WorkHours, PTO
 from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
 
 # This form is for the homepage of the application. It is used to display the month's information as well as receive user input for the month's new information.
@@ -168,24 +168,10 @@ class EmployeeForm(forms.ModelForm):
         return instance
 
 
-
-
-class AccountForm(forms.ModelForm):
-    class Meta:
-        model = Account
-        fields = ['account_id', 'account_name']
-
 class ProjectForm(forms.ModelForm):
-    account = forms.ModelChoiceField(
-        queryset=Account.objects.all(),
-        empty_label="Select Account",
-        label="Account",
-        widget=forms.Select(attrs={'class': 'form-select'})
-    )
-
     class Meta:
         model = Project
-        fields = ['project_name', 'account']
+        fields = ['project_name']
         widgets = {
             'project_name': forms.TextInput(attrs={'class': 'form-select'}),
         }

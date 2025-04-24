@@ -34,8 +34,8 @@ from datetime import date, datetime, timedelta
 from django.db.models import Q
 from django.middleware.csrf import rotate_token, get_token # type: ignore
 from django.views.decorators.http import require_POST # type: ignore
-from .models import Department, MonthlyHistory, Team, Employee, Account, Project, WorkHours, PTO
-from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, AccountForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
+from .models import Department, MonthlyHistory, Team, Employee, Project, WorkHours, PTO
+from .forms import DepartmentForm, LoginForm, TeamForm, EmployeeForm, ProjectForm, WorkHoursForm, PTOForm, UploadCSVForm
 from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
 
 def login_view(request):
@@ -711,8 +711,7 @@ def generate_unique_id():
 @login_required
 @never_cache
 def project_list(request):
-    # Removed 'team' from select_related
-    projects = Project.objects.select_related('account', 'project_manager')
+    projects = Project.objects.all()
     return render(request, 'polls/project_list.html', {'projects': projects})
 
 
@@ -723,7 +722,7 @@ def add_project(request):
         form = ProjectForm(request.POST)
         if form.is_valid():
             project = form.save(commit=False)
-            project.project_id = str(uuid.uuid4())  # Generate UUID
+            project.project_id = str(uuid.uuid4())
             project.save()
             messages.success(request, "Project added successfully!")
             return redirect('project_list')
@@ -735,7 +734,6 @@ def add_project(request):
     return render(request, 'polls/add_project.html', {'form': form})
 
 
-
 @login_required
 @never_cache
 def edit_project(request, project_id):
@@ -745,7 +743,6 @@ def edit_project(request, project_id):
         form = ProjectForm(request.POST, instance=project)
         if form.is_valid():
             project = form.save(commit=False)
-            project.account = form.cleaned_data['account']
             project.save()
             messages.success(request, 'Project updated successfully!')
             return redirect('project_list')
@@ -760,7 +757,6 @@ def edit_project(request, project_id):
     })
 
 
-
 @login_required
 @never_cache
 def delete_project(request, project_id):
@@ -770,6 +766,7 @@ def delete_project(request, project_id):
         messages.success(request, 'Project deleted successfully!')
         return redirect('project_list')
     return render(request, 'polls/delete_project.html', {'project': project})
+
 
 
 @login_required
@@ -1075,47 +1072,6 @@ def delete_pto(request, pto_id):
 
     return render(request, 'polls/pto_confirm_delete.html', {'pto_record': pto_record})
 
-
-
-@login_required
-@never_cache
-def account_list(request):
-    accounts = Account.objects.all()
-    return render(request, 'polls/account_list.html', {'accounts': accounts})
-
-@login_required
-@never_cache
-def add_account(request):
-    if request.method == 'POST':
-        form = AccountForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect(reverse('account_list'))
-    else:
-        form = AccountForm()
-    return render(request, 'polls/add_account.html', {'form': form})
-
-@login_required
-@never_cache
-def edit_account(request, account_id):
-    account = get_object_or_404(Account, pk=account_id)
-    if request.method == 'POST':
-        form = AccountForm(request.POST, instance=account)
-        if form.is_valid():
-            form.save()
-            return redirect(reverse('account_list'))
-    else:
-        form = AccountForm(instance=account)
-    return render(request, 'polls/edit_account.html', {'form': form, 'account': account})
-
-@login_required
-@never_cache
-def delete_account(request, account_id):
-    account = get_object_or_404(Account, pk=account_id)
-    if request.method == 'POST':
-        account.delete()
-        return redirect(reverse('account_list'))
-    return render(request, 'polls/delete_account.html', {'account': account})
 
 
 @login_required

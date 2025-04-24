@@ -1,6 +1,7 @@
 <!-- Contains the UI for the delete project pop up -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: November 2024 -->
+<!-- Last Updated: April 2025 -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -10,9 +11,9 @@
     <title>Delete Project</title>
 </head>
 <body>
-    <h1>Delete Project: {{ project.name }}</h1>
+    <h1>Delete Project: {{ project.project_name }}</h1>
     <p>Are you sure you want to delete this project?</p>
-    <form action="{% url 'delete_project' project.id %}" method="post">
+    <form action="{% url 'delete_project' project.project_id %}" method="post">
         {% csrf_token %}
         <button type="submit">Yes, delete it!</button>
     </form>

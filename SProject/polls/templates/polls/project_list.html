@@ -30,7 +30,6 @@
             <a href="{% url 'project_list' %}">Projects</a>
             <a href="{% url 'workhours_list' %}">Work Hours</a>
             <a href="{% url 'pto_list' %}">PTO</a>
-            <a href="{% url 'account_list' %}">Accounts</a>
             <a href="{% url 'history_page' %}">History</a>
         </div>
         <div class="top-bar-actions">
@@ -54,7 +53,6 @@
         <a href="{% url 'project_list' %}">Projects</a>
         <a href="{% url 'workhours_list' %}">Work Hours</a>
         <a href="{% url 'pto_list' %}">PTO</a>
-        <a href="{% url 'account_list' %}">Accounts</a>
         <a href="{% url 'history_page' %}">History</a>
     </div>
 
@@ -70,26 +68,19 @@
     {% endif %}
 
 <!-- Project Table -->
+<!-- Project Table -->
 <div class="table-container">
     <table>
         <thead>
             <tr>
                 <th>Project Name</th>
-                <th>Account</th>
-                <th>Actions</th>
+                <th>Actions</th> <!-- Removed 'Account' -->
             </tr>
         </thead>
         <tbody>
             {% for project in projects %}
             <tr>
                 <td>{{ project.project_name }}</td>
-                <td>
-                    {% if project.account %}
-                        {{ project.account.account_name }}
-                    {% else %}
-                        No Account
-                    {% endif %}
-                </td>
 
                 <td class="actions">
                     <a href="{% url 'edit_project' project.project_id %}">
@@ -103,12 +94,13 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" class="no-data">No projects found.</td> 
+                <td colspan="2" class="no-data">No projects found.</td> <!-- Changed colspan from 5 to 2 -->
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+
 
 
     <!-- Bottom Button Group -->

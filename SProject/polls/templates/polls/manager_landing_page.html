@@ -114,39 +114,41 @@
                     
                             <td>
                                 {% if row.workhours and row.workhours.entry_id %}
-                                    <input type="number"
+                                    <input type="text"
                                         name="pto_forecast_{{ row.workhours.entry_id }}"
                                         id="pto_forecast_{{ row.workhours.entry_id }}"
-                                        step="0.01"
-                                        class="input-small"
+                                        pattern="^\d+(\.\d{1,2})?$"
+                                        inputmode="decimal"
+                                        class="input-small no-spin"
                                         value="{{ row.pto.pto_forecast|default:0.00|floatformat:2 }}">
                                 {% else %}
-                                    <input type="number"
+                                    <input type="text"
                                         name="pto_forecast_disabled"
-                                        step="0.01"
-                                        class="input-small"
+                                        class="input-small no-spin"
                                         value="0.00"
                                         disabled>
                                 {% endif %}
                             </td>
+                            
                     
                             <td>
                                 {% if row.workhours and row.workhours.entry_id %}
-                                    <input type="number"
+                                    <input type="text"
                                         name="percent_{{ row.workhours.entry_id }}"
                                         id="percent_{{ row.workhours.entry_id }}"
-                                        step="0.01"
-                                        class="input-small"
+                                        inputmode="decimal"
+                                        pattern="^\d+(\.\d{1,2})?$"
+                                        class="input-small no-spin"
                                         value="{{ row.workhours.percentile|default:0.00|floatformat:2 }}">
                                 {% else %}
-                                    <input type="number"
+                                    <input type="text"
                                         name="percent_disabled"
-                                        step="0.01"
-                                        class="input-small"
+                                        class="input-small no-spin"
                                         value="0.00"
                                         disabled>
                                 {% endif %}
                             </td>
+                            
                             
                     
                             <td>
@@ -276,10 +278,25 @@
                                             {% endfor %}
                                         </select>
                                         <input type="hidden" name="department_id" id="new_department_hidden">
-                        
-                                        <!-- Forecast + Percent -->
-                                        <input type="number" name="pto_forecast" step="0.01" value="0.00" required placeholder="PTO Forecast">
-                                        <input type="number" name="percent" step="0.01" value="0.00" required placeholder="Percent">
+                                        <!-- Inputs -->
+                                        <input type="text"
+                                        name="pto_forecast"
+                                        inputmode="decimal"
+                                        pattern="^\d+(\.\d{1,2})?$"
+                                        class="input-small no-spin"
+                                        value="0.00"
+                                        required
+                                        placeholder="PTO Forecast">
+
+                                        <input type="text"
+                                        name="percent"
+                                        inputmode="decimal"
+                                        pattern="^\d+(\.\d{1,2})?$"
+                                        class="input-small no-spin"
+                                        value="0.00"
+                                        required
+                                        placeholder="Percent">
+
                         
                                         <!-- Hidden fields -->
                                         <input type="hidden" name="jh_id" id="new_jh_id">
