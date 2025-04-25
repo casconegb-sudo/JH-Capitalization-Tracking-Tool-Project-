@@ -50,36 +50,34 @@
     <div class="form-container">
         <h1>{% if employee %}Edit Employee{% else %}Add Employee{% endif %}</h1>
         <form method="post">
-            <form method="post">
-                {% csrf_token %}
-            
-                <!-- Display Form Errors -->
-                {% if form.errors %}
-                    <ul class="error-list">
-                        {% for field, errors in form.errors.items %}
-                            <li><strong>{{ field|title }}:</strong> {{ errors|join:", " }}</li>
-                        {% endfor %}
-                    </ul>
-                {% endif %}
-            
-                <label for="jh_id">JH ID:</label>
-                <input type="text" id="jh_id" name="jh_id" maxlength="6" value="{{ employee.jh_id|default_if_none:'' }}" required>
-            
-                <label for="first_name">First Name:</label>
-                <input type="text" id="first_name" name="first_name" value="{{ employee.first_name|default_if_none:'' }}" required>
-            
-                <label for="last_name">Last Name:</label>
-                <input type="text" id="last_name" name="last_name" value="{{ employee.last_name|default_if_none:'' }}" required>
-            
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" value="{{ employee.email|default_if_none:'' }}" required>
-            
+            {% csrf_token %}
+        
+            <!-- Display Form Errors -->
+            {% if form.errors %}
+                <ul class="error-list">
+                    {% for field, errors in form.errors.items %}
+                        <li><strong>{{ field|title }}:</strong> {{ errors|join:", " }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        
+            <label for="jh_id">JH ID:</label>
+            <input type="text" id="jh_id" name="jh_id" maxlength="8" value="{{ form.jh_id.value|default:'' }}" required>
+        
+            <label for="first_name">First Name:</label>
+            <input type="text" id="first_name" name="first_name" value="{{ form.first_name.value|default:'' }}" required>
+        
+            <label for="last_name">Last Name:</label>
+            <input type="text" id="last_name" name="last_name" value="{{ form.last_name.value|default:'' }}" required>
+        
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="{{ form.email.value|default:'' }}" required>
 
             <label for="department">Department:</label>
             <select id="department" name="department" required>
-                <option value="" disabled selected>Select a Department</option>
+                <option value="" disabled {% if not form.department.value %}selected{% endif %}>Select a Department</option>
                 {% for department in departments %}
-                    <option value="{{ department.department_id }}" {% if employee and department.department_id == employee.department_id %}selected{% endif %}>
+                    <option value="{{ department.department_id }}" {% if form.department.value|stringformat:"s" == department.department_id|stringformat:"s" %}selected{% endif %}>
                         {{ department.name }}
                     </option>
                 {% endfor %}
@@ -90,7 +88,6 @@
                 {{ form.teams }}
             </div>
             
-
             <div class="button-group">
                 <button type="submit" class="save-button">{% if employee %}Update Employee{% else %}Add Employee{% endif %}</button>
                 <a href="{% url 'employee_list' %}" class="cancel-link">Cancel</a>
