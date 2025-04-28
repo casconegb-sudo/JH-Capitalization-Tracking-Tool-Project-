@@ -8,6 +8,7 @@
 # This program stores the forms for the Django application. The forms are used to create the input fields for the application.
 
 from django import forms
+import re
 from .models import Department, Team, Employee, Project, WorkHours, PTO
 from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
 
@@ -147,7 +148,7 @@ class EmployeeForm(forms.ModelForm):
 
     class Meta:
         model = Employee
-        fields = ['jh_id', 'first_name', 'last_name', 'email', 'department', 'teams']  # ✅ Added jh_id
+        fields = ['jh_id', 'first_name', 'last_name', 'email', 'department', 'teams']
 
     def __init__(self, *args, **kwargs):
         team_queryset = kwargs.pop('team_queryset', None)
@@ -158,6 +159,18 @@ class EmployeeForm(forms.ModelForm):
 
         if self.instance.pk:
             self.fields['teams'].initial = self.instance.teams.all()
+
+    def clean_first_name(self):
+        first_name = self.cleaned_data.get('first_name')
+        if not re.match(r'^[A-Za-z]+$', first_name):
+            raise forms.ValidationError("First name must contain only letters.")
+        return first_name
+
+    def clean_last_name(self):
+        last_name = self.cleaned_data.get('last_name')
+        if not re.match(r'^[A-Za-z]+$', last_name):
+            raise forms.ValidationError("Last name must contain only letters.")
+        return last_name
 
     def save(self, commit=True):
         instance = super().save(commit=False)
