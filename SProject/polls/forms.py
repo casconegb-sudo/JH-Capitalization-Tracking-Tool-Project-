@@ -238,8 +238,8 @@ class EmployeeForm(forms.ModelForm):
             }),
             'email': forms.EmailInput(attrs={
                 'class': 'form-control',
-                'pattern': r'^[^@]+@[^@]+\.[^@]+$',  # ✅ Proper email regex for browser popup
-                'title': 'Please enter a valid email address.',  # ✅ This shows popup
+                'pattern': r'^[^@]+@[^@]+\.[^@]+$',  
+                'title': 'Please enter a valid email address.',  
                 'placeholder': 'Enter Email Address'
             }),
             'department': forms.Select(attrs={
@@ -273,7 +273,17 @@ class EmployeeForm(forms.ModelForm):
         jh_id = self.cleaned_data.get('jh_id')
         if not re.match(r'^\d+$', jh_id):
             raise forms.ValidationError("JH ID must contain only numbers.")
+        # ✅ Check for duplicate JH ID
+        if Employee.objects.exclude(pk=self.instance.pk).filter(jh_id=jh_id).exists():
+            raise forms.ValidationError("An employee with this JH ID already exists.")
         return jh_id
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        # ✅ Check for duplicate Email
+        if Employee.objects.exclude(pk=self.instance.pk).filter(email=email).exists():
+            raise forms.ValidationError("An employee with this Email already exists.")
+        return email
 
     def save(self, commit=True):
         instance = super().save(commit=False)
