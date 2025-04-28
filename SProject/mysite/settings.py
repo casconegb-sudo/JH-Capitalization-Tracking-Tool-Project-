@@ -85,7 +85,7 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 #    }
 #}
 
-# settings.py
+settings.py
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
