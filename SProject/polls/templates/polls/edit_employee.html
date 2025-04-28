@@ -89,7 +89,11 @@
                 <label for="{{ form.email.id_for_label }}">Email:</label>
                 {{ form.email }}
                 {% if form.email.errors %}
-                    <div class="error-message">{{ form.email.errors.0 }}</div>
+                    {% for error in form.email.errors %}
+                        {% if "already exists" not in error and "Enter a valid email address" not in error %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endif %}
+                    {% endfor %}
                 {% endif %}
             </div>
 
@@ -129,6 +133,46 @@
                                 jhIdInput.reportValidity();
                                 jhIdInput.addEventListener('input', function() {
                                     jhIdInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <!-- White Popup (Native Browser) for Duplicate Email -->
+        {% if form.email.errors %}
+            {% for error in form.email.errors %}
+                {% if "already exists" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const emailInput = document.getElementById('{{ form.email.id_for_label }}');
+                            if (emailInput) {
+                                emailInput.setCustomValidity("This email already exists. Please use a different one.");
+                                emailInput.reportValidity();
+                                emailInput.addEventListener('input', function() {
+                                    emailInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <!-- White Popup (Native Browser) for Invalid Email Format -->
+        {% if form.email.errors %}
+            {% for error in form.email.errors %}
+                {% if "Enter a valid email address" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const emailInput = document.getElementById('{{ form.email.id_for_label }}');
+                            if (emailInput) {
+                                emailInput.setCustomValidity("Please enter a valid email address (e.g., user@example.com).");
+                                emailInput.reportValidity();
+                                emailInput.addEventListener('input', function() {
+                                    emailInput.setCustomValidity('');
                                 });
                             }
                         });
