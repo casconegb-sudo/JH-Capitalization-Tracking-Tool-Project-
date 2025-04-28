@@ -35,3 +35,8 @@ EXPOSE 8000
 
 # Run the Django development server
 CMD ["wait-for-it.sh", "db:3306", "--", "python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+# Switch the above CMD to the below CMD to use Gunicorn for production
+
+# CMD ["wait-for-it.sh", "db:3306", "--", "gunicorn", "--bind", "0.0.0.0:8000", "mysite.wsgi:application"]
+
