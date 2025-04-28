@@ -25,7 +25,7 @@ CREATE TABLE Team (
 -- 3. Employee (FKs added *after* Team table exists, skip FK here)
 CREATE TABLE Employee (
     EmployeeID CHAR(36) PRIMARY KEY,
-    JHID CHAR(6) UNIQUE NOT NULL,
+    JHID CHAR(8) UNIQUE NOT NULL,
     FirstName VARCHAR(50) NOT NULL,
     LastName VARCHAR(50) NOT NULL,
     Email VARCHAR(100) UNIQUE NOT NULL,
@@ -102,7 +102,7 @@ CREATE TABLE TeamEmployees (
 -- 10. MonthlyHistory
 CREATE TABLE MonthlyHistory (
     HistoryID CHAR(36) PRIMARY KEY,
-    JHID CHAR(6) NOT NULL,
+    JHID CHAR(8) NOT NULL,
     FirstName VARCHAR(50) NOT NULL,
     LastName VARCHAR(50) NOT NULL,
     Team VARCHAR(100),

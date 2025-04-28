@@ -10,9 +10,8 @@
 from django.db import models
 import random
 import uuid
+from django.core.validators import RegexValidator
 
-# Create your models here.
-from django.db import models
 
 class Department(models.Model):
     department_id = models.CharField(db_column='DepartmentID', max_length=36, primary_key=True)
@@ -23,7 +22,8 @@ class Department(models.Model):
 
     def __str__(self):
         return self.name
-    
+
+
 class Employee(models.Model):
     employee_id = models.CharField(
         db_column='EmployeeID',
@@ -36,7 +36,8 @@ class Employee(models.Model):
         db_column='JHID',
         max_length=8,
         unique=True,
-        editable=True 
+        editable=True,
+        validators=[RegexValidator(regex=r'^\d+$', message='JH ID must contain only numbers.')]
     )
     first_name = models.CharField(db_column='FirstName', max_length=50, default='')
     last_name = models.CharField(db_column='LastName', max_length=50, default='')
@@ -52,6 +53,7 @@ class Employee(models.Model):
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
+
 
 
 
@@ -175,7 +177,11 @@ class PTO(models.Model):
 
 class MonthlyHistory(models.Model):
     history_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, db_column='HistoryID')
-    jh_id = models.CharField(max_length=6, db_column='JHID')
+    jh_id = models.CharField(
+            max_length=8,
+            db_column='JHID',
+            validators=[RegexValidator(regex=r'^\d+$', message='JH ID must contain only numbers.')]
+        )    
     first_name = models.CharField(max_length=50, db_column='FirstName')
     last_name = models.CharField(max_length=50, db_column='LastName')
     team = models.CharField(max_length=100, blank=True, null=True, db_column='Team')

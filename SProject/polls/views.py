@@ -440,11 +440,11 @@ def calculate_data(request):
         hours_worked = Decimal(workhours.hours_worked or 0)
         hours_forecasted = round(HoursForcast(hours_worked, percent, pto_forecast), 2)
         actual_hours = round(ActualHours(percent), 2)
-        pto_actual = round(PTOactual(actual_hours, hours_worked), 2)
+        pto_actual = round(PTOactual(hours_worked), 2)
 
         percent_diff = Decimal('0.00')
         if hours_forecasted > 0:
-            percent_diff = round(((Decimal(actual_hours) - hours_forecasted) / hours_forecasted) * 100, 2)
+            percent_diff = round(((actual_hours - hours_forecasted) / hours_forecasted) * 100, 2)
 
         # Cap values
         percent_diff = min(max(percent_diff, Decimal('-99999.99')), Decimal('99999.99'))
@@ -477,6 +477,7 @@ def calculate_data(request):
         print(f"❌ Unexpected error: {e}")
 
     return JsonResponse(response_data)
+
 
 
 
