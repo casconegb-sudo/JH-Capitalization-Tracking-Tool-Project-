@@ -1,6 +1,8 @@
 <!-- Contains the UI for the add department page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: November 2024 -->
+<!-- Modified by: Giovanni Cascone -->
+<!-- Last Modified: April 2025 -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -36,31 +38,79 @@
         <h1>Add Department</h1>
         <form method="POST">
             {% csrf_token %}
-            <label for="department_id">Department ID:</label>
-            <input type="text" id="department_id" name="department_id" required placeholder="Enter Department ID">
-            
-            <label for="name">Department Name:</label>
-            <input type="text" id="name" name="name" required placeholder="Enter Department Name">
-            
+
+            <div class="form-group">
+                <label for="{{ form.department_id.id_for_label }}">Department ID:</label>
+                {{ form.department_id }}
+                {% if form.department_id.errors %}
+                    {% for error in form.department_id.errors %}
+                        {% if "already exists" not in error %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Department Name:</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    {% for error in form.name.errors %}
+                        {% if "already exists" not in error %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+
             <div class="button-group">
                 <button type="submit" class="save-button">Add Department</button>
                 <a href="{% url 'department_list' %}" class="cancel-link">Cancel</a>
             </div>
         </form>
+
+        <!-- Browser Native Popup for Duplicate Department ID -->
+        {% if form.department_id.errors %}
+            {% for error in form.department_id.errors %}
+                {% if "already exists" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const deptIdInput = document.getElementById('{{ form.department_id.id_for_label }}');
+                            if (deptIdInput) {
+                                deptIdInput.setCustomValidity("A department with this ID already exists. Please choose a different one.");
+                                deptIdInput.reportValidity();
+                                deptIdInput.addEventListener('input', function() {
+                                    deptIdInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <!-- Browser Native Popup for Duplicate Department Name -->
+        {% if form.name.errors %}
+            {% for error in form.name.errors %}
+                {% if "already exists" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const deptNameInput = document.getElementById('{{ form.name.id_for_label }}');
+                            if (deptNameInput) {
+                                deptNameInput.setCustomValidity("A department with this name already exists. Please choose a different one.");
+                                deptNameInput.reportValidity();
+                                deptNameInput.addEventListener('input', function() {
+                                    deptNameInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
     </div>
 
-    <!-- Sidebar for smaller screens -->
-    <div id="sidebar" class="sidebar">
-        <a href="javascript:void(0)" class="closebtn" onclick="toggleSidebar()">&times;</a>
-        <a href="{% url 'employee_list' %}">Employees</a>
-        <a href="{% url 'department_list' %}">Departments</a>
-        <a href="{% url 'team_list' %}">Teams</a>
-        <a href="{% url 'project_list' %}">Projects</a>
-        <a href="{% url 'workhours_list' %}">Work Hours</a>
-        <a href="{% url 'pto_list' %}">PTO</a>
-        <a href="{% url 'history_page' %}">History</a>
-    </div>
-
+    <!-- Sidebar Toggle Script -->
     <script>
         function toggleSidebar() {
             const sidebar = document.getElementById("sidebar");

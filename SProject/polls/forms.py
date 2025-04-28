@@ -9,8 +9,13 @@
 
 from django import forms
 import re
+from django.core.exceptions import ValidationError
 from .models import Department, Team, Employee, Project, WorkHours, PTO
 from .Math_Functions import PercentDifference, HoursForcast, PTOactual, ActualHours
+
+def validate_only_letters(value):
+    if not re.match(r'^[A-Za-z\s]+$', value):
+        raise ValidationError('This field can only contain letters and spaces.')
 
 # This form is for the homepage of the application. It is used to display the month's information as well as receive user input for the month's new information.
 class HomePage(forms.Form):
@@ -124,6 +129,47 @@ class DepartmentForm(forms.ModelForm):
     class Meta:
         model = Department
         fields = ['department_id', 'name']
+        widgets = {
+            'department_id': forms.TextInput(attrs={
+                'class': 'form-control',
+                'pattern': '^[0-9]+$',                # ✅ frontend validation (only numbers)
+                'title': 'Department ID must contain only numbers.',
+                'placeholder': 'Enter Department ID'
+            }),
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'pattern': '^[A-Za-z\\s]+$',           # ✅ frontend validation (only letters and spaces)
+                'title': 'Only letters and spaces are allowed for Department Name.',
+                'placeholder': 'Enter Department Name'
+            }),
+        }
+
+    def clean_department_id(self):
+        department_id = self.cleaned_data.get('department_id')
+
+        # ✅ Backend validation: only numbers
+        if not department_id.isdigit():
+            raise forms.ValidationError("Department ID must contain only numbers.")
+
+        # ✅ Backend validation: no duplicate IDs
+        if Department.objects.filter(department_id=department_id).exists():
+            raise forms.ValidationError("A department with this ID already exists. Please choose a different one.")
+
+        return department_id
+
+    def clean_name(self):
+        name = self.cleaned_data.get('name')
+
+        # ✅ Backend validation: only letters and spaces
+        validate_only_letters(name)
+
+        # ✅ Backend validation: no duplicate names (case-insensitive)
+        if Department.objects.filter(name__iexact=name).exists():
+            raise forms.ValidationError("A department with this name already exists. Please choose a different one.")
+
+        return name
+
+
 
 class TeamForm(forms.ModelForm):
     team_manager = forms.ModelChoiceField(
@@ -136,6 +182,28 @@ class TeamForm(forms.ModelForm):
     class Meta:
         model = Team
         fields = ['team_name', 'team_manager']
+        widgets = {
+            'team_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'pattern': '^[A-Za-z\\s]+$',   # ✅ frontend validation (only letters + spaces)
+                'title': 'Only letters and spaces are allowed.',
+                'placeholder': 'Enter Team Name'
+            }),
+        }
+
+    def clean_team_name(self):
+        team_name = self.cleaned_data.get('team_name')
+
+        # ✅ 1. Backend validation: only letters and spaces
+        validate_only_letters(team_name)
+
+        # ✅ 2. Backend validation: no duplicate team names
+        if Team.objects.filter(team_name__iexact=team_name).exists():
+            raise forms.ValidationError("A team with this name already exists. Please choose a different one.")
+
+        return team_name
+
+
         
 # forms.py
 class EmployeeForm(forms.ModelForm):
@@ -149,6 +217,31 @@ class EmployeeForm(forms.ModelForm):
     class Meta:
         model = Employee
         fields = ['jh_id', 'first_name', 'last_name', 'email', 'department', 'teams']
+        widgets = {
+            'jh_id': forms.TextInput(attrs={
+                'class': 'form-control',
+                'pattern': '^[0-9]+$',  # ✅ ONLY numbers allowed
+                'title': 'JH ID must contain only numbers.',  # ✅ Text that will appear in popup
+                'placeholder': 'Enter JH ID'
+            }),
+            'first_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'pattern': '^[A-Za-z]+$',  # ✅ ONLY letters allowed
+                'title': 'First Name must contain only letters.',  # ✅ Popup text
+                'placeholder': 'Enter First Name'
+            }),
+            'last_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'pattern': '^[A-Za-z]+$',  # ✅ ONLY letters allowed
+                'title': 'Last Name must contain only letters.',  # ✅ Popup text
+                'placeholder': 'Enter Last Name'
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter Email Address'
+            }),
+            'department': forms.Select(attrs={'class': 'form-control'}),
+        }
 
     def __init__(self, *args, **kwargs):
         team_queryset = kwargs.pop('team_queryset', None)
@@ -163,14 +256,20 @@ class EmployeeForm(forms.ModelForm):
     def clean_first_name(self):
         first_name = self.cleaned_data.get('first_name')
         if not re.match(r'^[A-Za-z]+$', first_name):
-            raise forms.ValidationError("First name must contain only letters.")
+            raise forms.ValidationError("First Name must contain only letters.")
         return first_name
 
     def clean_last_name(self):
         last_name = self.cleaned_data.get('last_name')
         if not re.match(r'^[A-Za-z]+$', last_name):
-            raise forms.ValidationError("Last name must contain only letters.")
+            raise forms.ValidationError("Last Name must contain only letters.")
         return last_name
+
+    def clean_jh_id(self):
+        jh_id = self.cleaned_data.get('jh_id')
+        if not re.match(r'^\d+$', jh_id):
+            raise forms.ValidationError("JH ID must contain only numbers.")
+        return jh_id
 
     def save(self, commit=True):
         instance = super().save(commit=False)
@@ -181,14 +280,33 @@ class EmployeeForm(forms.ModelForm):
         return instance
 
 
+
+
+
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = ['project_name']
         widgets = {
-            'project_name': forms.TextInput(attrs={'class': 'form-select'}),
+            'project_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'pattern': '^[A-Za-z\\s]+$',         # ✅ frontend validation (only letters and spaces)
+                'title': 'Only letters and spaces are allowed.',
+                'placeholder': 'Enter Project Name'
+            }),
         }
 
+    def clean_project_name(self):
+        project_name = self.cleaned_data.get('project_name')
+
+        # ✅ Backend validation: only letters and spaces
+        validate_only_letters(project_name)
+
+        # ✅ Backend validation: check for duplicate project names
+        if Project.objects.filter(project_name__iexact=project_name).exists():
+            raise forms.ValidationError("A project with this name already exists. Please choose a different one.")
+
+        return project_name
 
 
 

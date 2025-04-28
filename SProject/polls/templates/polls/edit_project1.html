@@ -1,7 +1,7 @@
 <!-- Contains the UI for the edit project page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: November 2024 -->
-<!-- Modified by: Ryan Medlin -->
+<!-- Modified by: Giovanni Cascone -->
 <!-- Last Modified: April 2025 -->
 
 <!DOCTYPE html>
@@ -46,37 +46,59 @@
         <a href="{% url 'history_page' %}">History</a>
     </div>
 
+    <!-- Form Container -->
+    <div class="form-container">
+        <h1>Edit Project</h1>
 
-<!-- Form Container -->
-<div class="form-container">
-    <h1>Edit Project</h1>
-
-    {% if messages %}
-        <div>
-            {% for message in messages %}
-                <div class="success-message">{{ message }}</div>
-            {% endfor %}
-        </div>
-    {% endif %}
-
-    <form method="post">
-        {% csrf_token %}
-
-        {% if form.non_field_errors %}
-            <div class="error-message">{{ form.non_field_errors }}</div>
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <div class="success-message">{{ message }}</div>
+                {% endfor %}
+            </div>
         {% endif %}
 
-        <div>
-            <label for="id_project_name">Project Name:</label>
-            {{ form.project_name }}
-        </div>
+        <form method="post">
+            {% csrf_token %}
 
-        <div class="button-group">
-            <button type="submit" class="save-button">Save</button>
-            <a href="{% url 'project_list' %}" class="cancel-link">Cancel</a>
-        </div>
-    </form>
-</div>
+            <div class="form-group">
+                <label for="{{ form.project_name.id_for_label }}">Project Name:</label>
+                {{ form.project_name }}
+                {% if form.project_name.errors %}
+                    {% for error in form.project_name.errors %}
+                        {% if "already exists" not in error %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="save-button">Save</button>
+                <a href="{% url 'project_list' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+
+        <!-- Browser Native Popup for Duplicate Project Name -->
+        {% if form.project_name.errors %}
+            {% for error in form.project_name.errors %}
+                {% if "already exists" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const projectNameInput = document.getElementById('{{ form.project_name.id_for_label }}');
+                            if (projectNameInput) {
+                                projectNameInput.setCustomValidity("A project with this name already exists. Please choose a different one.");
+                                projectNameInput.reportValidity();
+                                projectNameInput.addEventListener('input', function() {
+                                    projectNameInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </div>
 
     <script>
         function toggleSidebar() {

@@ -678,21 +678,19 @@ def add_team(request):
 @login_required
 @never_cache
 def edit_team(request, team_id):
-    team = get_object_or_404(Team, team_id=team_id)
-    employees = Employee.objects.all()  # Fetch all employees
+    team = get_object_or_404(Team, team_id=team_id)  # Fetch the team by ID
 
     if request.method == 'POST':
-        team_name = request.POST.get('team_name')
-        team_manager_id = request.POST.get('team_manager')
+        form = TeamForm(request.POST, instance=team)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Team updated successfully!')
+            return redirect('team_list')
+    else:
+        form = TeamForm(instance=team)
 
-        team.team_name = team_name
-        team.team_manager = Employee.objects.get(employee_id=team_manager_id) if team_manager_id else None
-        team.save()
+    return render(request, 'polls/edit_team.html', {'form': form})
 
-        messages.success(request, 'Team updated successfully!')
-        return redirect('team_list')
-
-    return render(request, 'polls/edit_team.html', {'team': team, 'employees': employees})
 
 @login_required
 @never_cache
@@ -863,38 +861,19 @@ def add_department(request):
 @login_required
 @never_cache
 def edit_department(request, department_id):
-    # Get the current department or return a 404 if not found
     department = get_object_or_404(Department, department_id=department_id)
 
     if request.method == 'POST':
-        # Get the new department ID and name from the form
-        new_department_id = request.POST.get('department_id')
-        name = request.POST.get('name')
+        form = DepartmentForm(request.POST, instance=department)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Department updated successfully!")
+            return redirect('department_list')
+    else:
+        form = DepartmentForm(instance=department)
 
-        # Check if the new ID is different from the current ID
-        if new_department_id != department_id:
-            # Check if the new ID already exists
-            if Department.objects.filter(department_id=new_department_id).exists():
-                error_message = "This Department ID already exists. Please choose a different one."
-                return render(request, 'polls/edit_department.html', {
-                    'department': department, 
-                    'error_message': error_message
-                })
+    return render(request, 'polls/edit_department.html', {'form': form})
 
-            # If the ID is unique, we can update it safely
-            department.department_id = new_department_id
-
-        # Update the department's name regardless
-        department.name = name
-        
-        # Save the changes to the database
-        department.save()
-
-        # Redirect to the department list after saving
-        return redirect('department_list')
-
-    # Render the edit department template with the current department data
-    return render(request, 'polls/edit_department.html', {'department': department})
 
 @login_required
 @never_cache

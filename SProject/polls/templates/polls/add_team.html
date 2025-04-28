@@ -1,6 +1,8 @@
 <!-- Contains the UI for the add team page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: November 2024 -->
+<!-- Updated by: Giovanni Cascone -->
+<!-- Last Modified: April 2025 -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -48,34 +50,54 @@
 
     <!-- Form Container -->
     <div class="form-container">
-        <h1>Add Team</h1>
-
-        {% if form.errors %}
-            <div class="form-errors">
-                <ul>
-                    {% for field in form %}
-                        {% for error in field.errors %}
-                            <li>{{ field.label }}: {{ error }}</li>
-                        {% endfor %}
-                    {% endfor %}
-                </ul>
-            </div>
-        {% endif %}
-
         <form method="post">
             {% csrf_token %}
 
-            <label for="{{ form.team_name.id_for_label }}">Team Name:</label>
-            {{ form.team_name }}
+            <div class="form-group">
+                <label for="{{ form.team_name.id_for_label }}">Team Name:</label>
+                {{ form.team_name }}
+                {% if form.team_name.errors %}
+                    {% for error in form.team_name.errors %}
+                        {% if "already exists" not in error %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
 
-            <label for="{{ form.team_manager.id_for_label }}">Team Manager:</label>
-            {{ form.team_manager }}
+            <div class="form-group">
+                <label for="{{ form.team_manager.id_for_label }}">Team Manager:</label>
+                {{ form.team_manager }}
+                {% if form.team_manager.errors %}
+                    <div class="error-message">{{ form.team_manager.errors.0 }}</div>
+                {% endif %}
+            </div>
 
             <div class="button-group">
                 <button type="submit" class="save-button">Add Team</button>
                 <a href="{% url 'team_list' %}" class="cancel-link">Back</a>
             </div>
         </form>
+
+        <!-- Browser Native Popup if Duplicate Team Name -->
+        {% if form.team_name.errors %}
+            {% for error in form.team_name.errors %}
+                {% if "already exists" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const teamNameInput = document.getElementById('{{ form.team_name.id_for_label }}');
+                            if (teamNameInput) {
+                                teamNameInput.setCustomValidity("A team with this name already exists. Please choose a different one.");
+                                teamNameInput.reportValidity();
+                                teamNameInput.addEventListener('input', function() {
+                                    teamNameInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
     </div>
 
     <script>

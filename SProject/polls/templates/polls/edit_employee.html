@@ -1,7 +1,7 @@
 <!-- Contains the UI for the edit employee page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: November 2024 -->
-<!-- Modified by: Giovanni Cascone-->
+<!-- Modified by: Giovanni Cascone -->
 <!-- Last Modified: April 2025 -->
 
 <!DOCTYPE html>
@@ -49,56 +49,93 @@
     <!-- Form Container -->
     <div class="form-container">
         <h1>Edit Employee</h1>
-        
-        <!-- Display errors if there are any -->
-        {% if form.errors %}
-            <ul class="error-list">
-                {% for field in form %}
-                    {% for error in field.errors %}
-                        <li>{{ error }}</li>
-                    {% endfor %}
-                {% endfor %}
-            </ul>
-        {% endif %}
 
         <form method="post">
             {% csrf_token %}
-        
+
+            <!-- JH ID Field -->
             <div class="form-group">
-                <label for="id_jh_id">JH ID:</label>
+                <label for="{{ form.jh_id.id_for_label }}">JH ID:</label>
                 {{ form.jh_id }}
+                {% if form.jh_id.errors %}
+                    {% for error in form.jh_id.errors %}
+                        {% if "already exists" not in error %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
             </div>
-        
+
+            <!-- First Name Field -->
             <div class="form-group">
-                <label for="id_first_name">First Name:</label>
+                <label for="{{ form.first_name.id_for_label }}">First Name:</label>
                 {{ form.first_name }}
+                {% if form.first_name.errors %}
+                    <div class="error-message">{{ form.first_name.errors.0 }}</div>
+                {% endif %}
             </div>
-        
+
+            <!-- Last Name Field -->
             <div class="form-group">
-                <label for="id_last_name">Last Name:</label>
+                <label for="{{ form.last_name.id_for_label }}">Last Name:</label>
                 {{ form.last_name }}
+                {% if form.last_name.errors %}
+                    <div class="error-message">{{ form.last_name.errors.0 }}</div>
+                {% endif %}
             </div>
-        
+
+            <!-- Email Field -->
             <div class="form-group">
-                <label for="id_email">Email:</label>
+                <label for="{{ form.email.id_for_label }}">Email:</label>
                 {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="error-message">{{ form.email.errors.0 }}</div>
+                {% endif %}
             </div>
-        
+
+            <!-- Department Field -->
             <div class="form-group">
-                <label for="id_department">Department:</label>
+                <label for="{{ form.department.id_for_label }}">Department:</label>
                 {{ form.department }}
+                {% if form.department.errors %}
+                    <div class="error-message">{{ form.department.errors.0 }}</div>
+                {% endif %}
             </div>
-        
+
+            <!-- Teams Field -->
             <div class="form-group">
-                <label for="id_teams">Teams:</label>
+                <label for="{{ form.teams.id_for_label }}">Teams:</label>
                 {{ form.teams }}
+                {% if form.teams.errors %}
+                    <div class="error-message">{{ form.teams.errors.0 }}</div>
+                {% endif %}
             </div>
-        
+
             <div class="button-group">
                 <button type="submit" class="save-button">Save</button>
                 <a href="{% url 'employee_list' %}" class="cancel-link">Cancel</a>
             </div>
-        </form>        
+        </form>
+
+        <!-- White Popup (Native Browser) for Duplicate JH ID -->
+        {% if form.jh_id.errors %}
+            {% for error in form.jh_id.errors %}
+                {% if "already exists" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const jhIdInput = document.getElementById('{{ form.jh_id.id_for_label }}');
+                            if (jhIdInput) {
+                                jhIdInput.setCustomValidity("This JH ID already exists. Please choose a different one.");
+                                jhIdInput.reportValidity();
+                                jhIdInput.addEventListener('input', function() {
+                                    jhIdInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
     </div>
 
     <script>

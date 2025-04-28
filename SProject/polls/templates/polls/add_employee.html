@@ -1,7 +1,7 @@
-<!-- Contains the UI for the add employee page -->
+<!-- Contains the UI for the add/edit employee page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: November 2024 -->
-<!-- Modified by: Giovanni Cascone-->
+<!-- Modified by: Giovanni Cascone -->
 <!-- Last Modified: April 2025 -->
 
 <!DOCTYPE html>
@@ -49,50 +49,93 @@
     <!-- Form Container -->
     <div class="form-container">
         <h1>{% if employee %}Edit Employee{% else %}Add Employee{% endif %}</h1>
+
         <form method="post">
             {% csrf_token %}
-        
-            <!-- Display Form Errors -->
-            {% if form.errors %}
-                <ul class="error-list">
-                    {% for field, errors in form.errors.items %}
-                        <li><strong>{{ field|title }}:</strong> {{ errors|join:", " }}</li>
+
+            <!-- JH ID Field -->
+            <div class="form-group">
+                <label for="{{ form.jh_id.id_for_label }}">JH ID:</label>
+                {{ form.jh_id }}
+                {% if form.jh_id.errors %}
+                    {% for error in form.jh_id.errors %}
+                        {% if "already exists" not in error %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endif %}
                     {% endfor %}
-                </ul>
-            {% endif %}
-        
-            <label for="jh_id">JH ID:</label>
-            <input type="text" id="jh_id" name="jh_id" maxlength="8" value="{{ form.jh_id.value|default:'' }}" required>
-        
-            <label for="first_name">First Name:</label>
-            <input type="text" id="first_name" name="first_name" value="{{ form.first_name.value|default:'' }}" required>
-        
-            <label for="last_name">Last Name:</label>
-            <input type="text" id="last_name" name="last_name" value="{{ form.last_name.value|default:'' }}" required>
-        
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" value="{{ form.email.value|default:'' }}" required>
-
-            <label for="department">Department:</label>
-            <select id="department" name="department" required>
-                <option value="" disabled {% if not form.department.value %}selected{% endif %}>Select a Department</option>
-                {% for department in departments %}
-                    <option value="{{ department.department_id }}" {% if form.department.value|stringformat:"s" == department.department_id|stringformat:"s" %}selected{% endif %}>
-                        {{ department.name }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <label for="id_teams">Team(s):</label>
-            <div id="id_teams">
-                {{ form.teams }}
+                {% endif %}
             </div>
-            
+
+            <!-- First Name Field -->
+            <div class="form-group">
+                <label for="{{ form.first_name.id_for_label }}">First Name:</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                    <div class="error-message">{{ form.first_name.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Last Name Field -->
+            <div class="form-group">
+                <label for="{{ form.last_name.id_for_label }}">Last Name:</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                    <div class="error-message">{{ form.last_name.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Email Field -->
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email:</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="error-message">{{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Department Field -->
+            <div class="form-group">
+                <label for="{{ form.department.id_for_label }}">Department:</label>
+                {{ form.department }}
+                {% if form.department.errors %}
+                    <div class="error-message">{{ form.department.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Teams Field -->
+            <div class="form-group">
+                <label for="{{ form.teams.id_for_label }}">Team(s):</label>
+                {{ form.teams }}
+                {% if form.teams.errors %}
+                    <div class="error-message">{{ form.teams.errors.0 }}</div>
+                {% endif %}
+            </div>
+
             <div class="button-group">
                 <button type="submit" class="save-button">{% if employee %}Update Employee{% else %}Add Employee{% endif %}</button>
                 <a href="{% url 'employee_list' %}" class="cancel-link">Cancel</a>
             </div>
         </form>
+
+        <!-- White Popup (Native Browser) for Duplicate JH ID -->
+        {% if form.jh_id.errors %}
+            {% for error in form.jh_id.errors %}
+                {% if "already exists" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const jhIdInput = document.getElementById('{{ form.jh_id.id_for_label }}');
+                            if (jhIdInput) {
+                                jhIdInput.setCustomValidity("This JH ID already exists. Please choose a different one.");
+                                jhIdInput.reportValidity();
+                                jhIdInput.addEventListener('input', function() {
+                                    jhIdInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
     </div>
 
     <script>

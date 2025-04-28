@@ -1,7 +1,7 @@
 <!-- Contains the UI for the edit team page -->
 <!-- Created by: Giovanni Cascone -->
 <!-- Created: November 2024 -->
-<!-- Modified by: Giovanni Cascone-->
+<!-- Modified by: Giovanni Cascone -->
 <!-- Last Modified: April 2025 -->
 
 <!DOCTYPE html>
@@ -50,26 +50,67 @@
     <div class="form-container">
         <h1>Edit Team</h1>
 
+        <!-- Only success or error feedback messages -->
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                        {{ message }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         <form method="post">
             {% csrf_token %}
-            <label for="team_name">Team Name:</label>
-            <input type="text" id="team_name" name="team_name" value="{{ team.team_name }}" required>
 
-            <label for="team_manager">Team Manager:</label>
-            <select id="team_manager" name="team_manager">
-                <option value="">Select a Manager</option>
-                {% for manager in employees %}
-                    <option value="{{ manager.employee_id }}" {% if team.team_manager and manager.employee_id == team.team_manager.employee_id %}selected{% endif %}>
-                        {{ manager.first_name }} {{ manager.last_name }}
-                    </option>
-                {% endfor %}
-            </select>
+            <!-- Team Name Field -->
+            <div class="form-group">
+                <label for="{{ form.team_name.id_for_label }}">Team Name:</label>
+                {{ form.team_name }}
+                {% if form.team_name.errors %}
+                    {% for error in form.team_name.errors %}
+                        {% if "already exists" not in error %}
+                            <div class="error-message">{{ error }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <!-- Team Manager Field -->
+            <div class="form-group">
+                <label for="{{ form.team_manager.id_for_label }}">Team Manager:</label>
+                {{ form.team_manager }}
+                {% if form.team_manager.errors %}
+                    <div class="error-message">{{ form.team_manager.errors.0 }}</div>
+                {% endif %}
+            </div>
 
             <div class="button-group">
                 <button type="submit" class="save-button">Save</button>
                 <a href="{% url 'team_list' %}" class="cancel-link">Cancel</a>
             </div>
         </form>
+
+        <!-- Browser Native Popup for Duplicate Team Name -->
+        {% if form.team_name.errors %}
+            {% for error in form.team_name.errors %}
+                {% if "already exists" in error %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const teamNameInput = document.getElementById('{{ form.team_name.id_for_label }}');
+                            if (teamNameInput) {
+                                teamNameInput.setCustomValidity("A team with this name already exists. Please choose a different one.");
+                                teamNameInput.reportValidity();
+                                teamNameInput.addEventListener('input', function() {
+                                    teamNameInput.setCustomValidity('');
+                                });
+                            }
+                        });
+                    </script>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
     </div>
 
     <script>
