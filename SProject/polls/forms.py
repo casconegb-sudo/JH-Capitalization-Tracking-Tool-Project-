@@ -220,27 +220,31 @@ class EmployeeForm(forms.ModelForm):
         widgets = {
             'jh_id': forms.TextInput(attrs={
                 'class': 'form-control',
-                'pattern': '^[0-9]+$',  # ✅ ONLY numbers allowed
-                'title': 'JH ID must contain only numbers.',  # ✅ Text that will appear in popup
+                'pattern': '^[0-9]+$',  
+                'title': 'JH ID must contain only numbers.',  
                 'placeholder': 'Enter JH ID'
             }),
             'first_name': forms.TextInput(attrs={
                 'class': 'form-control',
-                'pattern': '^[A-Za-z]+$',  # ✅ ONLY letters allowed
-                'title': 'First Name must contain only letters.',  # ✅ Popup text
+                'pattern': '^[A-Za-z]+$',  
+                'title': 'First Name must contain only letters.',  
                 'placeholder': 'Enter First Name'
             }),
             'last_name': forms.TextInput(attrs={
                 'class': 'form-control',
-                'pattern': '^[A-Za-z]+$',  # ✅ ONLY letters allowed
-                'title': 'Last Name must contain only letters.',  # ✅ Popup text
+                'pattern': '^[A-Za-z]+$',  
+                'title': 'Last Name must contain only letters.',  
                 'placeholder': 'Enter Last Name'
             }),
             'email': forms.EmailInput(attrs={
                 'class': 'form-control',
+                'pattern': r'^[^@]+@[^@]+\.[^@]+$',  # ✅ Proper email regex for browser popup
+                'title': 'Please enter a valid email address.',  # ✅ This shows popup
                 'placeholder': 'Enter Email Address'
             }),
-            'department': forms.Select(attrs={'class': 'form-control'}),
+            'department': forms.Select(attrs={
+                'class': 'form-control'
+            }),
         }
 
     def __init__(self, *args, **kwargs):
