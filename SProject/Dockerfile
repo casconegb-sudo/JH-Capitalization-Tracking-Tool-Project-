@@ -1,3 +1,9 @@
+# Docker File for docker containerization
+# This Dockerfile is used to create a Docker image for a Django application with MySQL as the database
+# Created By: Ryan Medlin
+# Created: November 2024
+# Last Modified: April 2025
+
 # Use Python 3.12 slim image as the base image
 FROM python:3.12-slim
 

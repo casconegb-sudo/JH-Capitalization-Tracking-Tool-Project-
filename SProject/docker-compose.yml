@@ -1,3 +1,9 @@
+# Docker compose file for SProject
+# This file is used to set up a local development environment with Docker Compose.
+# Created By: Ryan Medlin
+# Created: November 2024
+# Last Modified: April 2025
+
 version: "3.9"
 
 services:

@@ -31,6 +31,7 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 # For production, set DEBUG to False and add your domain to ALLOWED_HOSTS
+# See Dockerfile, docker-compose.yml, and nginx.conf for deployment setup
 # run `python manage.py collectstatic` during deployment to collect static files
 # Run the following command to collect static files with Docker:
 # docker-compose exec web python manage.py collectstatic --noinput
@@ -97,7 +98,9 @@ DATABASES = {
         'NAME': os.environ.get("MYSQL_DATABASE", "JHdatabase"),
         'USER': os.environ.get("MYSQL_ROOT_USER", "root"),
         'PASSWORD': os.environ.get("MYSQL_ROOT_PASSWORD", "JackHenry1!"),
-        'HOST': 'db',
+        # 'HOST': 'localhost' #for local development
+        # 'HOST': 'db' # for docker-compose
+        'HOST': 'localhost',
         'PORT': '3306',
     }
 }
