@@ -1,4 +1,4 @@
-# Fuction that filter month for the history page
+# Fuction that filters month for the history page
 # Created by: Giovanni Cascone
 # Created: April 2025
 

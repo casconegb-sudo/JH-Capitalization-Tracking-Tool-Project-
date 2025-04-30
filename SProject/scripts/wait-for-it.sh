@@ -1,3 +1,8 @@
+# This script is used to wait for a TCP host/port to be available before executing a command.
+# It is useful for ensuring that a service is up and running before starting dependent services.
+# Created by: Ryan Medlin
+# Created: April 2025
+
 #!/usr/bin/env bash
 # Use this script to test if a given TCP host/port are available
 

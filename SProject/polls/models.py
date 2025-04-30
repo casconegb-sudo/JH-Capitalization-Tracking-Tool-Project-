@@ -2,7 +2,7 @@
 # Created by: Giovanni Cascone
 # Created: October 2024
 # Modified by: Ryan Medlin & Joshua Freeman
-# Last Modified: February 2025
+# Last Modified: April 2025
 # Modified by: Giovanni Cascone
 # Last Modified: April 2025
 # This program stores the models for the Django application. The models are used to create the database tables for the application.

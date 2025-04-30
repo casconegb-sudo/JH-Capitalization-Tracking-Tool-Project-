@@ -9,6 +9,12 @@ https://docs.djangoproject.com/en/5.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
+# Main settings file for the Django project
+# This file contains the configuration for the Django application, including database settings, middleware, installed apps, and other settings
+# Created by: Giovanni Cascone
+# Created on: October 2024
+# Modified by: Ryan Medlin & Joshua Freeman
+# Last Modified: April 2025
 
 import os
 from pathlib import Path

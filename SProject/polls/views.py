@@ -3,8 +3,6 @@
 # Created: October 2024
 # Modified by: Giovanni Cascone, Ryan Medlin & Joshua Freeman
 # Last Modified: April 2025
-# Modified by: Giovanni Cascone
-# Last Modified: April 2025
 # This program stores the views for the Django application. The views are used to create the pages for the application.
 
 import csv
