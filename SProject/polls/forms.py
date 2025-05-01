@@ -151,8 +151,8 @@ class DepartmentForm(forms.ModelForm):
         if not department_id.isdigit():
             raise forms.ValidationError("Department ID must contain only numbers.")
 
-        # ✅ Backend validation: no duplicate IDs
-        if Department.objects.filter(department_id=department_id).exists():
+        # ✅ Backend validation: no duplicate IDs (excluding current)
+        if Department.objects.exclude(pk=self.instance.pk).filter(department_id=department_id).exists():
             raise forms.ValidationError("A department with this ID already exists. Please choose a different one.")
 
         return department_id
@@ -163,11 +163,12 @@ class DepartmentForm(forms.ModelForm):
         # ✅ Backend validation: only letters and spaces
         validate_only_letters(name)
 
-        # ✅ Backend validation: no duplicate names (case-insensitive)
-        if Department.objects.filter(name__iexact=name).exists():
+        # ✅ Backend validation: no duplicate names (excluding current)
+        if Department.objects.exclude(pk=self.instance.pk).filter(name__iexact=name).exists():
             raise forms.ValidationError("A department with this name already exists. Please choose a different one.")
 
         return name
+
 
 
 
@@ -191,17 +192,18 @@ class TeamForm(forms.ModelForm):
             }),
         }
 
-    def clean_team_name(self):
-        team_name = self.cleaned_data.get('team_name')
+def clean_team_name(self):
+    team_name = self.cleaned_data.get('team_name')
 
-        # ✅ 1. Backend validation: only letters and spaces
-        validate_only_letters(team_name)
+    # ✅ 1. Backend validation: only letters and spaces
+    validate_only_letters(team_name)
 
-        # ✅ 2. Backend validation: no duplicate team names
-        if Team.objects.filter(team_name__iexact=team_name).exists():
-            raise forms.ValidationError("A team with this name already exists. Please choose a different one.")
+    # ✅ 2. Backend validation: no duplicate team names (excluding the one being edited)
+    if Team.objects.exclude(pk=self.instance.pk).filter(team_name__iexact=team_name).exists():
+        raise forms.ValidationError("A team with this name already exists. Please choose a different one.")
 
-        return team_name
+    return team_name
+
 
 
         
@@ -316,8 +318,8 @@ class ProjectForm(forms.ModelForm):
         # ✅ Backend validation: only letters and spaces
         validate_only_letters(project_name)
 
-        # ✅ Backend validation: check for duplicate project names
-        if Project.objects.filter(project_name__iexact=project_name).exists():
+        # ✅ Backend validation: check for duplicate project names, excluding the current one
+        if Project.objects.exclude(pk=self.instance.pk).filter(project_name__iexact=project_name).exists():
             raise forms.ValidationError("A project with this name already exists. Please choose a different one.")
 
         return project_name
