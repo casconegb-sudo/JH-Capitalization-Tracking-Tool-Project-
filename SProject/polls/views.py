@@ -7,6 +7,7 @@
 
 import csv
 import uuid
+from django.views.decorators.http import require_http_methods
 import decimal
 from django.core.cache import cache
 from collections import namedtuple
@@ -28,6 +29,7 @@ from django.http import JsonResponse
 from polls.Math_Functions import CAPallocation, HoursForcast, PTOactual, ActualHours, PercentDifference
 import io
 import calendar
+from django.utils.http import urlencode
 from datetime import date, datetime, timedelta
 from django.db.models import Q
 from django.middleware.csrf import rotate_token, get_token # type: ignore
@@ -231,26 +233,35 @@ def create_workhours_entry(request):
 
 
 @login_required
-@require_POST
+@never_cache
+@require_http_methods(["GET", "POST"])
 def delete_workhours_entry(request, entry_id):
-    try:
-        work_entry = get_object_or_404(WorkHours, entry_id=entry_id)
-        # Delete the related PTO entry first if it exists
-        PTO.objects.filter(
-            employee=work_entry.employee_id,
-            project=work_entry.project_id,
-            team=work_entry.team,
-            year_month=work_entry.year_month
-        ).delete()
-        work_entry.delete()
-        messages.success(request, "Entry deleted successfully.")
-    except Exception as e:
-        print(f"❌ Error deleting entry: {e}")
-        messages.error(request, "Error deleting entry.")
+    work_entry = get_object_or_404(WorkHours, entry_id=entry_id)
 
-    # Redirect back to landing with current filters
-    month = request.GET.get('month', date.today().strftime('%Y-%m'))
-    return redirect(f'/polls/landing/?month={month}')
+    if request.method == "POST":
+        try:
+            # Delete related PTO first
+            PTO.objects.filter(
+                employee=work_entry.employee_id,
+                project=work_entry.project_id,
+                team=work_entry.team,
+                year_month=work_entry.year_month
+            ).delete()
+
+            # Delete the work entry
+            work_entry.delete()
+            messages.success(request, "Work hours entry deleted successfully.")
+        except Exception as e:
+            print(f"❌ Error deleting entry: {e}")
+            messages.error(request, "An error occurred while deleting the entry.")
+
+        # Redirect back to the landing page with the selected month
+        month = request.GET.get('month', work_entry.year_month or date.today().strftime('%Y-%m'))
+        return redirect(f'/polls/landing/?month={month}')
+
+    # Render confirmation page on GET
+    return render(request, 'polls/delete_workhours_entry.html', {'workhours': work_entry})
+
 
 
 
@@ -368,6 +379,12 @@ def upload_monthly_csv(request):
 
 @csrf_protect
 @login_required
+def confirm_delete_month(request):
+    month = request.GET.get("month")
+    return render(request, 'polls/confirm_delete_month.html', {'month': month})
+
+@csrf_protect
+@login_required
 def delete_month(request):
     if request.method == "POST":
         month = request.POST.get("month")
@@ -378,6 +395,7 @@ def delete_month(request):
         except Exception as e:
             messages.error(request, f"Error deleting records: {e}")
     return redirect('history_page')
+
 
 
 @login_required
@@ -692,11 +710,16 @@ def edit_team(request, team_id):
 
 @login_required
 @never_cache
+@require_http_methods(["GET", "POST"])
 def delete_team(request, team_id):
     team = get_object_or_404(Team, team_id=team_id)
-    team.delete()
-    messages.success(request, 'Team deleted successfully!')
-    return redirect('team_list') 
+
+    if request.method == "POST":
+        team.delete()
+        messages.success(request, 'Team deleted successfully!')
+        return redirect('team_list')
+
+    return render(request, 'polls/delete_team_entry.html', {'team': team})
 
 @login_required
 @never_cache
@@ -1328,27 +1351,32 @@ def manager_edit_workhours(request, entry_id):
 
 @login_required
 @never_cache
-def manager_delete_workhours(request, entry_id):
+def manager_confirm_delete_workhours(request, entry_id):
     workhour = get_object_or_404(WorkHours, entry_id=entry_id)
+    month = request.POST.get('month') or request.GET.get('month')
 
     if request.method == 'POST':
         try:
-            matching_pto = PTO.objects.get(
+            PTO.objects.filter(
                 employee=workhour.employee_id,
                 project=workhour.project_id,
                 team=workhour.team,
                 year_month=workhour.year_month
-            )
-            matching_pto.delete()
-        except PTO.DoesNotExist:
-            pass  # No matching PTO is acceptable
+            ).delete()
+        except Exception:
+            pass  # Missing PTO is fine
 
         workhour.delete()
         messages.success(request, "WorkHours and matching PTO record deleted.")
+        if month:
+            query_string = urlencode({'month': month})
+            return redirect(f"{reverse('manager_workhours_list')}?{query_string}")
         return redirect('manager_workhours_list')
 
-    return render(request, 'polls/manager_confirm_delete_workhours.html', {'workhour': workhour})
-
+    return render(request, 'polls/manager_confirm_delete_workhours.html', {
+        'workhour': workhour,
+        'month': month,
+    })
 
 
 @login_required
@@ -1438,11 +1466,19 @@ def manager_create_workhours_entry(request):
     return redirect(redirect_url)
 
 @login_required
+def manager_confirm_delete_workhours_entry(request, entry_id):
+    work_entry = get_object_or_404(WorkHours, entry_id=entry_id)
+    return render(request, 'polls/manager_confirm_delete_workhours_entry.html', {
+        'work_entry': work_entry,
+        'month': request.GET.get('month')
+    })
+
+
+@login_required
 @require_POST
 def manager_delete_workhours_entry(request, entry_id):
     try:
         work_entry = get_object_or_404(WorkHours, entry_id=entry_id)
-        # Delete the related PTO entry first if it exists
         PTO.objects.filter(
             employee=work_entry.employee_id,
             project=work_entry.project_id,
@@ -1455,9 +1491,9 @@ def manager_delete_workhours_entry(request, entry_id):
         print(f"❌ Error deleting entry: {e}")
         messages.error(request, "Error deleting entry.")
 
-    # Redirect back to landing with current filters
-    month = request.GET.get('month', date.today().strftime('%Y-%m'))
+    month = request.POST.get('month', date.today().strftime('%Y-%m'))
     return redirect(f'/polls/manager/landing/?month={month}')
+
 
 @login_required
 def manager_edit_employee(request, employee_id):

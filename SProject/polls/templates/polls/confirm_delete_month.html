@@ -1,0 +1,33 @@
+<!-- Confirm Deletion of Monthly History -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Last Modified: April 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Monthly Deletion</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/confirm_delete.css' %}">
+</head>
+<body>
+    <div class="modal-container">
+        <div class="modal-box">
+            <h2>Confirm Month Deletion</h2>
+            <p>
+                Are you sure you want to delete all history records for:
+                <strong>{{ month }}</strong>?
+            </p>
+            <form method="POST" action="{% url 'delete_month' %}">
+                {% csrf_token %}
+                <input type="hidden" name="month" value="{{ month }}">
+                <div class="button-group">
+                    <button type="submit" class="btn danger">Yes, Delete</button>
+                    <a href="{% url 'history_page' %}" class="btn cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

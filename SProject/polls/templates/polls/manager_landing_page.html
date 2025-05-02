@@ -198,10 +198,10 @@
                             <!-- ✅ Delete Action -->
                             <td>
                                 {% if row.workhours and row.workhours.entry_id %}
-                                    <form method="POST" action="{% url 'manager_delete_workhours_entry' row.workhours.entry_id %}" style="display:inline;">
-                                        {% csrf_token %}
-                                        <button type="submit" class="delete-button" onclick="return confirm('Are you sure you want to delete this entry?');">Delete</button>
-                                    </form>
+                                <a href="{% url 'manager_confirm_delete_workhours_entry' row.workhours.entry_id %}?month={{ selected_month }}">
+                                    <button type="button" class="delete-button">Delete</button>
+                                </a>
+                                
                                 {% else %}
                                     N/A
                                 {% endif %}

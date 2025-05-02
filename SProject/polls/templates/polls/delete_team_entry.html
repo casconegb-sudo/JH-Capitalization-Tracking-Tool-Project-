@@ -1,0 +1,36 @@
+<!-- delete_team_entry.html -->
+<!-- Created by: Giovanni Cascone -->
+<!-- Last Modified: April 2025 -->
+<!-- Purpose: Confirmation page for deleting a team -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Delete Team</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/confirm_delete.css' %}">
+</head>
+<body>
+    <div class="modal-container">
+        <div class="modal-box">
+            <h2>Confirm Team Deletion</h2>
+            <p>
+                Are you sure you want to delete the team:<br><br>
+                <strong>{{ team.team_name }}</strong><br>
+                {% if team.team_manager %}
+                    Managed by: <code>{{ team.team_manager.first_name }} {{ team.team_manager.last_name }}</code>
+                {% endif %}
+            </p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="button-group">
+                    <button type="submit" class="btn danger">Yes, Delete</button>
+                    <a href="{% url 'team_list' %}" class="btn cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

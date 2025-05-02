@@ -1,23 +1,35 @@
-<!-- Contains the UI for the manager delete workhours pop up-->
+<!-- Manager Confirm Delete WorkHours Entry -->
 <!-- Created by: Giovanni Cascone -->
-<!-- Created: April 2024 -->
+<!-- Created: April 2025 -->
+
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Work Hours</title>
+    <title>Confirm Delete Work Entry</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/confirm_delete.css' %}">
 </head>
 <body>
-    <h1>Delete Work Hours</h1>
-    <p>Are you sure you want to delete the work hours for Entry ID: {{ workhour.entry_id }}?</p>
-    
-    <form method="POST">
-        {% csrf_token %}
-        <button type="submit">Yes, Delete</button>
-    </form>
-
-    <a href="{% url 'manager_workhours_list' %}">Cancel</a>
+    <div class="modal-container">
+        <div class="modal-box">
+            <h2>Confirm Deletion</h2>
+            <p>
+                Are you sure you want to delete the WorkHours entry for
+                <strong>{{ workhour.employee_id.first_name }} {{ workhour.employee_id.last_name }}</strong>
+                ({{ workhour.employee_id.jh_id }}) in
+                <strong>{{ workhour.project_id.project_name }}</strong>?
+            </p>
+            <form method="POST" action="{% url 'manager_confirm_delete_workhours' workhour.entry_id %}">
+                {% csrf_token %}
+                <input type="hidden" name="redirect_to" value="workhours">
+                <div class="button-group">
+                    <button type="submit" class="btn danger">Yes, Delete</button>
+                    <a href="{% url 'manager_workhours_list' %}" class="btn cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 </html>

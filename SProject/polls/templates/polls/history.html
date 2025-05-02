@@ -105,11 +105,10 @@
         </form>
 
         <!-- Delete Form -->
-        <form method="POST" action="{% url 'delete_month' %}" onsubmit="return confirm('Are you sure you want to delete this month\'s data?');">
-            {% csrf_token %}
-            <input type="hidden" name="month" value="{{ selected_month }}">
-            <button type="submit" class="delete-button">🗑️ Delete Month</button>
-        </form>
+        <a href="{% url 'confirm_delete_month' %}?month={{ selected_month }}">
+            <button type="button" class="delete-button">🗑️ Delete Month</button>
+        </a>
+        
     </div>
 </div>
 
