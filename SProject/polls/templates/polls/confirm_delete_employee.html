@@ -1,21 +1,33 @@
-<!-- Contains the UI for the delete employee pop up -->
+<!-- Confirm Delete Employee -->
 <!-- Created by: Giovanni Cascone -->
-<!-- Created: November 2024 -->
+<!-- Created: May 2025 -->
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Confirm Delete Employee</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/confirm_delete.css' %}">
 </head>
 <body>
-    <h1>Confirm Deletion</h1>
-    <p>Are you sure you want to delete the employee "{{ employee.name }}" with ID "{{ employee.employee_id }}"?</p>
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit">Yes, delete</button>
-    </form>
-    <a href="{% url 'employee_list' %}">Cancel</a>
+    <div class="modal-container">
+        <div class="modal-box">
+            <h2>Confirm Deletion</h2>
+            <p>
+                Are you sure you want to delete
+                <strong>{{ employee.first_name }} {{ employee.last_name }}</strong>
+                ({{ employee.jh_id }})?
+            </p>
+            <form method="POST" action="{% url 'delete_employee' employee.employee_id %}">
+                {% csrf_token %}
+                <div class="button-group">
+                    <button type="submit" class="btn danger">Yes, Delete</button>
+                    <a href="{% url 'employee_list' %}" class="btn cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 </html>
+

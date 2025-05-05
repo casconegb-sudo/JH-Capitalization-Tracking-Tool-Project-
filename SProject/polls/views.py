@@ -614,14 +614,16 @@ def edit_employee(request, employee_id):
 
 
 
-# Delete an employee
 @login_required
 @never_cache
 def delete_employee(request, employee_id):
     employee = get_object_or_404(Employee, employee_id=employee_id)
+
     if request.method == 'POST':
         employee.delete()
+        messages.success(request, "Employee deleted successfully.")
         return redirect('employee_list')
+
     return render(request, 'polls/confirm_delete_employee.html', {'employee': employee})
 
 
