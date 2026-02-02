@@ -101,7 +101,7 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get("MYSQL_DATABASE", "JHdatabase"),
+        'NAME': os.environ.get("MYSQL_DATABASE", "Test1"),
         'USER': os.environ.get("MYSQL_ROOT_USER", "root"),
         'PASSWORD': os.environ.get("MYSQL_ROOT_PASSWORD", "JackHenry1!"),
         # 'HOST': 'localhost' #for local development

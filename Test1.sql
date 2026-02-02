@@ -3,9 +3,9 @@
 -- Created: October 2024
 -- Last Modified: April 2025
 
-DROP DATABASE IF EXISTS JHdatabase;
-CREATE DATABASE JHdatabase;
-USE JHdatabase;
+DROP DATABASE IF EXISTS Test1;
+CREATE DATABASE Test1;
+USE Test1;
 
 -- Drop existing tables in correct dependency order
 DROP TABLE IF EXISTS WorkHours, PTO, TeamEmployees, Project, Employee, Team, Department, MonthlyHistory;
