@@ -12,7 +12,7 @@ A full-stack Django web app that replaces a manual Google Sheets capitalization 
 
 ## Tech Stack
 - Django (Python)
-- SQLite (default)
+- MySQL
 - Docker / Docker Compose
 
 ## Local Setup
